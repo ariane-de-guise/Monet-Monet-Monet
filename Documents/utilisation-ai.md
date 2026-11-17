@@ -118,7 +118,7 @@ Revue de code de la branche, puis correction de deux points relevés.
 
 - **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
 - **Demandé par :** Ariane De Guise
-- **Branche :** `claude/inputmap-player-movement-2c697a`
+- **Branche :** `feature/camera`
 - **Référence :** GDD, Spécifications → Caméra du joueur (p. 11).
 
 ### Nature de l'aide
