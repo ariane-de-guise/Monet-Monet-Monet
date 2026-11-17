@@ -113,14 +113,14 @@ public partial class Joueur : CharacterBody3D
 
 	private void SurImmobilisationDebutee(double duree)
 	{
-		Entrees.Actif = false;
+		Entrees.Suspendues = true;
 		Velocity = new Vector3(0.0f, Velocity.Y, 0.0f);
 		ChangerEtat(EtatJoueur.Immobilise);
 	}
 
 	private void SurImmobilisationTerminee()
 	{
-		Entrees.Actif = true;
+		Entrees.Suspendues = false;
 		ChangerEtat(DeterminerEtatMobile(Vector3.Zero));
 	}
 }

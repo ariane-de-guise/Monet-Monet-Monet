@@ -88,3 +88,26 @@ le travail de l'équipe (voir `Blender/player/utilisation-ia-personnages.md`) ; 
 
 - Ramener l'armature à l'origine dans `Clovis.blend` permettrait de retirer le décalage dans la scène.
 - Les animations de marche et de course manquent encore pour l'AnimationTree ; « Idel » pourrait être renommée « Repos ».
+
+---
+
+## 2026-11-17 — Corrections issues de la revue de code
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/deplacement`
+
+### Nature de l'aide
+
+Revue de code de la branche, puis correction de deux points relevés.
+
+### Travail réalisé
+
+1. **Entrées du joueur** (`Jeu/scripts/Entrees/EntreesJoueur.cs`, `Jeu/scripts/Joueur/Joueur.cs`) :
+   le booléen `Actif` servait à la fois à l'immobilisation et au futur joueur distant ; la fin d'une
+   immobilisation aurait réactivé la lecture du clavier sur la copie de l'adversaire. Il est remplacé par
+   `ControleLocal` (exporté, réservé à la couche réseau) et `Suspendues` (réservé au joueur pendant une
+   immobilisation) ; les entrées ne sont lues que si les deux le permettent.
+2. **Fichier `gitignore` en double** à la racine (sans le point, ignoré par git) : supprimé.
+3. **Vérification** : compilation sans avertissement ; test sans fenêtre dans Godot : joueur local
+   arrêté puis libéré (0 puis 3,5 m/s), joueur non local toujours inactif après une immobilisation.
