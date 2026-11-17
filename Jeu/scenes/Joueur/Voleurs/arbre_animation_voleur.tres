@@ -1,0 +1,114 @@
+[gd_resource type="AnimationNodeBlendTree" format=3]
+
+[sub_resource type="AnimationNodeAnimation" id="Animation_Repos"]
+animation = &"Repos"
+
+[sub_resource type="AnimationNodeAnimation" id="Animation_Marche"]
+animation = &"Marche"
+
+[sub_resource type="AnimationNodeAnimation" id="Animation_Course"]
+animation = &"Course"
+
+[sub_resource type="AnimationNodeAnimation" id="Animation_Saut"]
+animation = &"Saut"
+
+[sub_resource type="AnimationNodeAnimation" id="Animation_Etourdi"]
+animation = &"Etourdi"
+
+[sub_resource type="AnimationNodeAnimation" id="Animation_CoupDePoing"]
+animation = &"CoupDePoing"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Start_Repos"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Repos_Marche"]
+xfade_time = 0.15
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Repos_Course"]
+xfade_time = 0.15
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Repos_Saut"]
+xfade_time = 0.1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Repos_Etourdi"]
+xfade_time = 0.1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Marche_Repos"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Marche_Course"]
+xfade_time = 0.15
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Marche_Saut"]
+xfade_time = 0.1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Marche_Etourdi"]
+xfade_time = 0.1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Course_Repos"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Course_Marche"]
+xfade_time = 0.15
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Course_Saut"]
+xfade_time = 0.1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Course_Etourdi"]
+xfade_time = 0.1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Saut_Repos"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Saut_Marche"]
+xfade_time = 0.15
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Saut_Course"]
+xfade_time = 0.15
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Saut_Etourdi"]
+xfade_time = 0.1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Etourdi_Repos"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Etourdi_Marche"]
+xfade_time = 0.15
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Etourdi_Course"]
+xfade_time = 0.15
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Etourdi_Saut"]
+xfade_time = 0.1
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_etats"]
+states/Repos/node = SubResource("Animation_Repos")
+states/Repos/position = Vector2(300, 0)
+states/Marche/node = SubResource("Animation_Marche")
+states/Marche/position = Vector2(550, -150)
+states/Course/node = SubResource("Animation_Course")
+states/Course/position = Vector2(800, 0)
+states/Saut/node = SubResource("Animation_Saut")
+states/Saut/position = Vector2(550, 150)
+states/Etourdi/node = SubResource("Animation_Etourdi")
+states/Etourdi/position = Vector2(550, 320)
+states/Start/position = Vector2(100, 0)
+states/End/position = Vector2(1000, 0)
+transitions = ["Start", "Repos", SubResource("Transition_Start_Repos"), "Repos", "Marche", SubResource("Transition_Repos_Marche"), "Repos", "Course", SubResource("Transition_Repos_Course"), "Repos", "Saut", SubResource("Transition_Repos_Saut"), "Repos", "Etourdi", SubResource("Transition_Repos_Etourdi"), "Marche", "Repos", SubResource("Transition_Marche_Repos"), "Marche", "Course", SubResource("Transition_Marche_Course"), "Marche", "Saut", SubResource("Transition_Marche_Saut"), "Marche", "Etourdi", SubResource("Transition_Marche_Etourdi"), "Course", "Repos", SubResource("Transition_Course_Repos"), "Course", "Marche", SubResource("Transition_Course_Marche"), "Course", "Saut", SubResource("Transition_Course_Saut"), "Course", "Etourdi", SubResource("Transition_Course_Etourdi"), "Saut", "Repos", SubResource("Transition_Saut_Repos"), "Saut", "Marche", SubResource("Transition_Saut_Marche"), "Saut", "Course", SubResource("Transition_Saut_Course"), "Saut", "Etourdi", SubResource("Transition_Saut_Etourdi"), "Etourdi", "Repos", SubResource("Transition_Etourdi_Repos"), "Etourdi", "Marche", SubResource("Transition_Etourdi_Marche"), "Etourdi", "Course", SubResource("Transition_Etourdi_Course"), "Etourdi", "Saut", SubResource("Transition_Etourdi_Saut")]
+graph_offset = Vector2(0, -250)
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_coup"]
+filter_enabled = true
+filters = ["Clovis_Armature/Skeleton3D:Torse", "Clovis_Armature/Skeleton3D:Tete", "Clovis_Armature/Skeleton3D:Bras_G", "Clovis_Armature/Skeleton3D:Bras_D", "Agnes_Armature/Skeleton3D:Torse", "Agnes_Armature/Skeleton3D:Tete", "Agnes_Armature/Skeleton3D:Bras_G", "Agnes_Armature/Skeleton3D:Bras_D"]
+fadein_time = 0.08
+fadeout_time = 0.2
+
+[resource]
+nodes/Etats/node = SubResource("AnimationNodeStateMachine_etats")
+nodes/Etats/position = Vector2(100, 80)
+nodes/AnimationCoup/node = SubResource("Animation_CoupDePoing")
+nodes/AnimationCoup/position = Vector2(100, 260)
+nodes/CoupDePoing/node = SubResource("AnimationNodeOneShot_coup")
+nodes/CoupDePoing/position = Vector2(380, 120)
+nodes/output/position = Vector2(620, 120)
+node_connections = [&"CoupDePoing", 0, &"Etats", &"CoupDePoing", 1, &"AnimationCoup", &"output", 0, &"CoupDePoing"]

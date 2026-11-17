@@ -1,19 +1,34 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/Joueur/Joueur.cs" id="1_joueur"]
 [ext_resource type="Script" path="res://scripts/Entrees/EntreesJoueur.cs" id="2_entrees"]
 [ext_resource type="Script" path="res://scripts/Joueur/Immobilisation.cs" id="3_immobilisation"]
-[ext_resource type="PackedScene" path="res://assets/modeles/clovis.glb" id="4_clovis"]
+[ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/clovis.tscn" id="4_voleur"]
+[ext_resource type="Script" path="res://scripts/Camera/CameraTroisiemePersonne.cs" id="5_camera"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corps"]
 radius = 0.35
 height = 1.3
 
-[node name="Joueur" type="CharacterBody3D" node_paths=PackedStringArray("Entrees", "Immobilisation", "Modele")]
+[sub_resource type="SphereShape3D" id="SphereShape3D_bras"]
+radius = 0.2
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_animations"]
+properties/0/path = NodePath("Modele/Voleur/ArbreAnimation:EtatAffiche")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+properties/1/path = NodePath("Modele/Voleur/ArbreAnimation:NumeroCoup")
+properties/1/spawn = true
+properties/1/replication_mode = 2
+
+[node name="Joueur" type="CharacterBody3D" node_paths=PackedStringArray("Entrees", "Immobilisation", "Modele", "ReferenceOrientation")]
+collision_layer = 2
+collision_mask = 7
 script = ExtResource("1_joueur")
 Entrees = NodePath("EntreesJoueur")
 Immobilisation = NodePath("Immobilisation")
 Modele = NodePath("Modele")
+ReferenceOrientation = NodePath("CameraJoueur")
 
 [node name="CollisionCorps" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
@@ -21,8 +36,7 @@ shape = SubResource("CapsuleShape3D_corps")
 
 [node name="Modele" type="Node3D" parent="."]
 
-[node name="Clovis" parent="Modele" instance=ExtResource("4_clovis")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.49, 0, 0.033)
+[node name="Voleur" parent="Modele" instance=ExtResource("4_voleur")]
 
 [node name="EntreesJoueur" type="Node" parent="."]
 script = ExtResource("2_entrees")
@@ -33,3 +47,27 @@ Minuterie = NodePath("MinuterieImmobilisation")
 
 [node name="MinuterieImmobilisation" type="Timer" parent="Immobilisation"]
 one_shot = true
+
+[node name="CameraJoueur" type="Node3D" parent="." node_paths=PackedStringArray("Cible", "Entrees", "PivotVertical", "Bras", "Camera")]
+top_level = true
+script = ExtResource("5_camera")
+Cible = NodePath("..")
+Entrees = NodePath("../EntreesJoueur")
+PivotVertical = NodePath("PivotVertical")
+Bras = NodePath("PivotVertical/BrasCamera")
+Camera = NodePath("PivotVertical/BrasCamera/Camera")
+
+[node name="PivotVertical" type="Node3D" parent="CameraJoueur"]
+
+[node name="BrasCamera" type="SpringArm3D" parent="CameraJoueur/PivotVertical"]
+collision_mask = 1
+shape = SubResource("SphereShape3D_bras")
+spring_length = 2.8
+margin = 0.05
+
+[node name="Camera" type="Camera3D" parent="CameraJoueur/PivotVertical/BrasCamera"]
+
+[node name="SynchroAnimations" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_animations")
+
+[connection signal="EtatChange" from="." to="Modele/Voleur/ArbreAnimation" method="SurEtatChange"]
