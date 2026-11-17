@@ -3,7 +3,8 @@ using Godot;
 /// <summary>
 /// Lit les actions de l'InputMap pour le joueur local et les expose aux autres composants :
 /// les entrées continues (direction, course) par propriétés, les entrées ponctuelles par signaux.
-/// Aucune entrée n'est transmise si le joueur n'est pas contrôlé localement ou si ses entrées sont suspendues.
+/// Rien n'est transmis pour un joueur distant. Pendant une immobilisation, seule la caméra reste
+/// contrôlable : le joueur ne peut ni se déplacer ni agir.
 /// </summary>
 public partial class EntreesJoueur : Node
 {
@@ -12,8 +13,24 @@ public partial class EntreesJoueur : Node
 	[Signal] public delegate void InteractionDemandeeEventHandler();
 	[Signal] public delegate void RetraitOeuvreDemandeEventHandler();
 
+	/// <param name="deplacement"> Déplacement de la souris en pixels. </param>
+	[Signal] public delegate void RotationCameraDemandeeEventHandler(Vector2 deplacement);
+	[Signal] public delegate void ControleLocalChangeEventHandler(bool controleLocal);
+
+	private bool _controleLocal = true;
+
 	/// <summary> Faux pour la copie d'un joueur distant : réservé à la couche réseau. </summary>
-	[Export] public bool ControleLocal { get; set; } = true;
+	[Export]
+	public bool ControleLocal
+	{
+		get => _controleLocal;
+		set
+		{
+			if (_controleLocal == value) return;
+			_controleLocal = value;
+			EmitSignal(SignalName.ControleLocalChange, value);
+		}
+	}
 
 	/// <summary> Vrai pendant une immobilisation : réservé au joueur. </summary>
 	public bool Suspendues { get; set; }
@@ -30,7 +47,16 @@ public partial class EntreesJoueur : Node
 
 	public override void _UnhandledInput(InputEvent evenement)
 	{
-		if (!EstActif) return;
+		if (!ControleLocal) return;
+
+		if (evenement is InputEventMouseMotion mouvement)
+		{
+			if (Input.MouseMode == Input.MouseModeEnum.Captured)
+				EmitSignal(SignalName.RotationCameraDemandee, mouvement.ScreenRelative);
+			return;
+		}
+
+		if (Suspendues) return;
 
 		if (evenement.IsActionPressed(ActionsEntree.Sauter))
 			EmitSignal(SignalName.SautDemande);
