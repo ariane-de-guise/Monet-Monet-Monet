@@ -286,3 +286,30 @@ et tournés vers l'avant.
   La position et l'orientation du modèle ne sont pas encore répliquées.
 - Les `.blend1` de `Blender/player/` sont suivis par git malgré le `.gitignore` ; ils n'ont pas été
   modifiés.
+
+---
+
+## 2026-11-17 — Boucle du repos saccadée (#25)
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/animations-player`
+
+### Nature de l'aide
+
+Correction des animations dans Blender et réexport.
+
+### Travail réalisé
+
+- **`Blender/player/Clovis.blend`** : dans `Repos`, les courbes s'arrêtaient à l'image 12 alors que
+  l'animation dure jusqu'à 19 ; le bras gauche et le torse restaient figés puis sautaient (~28°) à la
+  pose de départ. Chaque courbe se termine maintenant sur la pose de départ.
+- **`Blender/player/Clovis.blend` et `Agnes.blend`** : modificateur *Cycles* et action cyclique sur
+  `Repos`, `Marche`, `Course` et `Etourdi`, pour que la vitesse soit continue au raccord (plus de
+  temps d'arrêt à chaque tour).
+- **`Jeu/assets/modeles/clovis.glb` et `agnes.glb`** : réexportés.
+
+### Vérification
+
+Mesure dans les `.glb` : écart de pose début/fin d'au plus 0,03° pour toutes les boucles. Import
+Godot 4.7.2 sans erreur ; le test automatisé des animations passe toujours (0 échec).
