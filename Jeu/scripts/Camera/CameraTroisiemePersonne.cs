@@ -19,7 +19,7 @@ public partial class CameraTroisiemePersonne : Node3D
 	/// <summary> Hauteur du point visé au-dessus des pieds du joueur. </summary>
 	[Export(PropertyHint.Range, "0,3,0.05,suffix:m")] public float HauteurVisee { get; set; } = 1.1f;
 	/// <summary> Distance normale entre le point visé et la caméra, sans obstacle. </summary>
-	[Export(PropertyHint.Range, "0.5,10,0.1,suffix:m")] public float Distance { get; set; } = 3.5f;
+	[Export(PropertyHint.Range, "0.5,10,0.1,suffix:m")] public float Distance { get; set; } = 2.8f;
 	/// <summary> Inclinaison au départ ; négative pour regarder le joueur d'en haut. </summary>
 	[Export(PropertyHint.Range, "-89,89,1,suffix:°")] public float InclinaisonInitiale { get; set; } = -15.0f;
 	[Export(PropertyHint.Range, "-89,0,1,suffix:°")] public float InclinaisonMin { get; set; } = -70.0f;

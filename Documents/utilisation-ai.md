@@ -160,3 +160,29 @@ Compilation sans avertissement ; test dans Godot 4.7.2 (fenêtre 640×400) :
 - La couche réseau devra régler `EntreesJoueur.ControleLocal` selon l'autorité de chaque joueur.
 - Les murs de test seront remplacés par le musée.
 - Ajouter `liberer_souris` au tableau des commandes ou le justifier dans le README.
+
+---
+
+## 2026-11-17 — Caméra rapprochée du personnage
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/camera`
+
+### Nature de l'aide
+
+Ajustement d'une valeur à la demande de l'équipe.
+
+### Travail réalisé
+
+- `Jeu/scripts/Camera/CameraTroisiemePersonne.cs` : distance normale par défaut de la caméra
+  ramenée de 3,5 m à 2,8 m (propriété exportée `Distance`).
+- `Jeu/scenes/Joueur/joueur.tscn` : `spring_length` du `BrasCamera` aligné sur 2,8 m.
+
+### Vérification
+
+Compilation sans avertissement ; lancement sans erreur ; distance mesurée en jeu : 2,8 m.
+
+### À reprendre par l'équipe
+
+- La distance reste réglable dans l'inspecteur (`CameraJoueur` → Cadrage → Distance).
