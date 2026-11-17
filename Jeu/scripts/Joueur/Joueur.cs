@@ -81,12 +81,13 @@ public partial class Joueur : CharacterBody3D
 	{
 		if (direction == Vector3.Zero) return;
 
-		// Le modèle regarde vers -Z, l'avant par convention dans Godot.
+		// Le modèle regarde vers -Z, l'avant par convention dans Godot. La direction est exprimée
+		// dans le monde : la rotation globale reste juste même si le joueur apparaît déjà tourné.
 		float angleCible = Mathf.Atan2(-direction.X, -direction.Z);
 		float ponderation = 1.0f - Mathf.Exp(-VitesseRotation * dt);
-		Vector3 rotation = Modele.Rotation;
+		Vector3 rotation = Modele.GlobalRotation;
 		rotation.Y = Mathf.LerpAngle(rotation.Y, angleCible, ponderation);
-		Modele.Rotation = rotation;
+		Modele.GlobalRotation = rotation;
 	}
 
 	private EtatJoueur DeterminerEtatMobile(Vector3 direction)

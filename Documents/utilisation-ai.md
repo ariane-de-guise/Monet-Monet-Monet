@@ -111,3 +111,205 @@ Revue de code de la branche, puis correction de deux points relevés.
 2. **Fichier `gitignore` en double** à la racine (sans le point, ignoré par git) : supprimé.
 3. **Vérification** : compilation sans avertissement ; test sans fenêtre dans Godot : joueur local
    arrêté puis libéré (0 puis 3,5 m/s), joueur non local toujours inactif après une immobilisation.
+
+---
+
+## 2026-11-17 — Caméra à la troisième personne (issue #24)
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/camera`
+- **Référence :** GDD, Spécifications → Caméra du joueur (p. 11).
+
+### Nature de l'aide
+
+Génération du code et des scènes, à partir du GDD et de l'issue #24.
+
+### Travail réalisé
+
+1. **`Jeu/scripts/Camera/CameraTroisiemePersonne.cs`** (nouveau) : caméra placée derrière et
+   au-dessus du joueur, en `top_level` pour suivre sa position avec un lissage exponentiel
+   (`VitesseSuivi`). Le lacet est porté par le nœud racine et l'inclinaison, bornée de −70° à 30°,
+   par `PivotVertical`. Un `SpringArm3D` (sphère de 0,2 m, joueur exclu) rapproche la caméra quand
+   un obstacle la sépare du joueur, puis lui rend sa distance normale. Seule la caméra du joueur
+   local devient `Current`. Distances, angles, sensibilité et vitesse de suivi sont exportés.
+2. **`Jeu/scripts/Entrees/EntreesJoueur.cs`** : nouveau signal `RotationCameraDemandee`, émis pour
+   les mouvements de la souris quand le curseur est capturé, uniquement pour le joueur local. La
+   caméra reste contrôlable pendant une immobilisation ; le déplacement et les actions restent bloqués.
+   `ControleLocal` émet maintenant `ControleLocalChange` pour que la caméra s'active ou se désactive.
+3. **`Jeu/scripts/Entrees/CaptureSouris.cs`** (nouveau) : capture le curseur au lancement ; Échap
+   le rend, un clic dans la fenêtre le capture de nouveau sans déclencher d'action de jeu.
+4. **InputMap** (`Jeu/project.godot`, `ActionsEntree.cs`) : action `liberer_souris` (Échap) ajoutée.
+   Elle ne figure pas dans le tableau des commandes du GDD : écart à justifier dans le README.
+5. **Scènes** : `scenes/Joueur/joueur.tscn` reçoit `CameraJoueur` → `PivotVertical` → `BrasCamera`
+   → `Camera`, qui sert aussi de référence d'orientation au déplacement. `scenes/scene_principale.tscn`
+   perd `CameraTemporaire` et gagne deux murs de test (`MurNord`, `MurEst`) et le nœud `CaptureSouris`.
+
+### Vérification
+
+Compilation sans avertissement ; test dans Godot 4.7.2 (fenêtre 640×400) :
+- souris capturée, caméra active, distance de 3,5 m au repos ;
+- 600 px de souris à 0,15 °/px font pivoter la caméra de 90° ; l'inclinaison est bornée à −70° ;
+- en course, la caméra suit le joueur avec un retard de 0,21 m ;
+- joueur placé derrière `MurNord` : caméra rapprochée à 0,95 m, du côté du joueur (z = −8,46, mur
+  entre −8,25 et −7,75) ; une fois l'obstacle dépassé, distance revenue à 3,49 m ;
+- avec `ControleLocal` à faux, la caméra n'est plus active.
+
+### À reprendre par l'équipe
+
+- La couche réseau devra régler `EntreesJoueur.ControleLocal` selon l'autorité de chaque joueur.
+- Les murs de test seront remplacés par le musée.
+- Ajouter `liberer_souris` au tableau des commandes ou le justifier dans le README.
+
+---
+
+## 2026-11-17 — Caméra rapprochée du personnage
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/camera`
+
+### Nature de l'aide
+
+Ajustement d'une valeur à la demande de l'équipe.
+
+### Travail réalisé
+
+- `Jeu/scripts/Camera/CameraTroisiemePersonne.cs` : distance normale par défaut de la caméra
+  ramenée de 3,5 m à 2,8 m (propriété exportée `Distance`).
+- `Jeu/scenes/Joueur/joueur.tscn` : `spring_length` du `BrasCamera` aligné sur 2,8 m.
+
+### Vérification
+
+Compilation sans avertissement ; lancement sans erreur ; distance mesurée en jeu : 2,8 m.
+
+### À reprendre par l'équipe
+
+- La distance reste réglable dans l'inspecteur (`CameraJoueur` → Cadrage → Distance).
+
+---
+
+## 2026-11-17 — Corrections de la revue de la caméra, consignes de revue et README
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/camera`
+
+### Nature de l'aide
+
+Revue de code de `feature/camera`, correction des deux points relevés, documentation.
+
+### Travail réalisé
+
+1. **Couches de collision** (`Jeu/project.godot`, `Jeu/scenes/Joueur/joueur.tscn`) : couches nommées
+   `decor` (1), `joueurs` (2) et `gardes` (3). Le joueur est sur la couche 2 et entre en collision avec
+   les trois ; le `BrasCamera` ne détecte que le décor. La caméra ne se colle donc plus au joueur quand
+   l'adversaire ou un garde passe derrière lui. L'exclusion du joueur dans
+   `CameraTroisiemePersonne.cs` devient inutile et est retirée (`Cible` passe en `Node3D`).
+2. **Orientation de départ** (`Jeu/scripts/Camera/CameraTroisiemePersonne.cs`) : la caméra reprend
+   le lacet du joueur à l'apparition et se place derrière lui.
+   `Jeu/scripts/Joueur/Joueur.cs` : le modèle est orienté en rotation globale, pour rester juste
+   quand le joueur apparaît déjà tourné.
+3. **`Jeu/AGENTS.md`** : les revues de code ne portent pas sur le dossier `Blender/`.
+4. **`README.md`** (nouveau, racine du dépôt) : équipe, lancement, commandes, organisation,
+   couches de collision, collaboration, écarts au GDD et utilisation de l'IA.
+
+### Vérification
+
+Compilation sans avertissement ; test dans Godot 4.7.2 avec un joueur tourné de 90° et un adversaire
+non local placé entre la caméra et le joueur :
+- lacet de la caméra au départ : 90° ;
+- adversaire derrière le joueur : caméra à 2,8 m, sans rapprochement ;
+- en avançant, le joueur part vers l'avant de la caméra et son modèle est tourné à 90° ;
+- derrière `MurNord` : caméra rapprochée à 0,77 m.
+
+### À reprendre par l'équipe
+
+- README : compléter les tâches d'Artemii Bondar et de Galilee Wandji, et la façon d'héberger
+  et de rejoindre une partie.
+- Les gardes devront être placés sur la couche `gardes` (3) et le décor du musée sur la couche `decor` (1).
+
+---
+
+## 2026-11-17 — Animations des voleurs avec un AnimationTree (#25)
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/animations-player` (après fusion de `feature/camera`)
+
+### Nature de l'aide
+
+Animations créées par script dans Blender, export des modèles, code généré (script C#, arbre
+d'animation, scènes) et tests dans Godot.
+
+### Travail réalisé
+
+1. **`Blender/player/Clovis.blend` et `Blender/player/Agnes.blend`** : les modèles n'avaient que
+   repos, saut et voler. Ajout, par un script Python de Blender, de `Marche`, `Course`, `CoupDePoing`
+   (bras droit) et `Etourdi` sur le squelette existant. Les noms sont uniformisés entre les deux
+   voleurs : `Idel`/`idel` → `Repos`, `Sauter` → `Saut`. Les actions existantes ne sont pas modifiées.
+2. **`Jeu/assets/modeles/clovis.glb`** (réexporté) et **`agnes.glb`** (nouveau) : squelette et
+   maillage, avec les 7 animations. Leurs `.import` mettent en boucle `Repos`, `Marche`, `Course` et
+   `Etourdi`.
+3. **`Jeu/scenes/Joueur/Voleurs/arbre_animation_voleur.tres`** (nouveau) : arbre partagé par les
+   deux voleurs. Machine à états `Etats` (repos, marche, course, saut, étourdi, fondus de 0,1 à 0,2 s)
+   suivie d'un OneShot `CoupDePoing` filtré sur le haut du corps (torse, tête, bras), pour frapper
+   sans interrompre les jambes.
+4. **`Jeu/scenes/Joueur/Voleurs/clovis.tscn` et `agnes.tscn`** (nouveaux) : modèle centré sur
+   l'origine du joueur et `ArbreAnimation` (AnimationTree). Changer de voleur revient à changer la
+   scène instanciée sous `Modele/Voleur` dans `joueur.tscn`.
+5. **`Jeu/scripts/Joueur/AnimationsVoleur.cs`** (nouveau) : convertit l'`EtatJoueur` en état de
+   l'arbre (`EnLAir` → `Saut`, `Immobilise` → `Etourdi`) et déclenche le coup de poing par
+   `DonnerCoupDePoing()`. Les propriétés `EtatAffiche` et `NumeroCoup` sont celles qui sont répliquées ;
+   seule l'instance qui a l'autorité réseau les modifie.
+6. **`Jeu/scenes/Joueur/joueur.tscn`** : instance de `Voleurs/clovis.tscn`, connexion du signal
+   `EtatChange` du joueur à `ArbreAnimation`, et `SynchroAnimations` (MultiplayerSynchronizer) qui
+   réplique `EtatAffiche` et `NumeroCoup` à chaque changement.
+
+### Vérification
+
+Compilation sans avertissement ; import Godot 4.7.2 sans erreur. Test automatisé (25 vérifications
+réussies) : au repos → `Repos`, immobilisation → `Etourdi` puis retour à `Repos`, en l'air → `Saut`,
+coup de poing joué et bras droit en mouvement ; une copie non autoritaire ignore son propre état et
+affiche les valeurs reçues (course, coup de poing) ; les propriétés répliquées existent ; Agnès passe
+par les cinq états et ses jambes bougent en course. Captures de rendu : les deux voleurs sont centrés
+et tournés vers l'avant.
+
+### À reprendre par l'équipe
+
+- Les animations créées sont simples : l'équipe peut les retoucher dans Blender et réexporter
+  (squelette + maillage, animations « Actions ») sans changer leur nom.
+- #29 (clic gauche) : appeler `DonnerCoupDePoing()` sur `Modele/Voleur/ArbreAnimation` au moment de
+  la poussée.
+- #34 (réseau) : donner l'autorité de chaque joueur à son pair avec
+  `SetMultiplayerAuthority(id)` (récursif) et instancier `Voleurs/agnes.tscn` pour le second joueur.
+  La position et l'orientation du modèle ne sont pas encore répliquées.
+- Les `.blend1` de `Blender/player/` sont suivis par git malgré le `.gitignore` ; ils n'ont pas été
+  modifiés.
+
+---
+
+## 2026-11-17 — Boucle du repos saccadée (#25)
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/animations-player`
+
+### Nature de l'aide
+
+Correction des animations dans Blender et réexport.
+
+### Travail réalisé
+
+- **`Blender/player/Clovis.blend`** : dans `Repos`, les courbes s'arrêtaient à l'image 12 alors que
+  l'animation dure jusqu'à 19 ; le bras gauche et le torse restaient figés puis sautaient (~28°) à la
+  pose de départ. Chaque courbe se termine maintenant sur la pose de départ.
+- **`Blender/player/Clovis.blend` et `Agnes.blend`** : modificateur *Cycles* et action cyclique sur
+  `Repos`, `Marche`, `Course` et `Etourdi`, pour que la vitesse soit continue au raccord (plus de
+  temps d'arrêt à chaque tour).
+- **`Jeu/assets/modeles/clovis.glb` et `agnes.glb`** : réexportés.
+
+### Vérification
+
+Mesure dans les `.glb` : écart de pose début/fin d'au plus 0,03° pour toutes les boucles. Import
+Godot 4.7.2 sans erreur ; le test automatisé des animations passe toujours (0 échec).
