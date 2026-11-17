@@ -31,3 +31,8 @@ ReferenceOrientation = NodePath("../CameraTemporaire")
 
 [node name="Musee" parent="." unique_id=476240188 instance=ExtResource("2_etw3k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+
+[node name="Museum_Ceiling" parent="Musee" index="5"]
+visible = false
+
+[editable path="Musee"]

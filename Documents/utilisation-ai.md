@@ -111,3 +111,38 @@ Revue de code de la branche, puis correction de deux points relevés.
 2. **Fichier `gitignore` en double** à la racine (sans le point, ignoré par git) : supprimé.
 3. **Vérification** : compilation sans avertissement ; test sans fenêtre dans Godot : joueur local
    arrêté puis libéré (0 puis 3,5 m/s), joueur non local toujours inactif après une immobilisation.
+
+---
+
+## 2026-11-17 — Textures et collisions du musée
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/importMusee`
+
+### Nature de l'aide
+
+Diagnostic de l'import du musée, conversion des textures procédurales et configuration de l'import Godot.
+
+### Travail réalisé
+
+1. **Textures** (`Blender/musee/Musee.blend`, `Blender/musee/Musee.glb`, `Blender/musee/textures/*.png`) :
+   les planchers utilisaient des textures procédurales Blender (Checker, Brick, Noise→Bump) et n'avaient
+   aucune UV ; le glTF ne peut exporter ni l'un ni l'autre. Ajout d'UV (Smart UV Project) et cuisson
+   (bake Cycles) en images : couleur pour les marbres et le parquet, normal map pour la pierre et la roche.
+   Les nœuds procéduraux restent dans le `.blend`, débranchés, pour pouvoir recuire.
+2. **Modèle du jeu** (`Jeu/assets/modeles/musee/Musee.glb` et les `Musee_*.png` extraits par Godot) :
+   réexport avec les textures intégrées.
+3. **Collisions** (`Jeu/assets/modeles/musee/Musee.glb.import`) : génération à l'import d'un
+   `StaticBody3D` avec forme trimesh pour les huit maillages (planchers, murs, moulures, plafond).
+4. **Visibilité** (`Jeu/scenes/scene_principale.tscn`) : le plafond masquait tout l'intérieur depuis la
+   caméra temporaire placée au-dessus ; il est masqué (`visible = false`) mais garde sa collision.
+5. **Vérification** : réimport sans erreur dans Godot 4.7.2 ; script de contrôle confirmant les textures
+   des cinq planchers et un `StaticBody3D` par maillage ; capture en jeu montrant les planchers texturés
+   et le joueur posé sur le sol après 3 s.
+
+### À reprendre par l'équipe
+
+- Le damier de la salle principale est cuit sur toute la surface (≈ 22 m) : légèrement flou de près ;
+  une texture répétée serait plus nette.
+- Réafficher le plafond lorsque la caméra définitive sera à l'intérieur du musée.

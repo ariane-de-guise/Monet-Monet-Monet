@@ -39,7 +39,42 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"nodes": {
+"PATH:Floor_Couloir": {
+"generate/physics": true,
+"physics/body_type": 0
+},
+"PATH:Floor_Salle_Peintures": {
+"generate/physics": true,
+"physics/body_type": 0
+},
+"PATH:Floor_Salle_Prehistorique": {
+"generate/physics": true,
+"physics/body_type": 0
+},
+"PATH:Floor_Salle_Principale": {
+"generate/physics": true,
+"physics/body_type": 0
+},
+"PATH:Floor_Salle_Statues_Dorees": {
+"generate/physics": true,
+"physics/body_type": 0
+},
+"PATH:Museum_Ceiling": {
+"generate/physics": true,
+"physics/body_type": 0
+},
+"PATH:Museum_Trim": {
+"generate/physics": true,
+"physics/body_type": 0
+},
+"PATH:Museum_Walls": {
+"generate/physics": true,
+"physics/body_type": 0
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1
