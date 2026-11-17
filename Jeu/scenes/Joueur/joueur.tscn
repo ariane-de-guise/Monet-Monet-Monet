@@ -1,0 +1,46 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/Joueur/Joueur.cs" id="1_joueur"]
+[ext_resource type="Script" path="res://scripts/Entrees/EntreesJoueur.cs" id="2_entrees"]
+[ext_resource type="Script" path="res://scripts/Joueur/Immobilisation.cs" id="3_immobilisation"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corps"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_corps"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_avant"]
+size = Vector3(0.2, 0.2, 0.3)
+
+[node name="Joueur" type="CharacterBody3D" node_paths=PackedStringArray("Entrees", "Immobilisation", "Modele")]
+script = ExtResource("1_joueur")
+Entrees = NodePath("EntreesJoueur")
+Immobilisation = NodePath("Immobilisation")
+Modele = NodePath("Modele")
+
+[node name="CollisionCorps" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_corps")
+
+[node name="Modele" type="Node3D" parent="."]
+
+[node name="MaillageCorps" type="MeshInstance3D" parent="Modele"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_corps")
+
+[node name="IndicateurAvant" type="MeshInstance3D" parent="Modele"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.4)
+mesh = SubResource("BoxMesh_avant")
+
+[node name="EntreesJoueur" type="Node" parent="."]
+script = ExtResource("2_entrees")
+
+[node name="Immobilisation" type="Node" parent="." node_paths=PackedStringArray("Minuterie")]
+script = ExtResource("3_immobilisation")
+Minuterie = NodePath("MinuterieImmobilisation")
+
+[node name="MinuterieImmobilisation" type="Timer" parent="Immobilisation"]
+one_shot = true
