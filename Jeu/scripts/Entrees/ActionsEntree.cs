@@ -19,4 +19,7 @@ public static class ActionsEntree
 
 	/// <summary> Retirer l'œuvre sélectionnée lorsque l'inventaire est ouvert. </summary>
 	public static readonly StringName RetirerOeuvre = "retirer_oeuvre";
+
+	/// <summary> Rend le curseur de la souris ; un clic dans la fenêtre le capture de nouveau. </summary>
+	public static readonly StringName LibererSouris = "liberer_souris";
 }

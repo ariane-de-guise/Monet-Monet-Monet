@@ -111,3 +111,52 @@ Revue de code de la branche, puis correction de deux points relevés.
 2. **Fichier `gitignore` en double** à la racine (sans le point, ignoré par git) : supprimé.
 3. **Vérification** : compilation sans avertissement ; test sans fenêtre dans Godot : joueur local
    arrêté puis libéré (0 puis 3,5 m/s), joueur non local toujours inactif après une immobilisation.
+
+---
+
+## 2026-11-17 — Caméra à la troisième personne (issue #24)
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `claude/inputmap-player-movement-2c697a`
+- **Référence :** GDD, Spécifications → Caméra du joueur (p. 11).
+
+### Nature de l'aide
+
+Génération du code et des scènes, à partir du GDD et de l'issue #24.
+
+### Travail réalisé
+
+1. **`Jeu/scripts/Camera/CameraTroisiemePersonne.cs`** (nouveau) : caméra placée derrière et
+   au-dessus du joueur, en `top_level` pour suivre sa position avec un lissage exponentiel
+   (`VitesseSuivi`). Le lacet est porté par le nœud racine et l'inclinaison, bornée de −70° à 30°,
+   par `PivotVertical`. Un `SpringArm3D` (sphère de 0,2 m, joueur exclu) rapproche la caméra quand
+   un obstacle la sépare du joueur, puis lui rend sa distance normale. Seule la caméra du joueur
+   local devient `Current`. Distances, angles, sensibilité et vitesse de suivi sont exportés.
+2. **`Jeu/scripts/Entrees/EntreesJoueur.cs`** : nouveau signal `RotationCameraDemandee`, émis pour
+   les mouvements de la souris quand le curseur est capturé, uniquement pour le joueur local. La
+   caméra reste contrôlable pendant une immobilisation ; le déplacement et les actions restent bloqués.
+   `ControleLocal` émet maintenant `ControleLocalChange` pour que la caméra s'active ou se désactive.
+3. **`Jeu/scripts/Entrees/CaptureSouris.cs`** (nouveau) : capture le curseur au lancement ; Échap
+   le rend, un clic dans la fenêtre le capture de nouveau sans déclencher d'action de jeu.
+4. **InputMap** (`Jeu/project.godot`, `ActionsEntree.cs`) : action `liberer_souris` (Échap) ajoutée.
+   Elle ne figure pas dans le tableau des commandes du GDD : écart à justifier dans le README.
+5. **Scènes** : `scenes/Joueur/joueur.tscn` reçoit `CameraJoueur` → `PivotVertical` → `BrasCamera`
+   → `Camera`, qui sert aussi de référence d'orientation au déplacement. `scenes/scene_principale.tscn`
+   perd `CameraTemporaire` et gagne deux murs de test (`MurNord`, `MurEst`) et le nœud `CaptureSouris`.
+
+### Vérification
+
+Compilation sans avertissement ; test dans Godot 4.7.2 (fenêtre 640×400) :
+- souris capturée, caméra active, distance de 3,5 m au repos ;
+- 600 px de souris à 0,15 °/px font pivoter la caméra de 90° ; l'inclinaison est bornée à −70° ;
+- en course, la caméra suit le joueur avec un retard de 0,21 m ;
+- joueur placé derrière `MurNord` : caméra rapprochée à 0,95 m, du côté du joueur (z = −8,46, mur
+  entre −8,25 et −7,75) ; une fois l'obstacle dépassé, distance revenue à 3,49 m ;
+- avec `ControleLocal` à faux, la caméra n'est plus active.
+
+### À reprendre par l'équipe
+
+- La couche réseau devra régler `EntreesJoueur.ControleLocal` selon l'autorité de chaque joueur.
+- Les murs de test seront remplacés par le musée.
+- Ajouter `liberer_souris` au tableau des commandes ou le justifier dans le README.
