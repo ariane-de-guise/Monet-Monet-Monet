@@ -16,6 +16,12 @@ Après **chaque** tâche, ajoute une entrée à la fin de `../Documents/utilisat
 
 Ne modifie pas les entrées existantes, sauf pour corriger une erreur.
 
+## Revues de code
+
+- Les revues ne portent pas sur le dossier `../Blender/` (fichiers sources des modèles 3D de
+  l'équipe) : ne pas l'examiner, ne pas y signaler de problème et ne pas le modifier.
+- Le modèle exporté utilisé par le jeu (`assets/modeles/*.glb`) fait partie de la revue.
+
 ## Conventions du projet
 
 - Scripts en C#, noms et commentaires en français, indentation par tabulations.

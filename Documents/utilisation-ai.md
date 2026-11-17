@@ -186,3 +186,45 @@ Compilation sans avertissement ; lancement sans erreur ; distance mesurée en je
 ### À reprendre par l'équipe
 
 - La distance reste réglable dans l'inspecteur (`CameraJoueur` → Cadrage → Distance).
+
+---
+
+## 2026-11-17 — Corrections de la revue de la caméra, consignes de revue et README
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/camera`
+
+### Nature de l'aide
+
+Revue de code de `feature/camera`, correction des deux points relevés, documentation.
+
+### Travail réalisé
+
+1. **Couches de collision** (`Jeu/project.godot`, `Jeu/scenes/Joueur/joueur.tscn`) : couches nommées
+   `decor` (1), `joueurs` (2) et `gardes` (3). Le joueur est sur la couche 2 et entre en collision avec
+   les trois ; le `BrasCamera` ne détecte que le décor. La caméra ne se colle donc plus au joueur quand
+   l'adversaire ou un garde passe derrière lui. L'exclusion du joueur dans
+   `CameraTroisiemePersonne.cs` devient inutile et est retirée (`Cible` passe en `Node3D`).
+2. **Orientation de départ** (`Jeu/scripts/Camera/CameraTroisiemePersonne.cs`) : la caméra reprend
+   le lacet du joueur à l'apparition et se place derrière lui.
+   `Jeu/scripts/Joueur/Joueur.cs` : le modèle est orienté en rotation globale, pour rester juste
+   quand le joueur apparaît déjà tourné.
+3. **`Jeu/AGENTS.md`** : les revues de code ne portent pas sur le dossier `Blender/`.
+4. **`README.md`** (nouveau, racine du dépôt) : équipe, lancement, commandes, organisation,
+   couches de collision, collaboration, écarts au GDD et utilisation de l'IA.
+
+### Vérification
+
+Compilation sans avertissement ; test dans Godot 4.7.2 avec un joueur tourné de 90° et un adversaire
+non local placé entre la caméra et le joueur :
+- lacet de la caméra au départ : 90° ;
+- adversaire derrière le joueur : caméra à 2,8 m, sans rapprochement ;
+- en avançant, le joueur part vers l'avant de la caméra et son modèle est tourné à 90° ;
+- derrière `MurNord` : caméra rapprochée à 0,77 m.
+
+### À reprendre par l'équipe
+
+- README : compléter les tâches d'Artemii Bondar et de Galilee Wandji, et la façon d'héberger
+  et de rejoindre une partie.
+- Les gardes devront être placés sur la couche `gardes` (3) et le décor du musée sur la couche `decor` (1).

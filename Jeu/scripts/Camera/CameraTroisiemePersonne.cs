@@ -4,12 +4,13 @@ using Godot;
 /// Caméra à la troisième personne (GDD p. 11) : suit le joueur derrière et au-dessus de lui,
 /// pivote avec la souris et se rapproche du joueur quand un obstacle les sépare (SpringArm3D),
 /// puis reprend sa distance normale. Seule la caméra du joueur local est active.
-/// Le nœud est indépendant de la transformation du joueur (top_level) pour un suivi lissé.
+/// Le nœud est indépendant de la transformation du joueur (top_level) pour un suivi lissé ;
+/// le masque de collision du bras ne contient que le décor, pour ignorer joueurs et gardes.
 /// </summary>
 public partial class CameraTroisiemePersonne : Node3D
 {
 	[ExportGroup("Composants")]
-	[Export] public CollisionObject3D Cible { get; set; } = null!;
+	[Export] public Node3D Cible { get; set; } = null!;
 	[Export] public EntreesJoueur Entrees { get; set; } = null!;
 	[Export] public Node3D PivotVertical { get; set; } = null!;
 	[Export] public SpringArm3D Bras { get; set; } = null!;
@@ -33,10 +34,11 @@ public partial class CameraTroisiemePersonne : Node3D
 	public override void _Ready()
 	{
 		TopLevel = true;
+		// Placée derrière le joueur selon son orientation d'apparition.
 		GlobalPosition = PositionVisee();
+		GlobalRotation = new Vector3(0.0f, Cible.GlobalRotation.Y, 0.0f);
 		PivotVertical.RotationDegrees = new Vector3(InclinaisonInitiale, 0.0f, 0.0f);
 		Bras.SpringLength = Distance;
-		Bras.AddExcludedObject(Cible.GetRid());
 
 		Entrees.RotationCameraDemandee += Pivoter;
 		Entrees.ControleLocalChange += ActiverSiLocal;
