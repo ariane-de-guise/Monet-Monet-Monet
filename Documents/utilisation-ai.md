@@ -228,3 +228,61 @@ non local placé entre la caméra et le joueur :
 - README : compléter les tâches d'Artemii Bondar et de Galilee Wandji, et la façon d'héberger
   et de rejoindre une partie.
 - Les gardes devront être placés sur la couche `gardes` (3) et le décor du musée sur la couche `decor` (1).
+
+---
+
+## 2026-11-17 — Animations des voleurs avec un AnimationTree (#25)
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/animations-player` (après fusion de `feature/camera`)
+
+### Nature de l'aide
+
+Animations créées par script dans Blender, export des modèles, code généré (script C#, arbre
+d'animation, scènes) et tests dans Godot.
+
+### Travail réalisé
+
+1. **`Blender/player/Clovis.blend` et `Blender/player/Agnes.blend`** : les modèles n'avaient que
+   repos, saut et voler. Ajout, par un script Python de Blender, de `Marche`, `Course`, `CoupDePoing`
+   (bras droit) et `Etourdi` sur le squelette existant. Les noms sont uniformisés entre les deux
+   voleurs : `Idel`/`idel` → `Repos`, `Sauter` → `Saut`. Les actions existantes ne sont pas modifiées.
+2. **`Jeu/assets/modeles/clovis.glb`** (réexporté) et **`agnes.glb`** (nouveau) : squelette et
+   maillage, avec les 7 animations. Leurs `.import` mettent en boucle `Repos`, `Marche`, `Course` et
+   `Etourdi`.
+3. **`Jeu/scenes/Joueur/Voleurs/arbre_animation_voleur.tres`** (nouveau) : arbre partagé par les
+   deux voleurs. Machine à états `Etats` (repos, marche, course, saut, étourdi, fondus de 0,1 à 0,2 s)
+   suivie d'un OneShot `CoupDePoing` filtré sur le haut du corps (torse, tête, bras), pour frapper
+   sans interrompre les jambes.
+4. **`Jeu/scenes/Joueur/Voleurs/clovis.tscn` et `agnes.tscn`** (nouveaux) : modèle centré sur
+   l'origine du joueur et `ArbreAnimation` (AnimationTree). Changer de voleur revient à changer la
+   scène instanciée sous `Modele/Voleur` dans `joueur.tscn`.
+5. **`Jeu/scripts/Joueur/AnimationsVoleur.cs`** (nouveau) : convertit l'`EtatJoueur` en état de
+   l'arbre (`EnLAir` → `Saut`, `Immobilise` → `Etourdi`) et déclenche le coup de poing par
+   `DonnerCoupDePoing()`. Les propriétés `EtatAffiche` et `NumeroCoup` sont celles qui sont répliquées ;
+   seule l'instance qui a l'autorité réseau les modifie.
+6. **`Jeu/scenes/Joueur/joueur.tscn`** : instance de `Voleurs/clovis.tscn`, connexion du signal
+   `EtatChange` du joueur à `ArbreAnimation`, et `SynchroAnimations` (MultiplayerSynchronizer) qui
+   réplique `EtatAffiche` et `NumeroCoup` à chaque changement.
+
+### Vérification
+
+Compilation sans avertissement ; import Godot 4.7.2 sans erreur. Test automatisé (25 vérifications
+réussies) : au repos → `Repos`, immobilisation → `Etourdi` puis retour à `Repos`, en l'air → `Saut`,
+coup de poing joué et bras droit en mouvement ; une copie non autoritaire ignore son propre état et
+affiche les valeurs reçues (course, coup de poing) ; les propriétés répliquées existent ; Agnès passe
+par les cinq états et ses jambes bougent en course. Captures de rendu : les deux voleurs sont centrés
+et tournés vers l'avant.
+
+### À reprendre par l'équipe
+
+- Les animations créées sont simples : l'équipe peut les retoucher dans Blender et réexporter
+  (squelette + maillage, animations « Actions ») sans changer leur nom.
+- #29 (clic gauche) : appeler `DonnerCoupDePoing()` sur `Modele/Voleur/ArbreAnimation` au moment de
+  la poussée.
+- #34 (réseau) : donner l'autorité de chaque joueur à son pair avec
+  `SetMultiplayerAuthority(id)` (récursif) et instancier `Voleurs/agnes.tscn` pour le second joueur.
+  La position et l'orientation du modèle ne sont pas encore répliquées.
+- Les `.blend1` de `Blender/player/` sont suivis par git malgré le `.gitignore` ; ils n'ont pas été
+  modifiés.
