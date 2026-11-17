@@ -348,3 +348,44 @@ Diagnostic de l'import du musée, conversion des textures procédurales et confi
 - Le damier de la salle principale est cuit sur toute la surface (≈ 22 m) : légèrement flou de près ;
   une texture répétée serait plus nette.
 - Réafficher le plafond lorsque la caméra définitive sera à l'intérieur du musée.
+
+---
+
+## 2026-11-17 — Fusion de develop et nouvelles salles du musée
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/importMusee`
+
+### Nature de l'aide
+
+Fusion de branche avec résolution de conflits, modélisation de salles par script Blender et documentation.
+
+### Travail réalisé
+
+1. **Fusion de `develop`** : deux conflits résolus.
+   - `Jeu/scenes/scene_principale.tscn` : conservation de la version de `develop` (caméra à la
+     troisième personne du joueur, `CaptureSouris`), ajout du musée ; la zone de test en CSG (sol,
+     plateforme, deux murs), superposée au musée, est retirée.
+   - `Documents/utilisation-ai.md` : les entrées des deux branches sont conservées.
+2. **Nouvelles salles** (`Blender/musee/Musee.blend`, `Blender/musee/Musee.glb`) : salles des
+   antiquités (nord-ouest), des trésors (nord-est) et des sculptures (est), ajoutées par script avec
+   les mêmes dimensions que l'existant (murs de 0,3 × 4,5 m, portes de 1,4 × 3 m avec cadre, plinthes,
+   corniches et plafond). Cinq portes sont percées dans les murs existants. Chaque salle a son plancher
+   et un matériau copié d'une salle existante (parquet, marbre foncé, marbre clair).
+3. **Textures** (`Blender/musee/textures/Floor_{Antiquities_Parquet,Treasures_DarkMarble,Sculptures_Marble}_BaseColor.png`
+   et les `Jeu/assets/modeles/musee/Musee_*.png` extraits par Godot) : UV et cuisson des nouveaux
+   planchers ; les textures des salles existantes sont inchangées.
+4. **Import** (`Jeu/assets/modeles/musee/Musee.glb.import`) : collisions générées pour les trois
+   nouveaux planchers. `scene_principale.tscn` : index du plafond masqué mis à jour (5 → 8).
+5. **README** : décision d'agrandir le plan initial ajoutée aux écarts par rapport au GDD.
+6. **Vérification** : compilation C# sans erreur ; réimport Godot 4.7.2 ; script de contrôle
+   (texture et collision sur les 11 maillages) ; captures en jeu (portes vues depuis la salle
+   principale) et vue de dessus du plan complet.
+
+### À reprendre par l'équipe
+
+- Placer les œuvres, caméras et gardes dans les nouvelles salles, et mettre à jour le plan du GDD.
+- Les plinthes du modèle d'origine (et donc des nouvelles salles) sont sous le niveau du plancher
+  (z −0,4 à −0,2) : elles ne sont pas visibles.
+- Le plafond reste masqué ; à revoir avec l'éclairage intérieur.

@@ -45,6 +45,10 @@ _subresources={
 "generate/physics": true,
 "physics/body_type": 0
 },
+"PATH:Floor_Salle_Antiquites": {
+"generate/physics": true,
+"physics/body_type": 0
+},
 "PATH:Floor_Salle_Peintures": {
 "generate/physics": true,
 "physics/body_type": 0
@@ -57,7 +61,15 @@ _subresources={
 "generate/physics": true,
 "physics/body_type": 0
 },
+"PATH:Floor_Salle_Sculptures": {
+"generate/physics": true,
+"physics/body_type": 0
+},
 "PATH:Floor_Salle_Statues_Dorees": {
+"generate/physics": true,
+"physics/body_type": 0
+},
+"PATH:Floor_Salle_Tresors": {
 "generate/physics": true,
 "physics/body_type": 0
 },
