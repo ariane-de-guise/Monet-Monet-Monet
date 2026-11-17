@@ -1,8 +1,0 @@
-# macOS metadata
-.DS_Store
-._*
-.Spotlight-V100/
-.Trashes/
-
-# Blender backups
-*.blend[0-9]*
