@@ -389,3 +389,29 @@ Fusion de branche avec résolution de conflits, modélisation de salles par scri
 - Les plinthes du modèle d'origine (et donc des nouvelles salles) sont sous le niveau du plancher
   (z −0,4 à −0,2) : elles ne sont pas visibles.
 - Le plafond reste masqué ; à revoir avec l'éclairage intérieur.
+
+---
+
+## 2026-11-17 — Fusion de develop (menu principal) dans feature/importMusee
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/importMusee`
+
+### Nature de l'aide
+
+Fusion de branche avec résolution de conflit.
+
+### Travail réalisé
+
+1. **`Jeu/scenes/scene_principale.tscn`** : conflit résolu en gardant la scène du musée de la branche
+   et en ajoutant le script `MenuPrincipal.cs` de `develop` sur le nœud racine ; la zone de test en
+   CSG de `develop` reste retirée.
+2. **Plafond du musée** : le masquage avait été retiré lors d'un réenregistrement par l'éditeur ;
+   l'équipe a choisi de garder le plafond visible avec la caméra à la troisième personne.
+3. **Vérification** : compilation C# sans avertissement ; scène principale chargée dans Godot 4.7.2
+   sans erreur ni avertissement.
+
+### À reprendre par l'équipe
+
+- Ajouter un éclairage intérieur : le plafond bloque la lumière du soleil.
