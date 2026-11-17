@@ -415,3 +415,36 @@ Fusion de branche avec résolution de conflit.
 ### À reprendre par l'équipe
 
 - Ajouter un éclairage intérieur : le plafond bloque la lumière du soleil.
+
+---
+
+## 2026-11-17 — Corrections de la revue de feature/importMusee
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/importMusee`
+
+### Nature de l'aide
+
+Revue de la branche complète, puis correction des deux points relevés (priorité faible).
+
+### Travail réalisé
+
+1. **Plinthes sous le plancher** (`Blender/musee/Musee.blend`, `Blender/musee/Musee.glb`,
+   `Jeu/assets/modeles/musee/Musee.glb`) : l'objet `Museum_Trim` avait une transformation parasite
+   (échelle verticale 1,128 et décalage de −0,40 m) qui enfonçait les plinthes sous le sol, faisait
+   descendre les cadres de portes sous le plancher et faisait traverser le plafond aux corniches. La
+   transformation est remise à l'identité : plinthes de 0 à 0,18 m, cadres de 0 à 3 m, corniches de
+   4,32 à 4,50 m. Les moulures des nouvelles salles suivent, car elles sont dans le même repère.
+2. **Textures en double** (`Jeu/assets/modeles/musee/Musee.glb.import`, suppression des
+   `Musee_Floor_*.png` et de leurs `.import`) : les images étaient à la fois dans le `.glb` et extraites
+   en PNG. L'import garde maintenant les images intégrées au `.glb`, compressées en Basis Universal
+   (`gltf/embedded_image_handling=2`).
+3. **Vérification** : réimport Godot 4.7.2 sans erreur (les erreurs « Unrecognized UID » du premier
+   passage venaient du cache et ont disparu au second) ; scène principale chargée sans erreur ni
+   avertissement ; script de contrôle : texture et collision sur les 11 maillages ; capture de
+   l'intérieur montrant plinthes, cadres de portes et corniches.
+
+### À reprendre par l'équipe
+
+- Les PNG cuits restent dans `Blender/musee/textures/` : ce sont les sources du `.blend`.
