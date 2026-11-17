@@ -57,3 +57,34 @@ déplacement et actions puis libère le joueur, refus d'une seconde immobilisati
 - Remplacer `CameraTemporaire` par la caméra à la troisième personne (issue dédiée).
 - Brancher les signaux `InventaireBascule`, `InteractionDemandee` et `RetraitOeuvreDemande`
   lorsque l'inventaire, le vol et la poussée seront programmés.
+
+---
+
+## 2026-11-17 — Intégration du modèle de Clovis au joueur
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/deplacement`
+
+### Nature de l'aide
+
+Export et intégration d'un modèle existant. Le modèle, l'armature et les animations sont
+le travail de l'équipe (voir `Blender/player/utilisation-ia-personnages.md`) ; l'IA ne les a pas modifiés.
+
+### Travail réalisé
+
+1. **Export** de `Blender/player/Clovis.blend` vers `Jeu/assets/modeles/clovis.glb` avec Blender 5.2
+   en ligne de commande (glTF binaire, sans caméra ni lumière, avec les animations Idel, Saut et Voler).
+   Le .glb évite d'exiger Blender pour ouvrir le projet. À refaire après chaque modification du .blend :
+   Fichier > Exporter > glTF 2.0 (.glb), en décochant caméras et lumières.
+2. **Scène du joueur** (`Jeu/scenes/Joueur/joueur.tscn`) : la capsule temporaire est remplacée par le
+   modèle `Clovis` sous le nœud `Modele`. Il est tourné de 180° (le personnage regarde vers −Y dans
+   Blender, soit +Z dans Godot) et décalé de (−0,49 ; 0 ; 0,033) pour compenser l'armature placée à
+   x = −0,5 dans le .blend. La capsule de collision suit la taille du modèle (1,3 m, rayon 0,35 m).
+3. **Vérification** : import et lancement sans erreur ; captures en jeu montrant Clovis de dos en
+   avançant et de face en reculant, centré sur sa collision.
+
+### À reprendre par l'équipe
+
+- Ramener l'armature à l'origine dans `Clovis.blend` permettrait de retirer le décalage dans la scène.
+- Les animations de marche et de course manquent encore pour l'AnimationTree ; « Idel » pourrait être renommée « Repos ».
