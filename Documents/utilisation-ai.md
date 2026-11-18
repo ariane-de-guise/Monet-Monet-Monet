@@ -313,3 +313,138 @@ Correction des animations dans Blender et réexport.
 
 Mesure dans les `.glb` : écart de pose début/fin d'au plus 0,03° pour toutes les boucles. Import
 Godot 4.7.2 sans erreur ; le test automatisé des animations passe toujours (0 échec).
+
+---
+
+## 2026-11-17 — Textures et collisions du musée
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/importMusee`
+
+### Nature de l'aide
+
+Diagnostic de l'import du musée, conversion des textures procédurales et configuration de l'import Godot.
+
+### Travail réalisé
+
+1. **Textures** (`Blender/musee/Musee.blend`, `Blender/musee/Musee.glb`, `Blender/musee/textures/*.png`) :
+   les planchers utilisaient des textures procédurales Blender (Checker, Brick, Noise→Bump) et n'avaient
+   aucune UV ; le glTF ne peut exporter ni l'un ni l'autre. Ajout d'UV (Smart UV Project) et cuisson
+   (bake Cycles) en images : couleur pour les marbres et le parquet, normal map pour la pierre et la roche.
+   Les nœuds procéduraux restent dans le `.blend`, débranchés, pour pouvoir recuire.
+2. **Modèle du jeu** (`Jeu/assets/modeles/musee/Musee.glb` et les `Musee_*.png` extraits par Godot) :
+   réexport avec les textures intégrées.
+3. **Collisions** (`Jeu/assets/modeles/musee/Musee.glb.import`) : génération à l'import d'un
+   `StaticBody3D` avec forme trimesh pour les huit maillages (planchers, murs, moulures, plafond).
+4. **Visibilité** (`Jeu/scenes/scene_principale.tscn`) : le plafond masquait tout l'intérieur depuis la
+   caméra temporaire placée au-dessus ; il est masqué (`visible = false`) mais garde sa collision.
+5. **Vérification** : réimport sans erreur dans Godot 4.7.2 ; script de contrôle confirmant les textures
+   des cinq planchers et un `StaticBody3D` par maillage ; capture en jeu montrant les planchers texturés
+   et le joueur posé sur le sol après 3 s.
+
+### À reprendre par l'équipe
+
+- Le damier de la salle principale est cuit sur toute la surface (≈ 22 m) : légèrement flou de près ;
+  une texture répétée serait plus nette.
+- Réafficher le plafond lorsque la caméra définitive sera à l'intérieur du musée.
+
+---
+
+## 2026-11-17 — Fusion de develop et nouvelles salles du musée
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/importMusee`
+
+### Nature de l'aide
+
+Fusion de branche avec résolution de conflits, modélisation de salles par script Blender et documentation.
+
+### Travail réalisé
+
+1. **Fusion de `develop`** : deux conflits résolus.
+   - `Jeu/scenes/scene_principale.tscn` : conservation de la version de `develop` (caméra à la
+     troisième personne du joueur, `CaptureSouris`), ajout du musée ; la zone de test en CSG (sol,
+     plateforme, deux murs), superposée au musée, est retirée.
+   - `Documents/utilisation-ai.md` : les entrées des deux branches sont conservées.
+2. **Nouvelles salles** (`Blender/musee/Musee.blend`, `Blender/musee/Musee.glb`) : salles des
+   antiquités (nord-ouest), des trésors (nord-est) et des sculptures (est), ajoutées par script avec
+   les mêmes dimensions que l'existant (murs de 0,3 × 4,5 m, portes de 1,4 × 3 m avec cadre, plinthes,
+   corniches et plafond). Cinq portes sont percées dans les murs existants. Chaque salle a son plancher
+   et un matériau copié d'une salle existante (parquet, marbre foncé, marbre clair).
+3. **Textures** (`Blender/musee/textures/Floor_{Antiquities_Parquet,Treasures_DarkMarble,Sculptures_Marble}_BaseColor.png`
+   et les `Jeu/assets/modeles/musee/Musee_*.png` extraits par Godot) : UV et cuisson des nouveaux
+   planchers ; les textures des salles existantes sont inchangées.
+4. **Import** (`Jeu/assets/modeles/musee/Musee.glb.import`) : collisions générées pour les trois
+   nouveaux planchers. `scene_principale.tscn` : index du plafond masqué mis à jour (5 → 8).
+5. **README** : décision d'agrandir le plan initial ajoutée aux écarts par rapport au GDD.
+6. **Vérification** : compilation C# sans erreur ; réimport Godot 4.7.2 ; script de contrôle
+   (texture et collision sur les 11 maillages) ; captures en jeu (portes vues depuis la salle
+   principale) et vue de dessus du plan complet.
+
+### À reprendre par l'équipe
+
+- Placer les œuvres, caméras et gardes dans les nouvelles salles, et mettre à jour le plan du GDD.
+- Les plinthes du modèle d'origine (et donc des nouvelles salles) sont sous le niveau du plancher
+  (z −0,4 à −0,2) : elles ne sont pas visibles.
+- Le plafond reste masqué ; à revoir avec l'éclairage intérieur.
+
+---
+
+## 2026-11-17 — Fusion de develop (menu principal) dans feature/importMusee
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/importMusee`
+
+### Nature de l'aide
+
+Fusion de branche avec résolution de conflit.
+
+### Travail réalisé
+
+1. **`Jeu/scenes/scene_principale.tscn`** : conflit résolu en gardant la scène du musée de la branche
+   et en ajoutant le script `MenuPrincipal.cs` de `develop` sur le nœud racine ; la zone de test en
+   CSG de `develop` reste retirée.
+2. **Plafond du musée** : le masquage avait été retiré lors d'un réenregistrement par l'éditeur ;
+   l'équipe a choisi de garder le plafond visible avec la caméra à la troisième personne.
+3. **Vérification** : compilation C# sans avertissement ; scène principale chargée dans Godot 4.7.2
+   sans erreur ni avertissement.
+
+### À reprendre par l'équipe
+
+- Ajouter un éclairage intérieur : le plafond bloque la lumière du soleil.
+
+---
+
+## 2026-11-17 — Corrections de la revue de feature/importMusee
+
+- **Outil :** Claude Code (Claude Opus 5.5, Anthropic)
+- **Demandé par :** Ariane De Guise
+- **Branche :** `feature/importMusee`
+
+### Nature de l'aide
+
+Revue de la branche complète, puis correction des deux points relevés (priorité faible).
+
+### Travail réalisé
+
+1. **Plinthes sous le plancher** (`Blender/musee/Musee.blend`, `Blender/musee/Musee.glb`,
+   `Jeu/assets/modeles/musee/Musee.glb`) : l'objet `Museum_Trim` avait une transformation parasite
+   (échelle verticale 1,128 et décalage de −0,40 m) qui enfonçait les plinthes sous le sol, faisait
+   descendre les cadres de portes sous le plancher et faisait traverser le plafond aux corniches. La
+   transformation est remise à l'identité : plinthes de 0 à 0,18 m, cadres de 0 à 3 m, corniches de
+   4,32 à 4,50 m. Les moulures des nouvelles salles suivent, car elles sont dans le même repère.
+2. **Textures en double** (`Jeu/assets/modeles/musee/Musee.glb.import`, suppression des
+   `Musee_Floor_*.png` et de leurs `.import`) : les images étaient à la fois dans le `.glb` et extraites
+   en PNG. L'import garde maintenant les images intégrées au `.glb`, compressées en Basis Universal
+   (`gltf/embedded_image_handling=2`).
+3. **Vérification** : réimport Godot 4.7.2 sans erreur (les erreurs « Unrecognized UID » du premier
+   passage venaient du cache et ont disparu au second) ; scène principale chargée sans erreur ni
+   avertissement ; script de contrôle : texture et collision sur les 11 maillages ; capture de
+   l'intérieur montrant plinthes, cadres de portes et corniches.
+
+### À reprendre par l'équipe
+
+- Les PNG cuits restent dans `Blender/musee/textures/` : ce sont les sources du `.blend`.

@@ -75,6 +75,14 @@ par une demande de fusion révisée par un autre membre. `develop` est fusionné
   capturé par la caméra.
 - **Clic gauche** : les lignes « Prendre un objet » et « Pousser un autre joueur » du GDD forment une
   seule action `interagir` ; le jeu choisit selon ce qui est à portée.
+- **Plan du musée agrandi** : l'équipe a décidé d'agrandir le plan initial du musée (GDD, annexe 2),
+  car la carte n'était pas assez grande. Trois salles sont ajoutées au nord de la salle principale,
+  de part et d'autre de la salle des peintures, dans le même style (murs en plâtre, moulures en bois
+  foncé, planchers en parquet ou en marbre) :
+  - **salle des antiquités** (nord-ouest) : portes vers la salle principale et la salle des peintures ;
+  - **salle des trésors** (nord-est) : portes vers la salle principale, la salle des peintures et la
+    salle des sculptures ;
+  - **salle des sculptures** (est) : portes vers la salle des statues dorées et la salle des trésors.
 
 ## Utilisation de l'intelligence artificielle
 

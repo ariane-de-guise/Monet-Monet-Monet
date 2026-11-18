@@ -1,10 +1,9 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3 uid="uid://bxcjp0wwlijjt"]
+
 [ext_resource type="PackedScene" path="res://scenes/Joueur/joueur.tscn" id="1_joueur"]
-
-[ext_resource type="Script" path="res://scripts/Menu/MenuPrincipal.cs" id="2_menu"]
-
-[ext_resource type="Script" path="res://scripts/Entrees/CaptureSouris.cs" id="2_capture"]
-
+[ext_resource type="Script" uid="uid://bdeynx1rpv7ey" path="res://scripts/Menu/MenuPrincipal.cs" id="2_menu"]
+[ext_resource type="Script" uid="uid://cn4fwpwif3a4b" path="res://scripts/Entrees/CaptureSouris.cs" id="2_capture"]
+[ext_resource type="PackedScene" uid="uid://bij7gp1ny3u5f" path="res://assets/modeles/musee/Musee.glb" id="3_musee"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ciel"]
 
@@ -16,41 +15,22 @@ background_mode = 2
 sky = SubResource("Sky_ciel")
 tonemap_mode = 2
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sol"]
-albedo_color = Color(0.55, 0.5, 0.45, 1)
-
-[node name="ScenePrincipale" type="Node3D"]
+[node name="ScenePrincipale" type="Node3D" unique_id=722374164]
 script = ExtResource("2_menu")
 
-[node name="Environnement" type="WorldEnvironment" parent="."]
+[node name="Environnement" type="WorldEnvironment" parent="." unique_id=546106781]
 environment = SubResource("Environment_monde")
 
-[node name="Soleil" type="DirectionalLight3D" parent="."]
+[node name="Soleil" type="DirectionalLight3D" parent="." unique_id=1357400296]
 transform = Transform3D(0.866025, -0.433013, 0.25, 0, 0.5, 0.866025, -0.5, -0.75, 0.433013, 0, 10, 0)
 shadow_enabled = true
 
-[node name="Sol" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-use_collision = true
-size = Vector3(30, 1, 30)
-material = SubResource("StandardMaterial3D_sol")
+[node name="Musee" parent="." unique_id=497112625 instance=ExtResource("3_musee")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 
-[node name="Plateforme" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.4, -4)
-use_collision = true
-size = Vector3(3, 0.8, 3)
+[node name="Joueur" parent="." unique_id=1605196720 instance=ExtResource("1_joueur")]
 
-[node name="MurNord" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -8)
-use_collision = true
-size = Vector3(12, 3, 0.5)
-
-[node name="MurEst" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.5, 2)
-use_collision = true
-size = Vector3(0.5, 3, 10)
-
-[node name="Joueur" parent="." instance=ExtResource("1_joueur")]
-
-[node name="CaptureSouris" type="Node" parent="."]
+[node name="CaptureSouris" type="Node" parent="." unique_id=1230026203]
 script = ExtResource("2_capture")
+
+[editable path="Musee"]
