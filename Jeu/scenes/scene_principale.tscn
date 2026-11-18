@@ -4,7 +4,6 @@
 [ext_resource type="Script" uid="uid://bdeynx1rpv7ey" path="res://scripts/Menu/MenuPrincipal.cs" id="2_menu"]
 [ext_resource type="Script" uid="uid://cn4fwpwif3a4b" path="res://scripts/Entrees/CaptureSouris.cs" id="2_capture"]
 [ext_resource type="PackedScene" uid="uid://bij7gp1ny3u5f" path="res://assets/modeles/musee/Musee.glb" id="3_musee"]
-[ext_resource type="PackedScene" path="res://scenes/Camera/camera_surveillance.tscn" id="4_camera"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ciel"]
 
@@ -30,35 +29,6 @@ shadow_enabled = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 
 [node name="Joueur" parent="." unique_id=1605196720 instance=ExtResource("1_joueur")]
-
-[node name="CameraSurveillancePrincipale" parent="." instance=ExtResource("4_camera")]
-position = Vector3(6.5, 3.8, 6.225)
-
-[node name="CameraSurveillancePeintures" parent="." instance=ExtResource("4_camera")]
-position = Vector3(4.03, 3.8, -15.5)
-rotation = Vector3(0, 1.5707964, 0)
-AngleBalayage = 30.0
-
-[node name="CameraSurveillanceTresors" parent="." instance=ExtResource("4_camera")]
-position = Vector3(8.565, 3.8, -18.77)
-rotation = Vector3(0, 3.1415927, 0)
-
-[node name="CameraSurveillancePrehistoire" parent="." instance=ExtResource("4_camera")]
-position = Vector3(-11.3, 3.8, 3.6)
-rotation = Vector3(0, -1.5707964, 0)
-AngleBalayage = 30.0
-
-[node name="CameraSurveillanceStatues" parent="." instance=ExtResource("4_camera")]
-position = Vector3(21.65, 3.8, -0.5)
-rotation = Vector3(0, 1.5707964, 0)
-
-[node name="CameraSurveillanceSculptures" parent="." instance=ExtResource("4_camera")]
-position = Vector3(21.65, 3.8, -13)
-rotation = Vector3(0, 1.5707964, 0)
-
-[node name="CameraSurveillanceAntiquites" parent="." instance=ExtResource("4_camera")]
-position = Vector3(-11.3, 3.8, -13)
-rotation = Vector3(0, -1.5707964, 0)
 
 [node name="CaptureSouris" type="Node" parent="." unique_id=1230026203]
 script = ExtResource("2_capture")
