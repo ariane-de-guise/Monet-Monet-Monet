@@ -448,3 +448,205 @@ Revue de la branche complète, puis correction des deux points relevés (priorit
 ### À reprendre par l'équipe
 
 - Les PNG cuits restent dans `Blender/musee/textures/` : ce sont les sources du `.blend`.
+
+---
+
+## 2026-11-18 — Caméras de surveillance (issue #30)
+
+- **Outil :** Copilot SDK dans VS Code
+- **Modèle :** modèle de session non exposé par l'environnement
+- **Demandé par :** Eva-afk
+- **Branche :** `develop`
+
+### Nature de l'aide
+
+Génération et intégration de code et de scènes Godot pour les caméras de surveillance, avec ajout
+du niveau Xtreme requis par les critères de l'issue.
+
+### Travail réalisé
+
+1. **`Jeu/scripts/Camera/CameraSurveillance.cs`** : activation du rayon et de la détection au
+   démarrage; immobilisation du joueur détecté pendant 5 secondes; balayage gauche-droite en mode
+   Difficile et orientation aléatoire en mode Xtreme.
+2. **`Jeu/scripts/Camera/CameraSurveillance.cs.uid`** : identifiant Godot du nouveau script.
+3. **`Jeu/scenes/Camera/camera_surveillance.tscn`** : modèle simple de caméra et zone conique rouge
+   transparente, avec sa forme de collision.
+4. **`Jeu/scenes/scene_principale.tscn`** : placement de sept caméras dans les salles du musée.
+5. **`Jeu/scripts/Menu/MenuPrincipal.cs`** : ajout de Xtreme au choix de difficulté et au tableau
+   des meilleurs scores.
+6. **`Documents/utilisation-ai.md`** : journalisation de cette intervention.
+
+### Vérification
+
+`dotnet build` réussit sans avertissement ni erreur. Le projet et la scène principale se chargent
+dans Godot 4.7.2 en mode headless, sans erreur ni avertissement; `git diff --check` ne signale
+aucun problème.
+
+### À valider par l'équipe
+
+- Tester dans l'éditeur Godot que les cônes rouges et les orientations des caméras sont visibles et
+  que leurs positions couvrent les zones souhaitées du musée.
+
+---
+
+## 2026-11-18 — Réduction des cônes de surveillance (issue #30)
+
+- **Outil et modèle :** Copilot SDK dans VS Code, gpt-6.1-sol.
+- **Demandé par :** Eva-afk.
+- **Tâche et branche :** réduire les zones de surveillance qui couvrent trop les salles, sur `develop`.
+- **Nature de l'aide :** ajustement de scène et vérification automatisée.
+
+### Fichiers modifiés
+
+- **`Jeu/scenes/Camera/camera_surveillance.tscn`** : rayon au sol réduit de 3,5 m à 1,5 m pour le
+  cône rouge et sa collision; hauteur de 4,1 m conservée pour atteindre le sol.
+- **`Documents/utilisation-ai.md`** : journalisation de cette intervention.
+
+### Vérification
+
+Un script temporaire exécuté dans Godot 4.7.2 headless vérifie le rayon visuel, les limites des
+points de collision, leur alignement et la hauteur conservée. La scène principale démarre sans
+erreur ni avertissement; `git diff --check` réussit. Le script temporaire est supprimé après le test.
+
+### À valider par l'équipe
+
+- Parcourir les petites salles dans Godot pour confirmer que les passages autour des cônes sont
+  confortables avec le joueur.
+
+---
+
+## 2026-11-18 — Intégration du modèle de caméra de l'équipe (issue #30)
+
+- **Outil et modèle :** Copilot SDK dans VS Code, gpt-6.1-sol; Blender pour l'export.
+- **Demandé par :** Eva-afk.
+- **Tâche et branche :** remplacer la caméra provisoire par le modèle fourni, sur `develop`.
+- **Nature de l'aide :** export du modèle existant et intégration dans la scène Godot.
+
+### Fichiers créés ou modifiés
+
+- **`Jeu/assets/modeles/camera_surveillance.glb`** : export de
+  `Blender/camera/CameraSecurite01.blend`, sans modification du fichier source.
+- **`Jeu/assets/modeles/camera_surveillance.glb.import`** : configuration d'import Godot du modèle.
+- **`Jeu/scenes/Camera/camera_surveillance.tscn`** : remplacement des formes provisoires par les
+  deux maillages et les matériaux du modèle de l'équipe, avec échelle et orientation adaptées à
+  une fixation au plafond; cônes de 1,5 m conservés.
+- **`Documents/utilisation-ai.md`** : journalisation de cette intervention.
+
+### Vérification
+
+Import dans Godot 4.7.2 et démarrage headless de la scène principale sans erreur ni avertissement.
+Un script temporaire vérifie que les sept caméras utilisent le GLB fourni, que leurs deux maillages
+et leurs matériaux sont présents, et que le rayon des cônes reste de 1,5 m.
+Le script temporaire est supprimé après le test. `git diff --check` réussit.
+
+### À valider par l'équipe
+
+- Vérifier visuellement l'échelle et l'orientation du modèle dans le musée.
+
+---
+
+## 2026-11-18 — Fixation murale et visée vers le sol des caméras (issue #30)
+
+- **Outil et modèle :** Copilot SDK dans VS Code, gpt-6.1-sol; Godot et Blender pour la vérification.
+- **Demandé par :** Eva-afk.
+- **Tâche et branche :** corriger le modèle inversé et installer les caméras aux murs, sur `develop`.
+- **Nature de l'aide :** correction des transformations et du placement des scènes.
+
+### Fichiers modifiés
+
+- **`Jeu/scenes/Camera/camera_surveillance.tscn`** : modèle redressé, support mural fixe ajouté,
+  pivot de balayage déporté du mur et visée inclinée de 60 degrés vers le sol. Le cône rouge et sa
+  collision partent de l'objectif et suivent la même orientation. Leur longueur passe à 5,4 m pour
+  atteindre le sol avec cette inclinaison; leur rayon maximal reste de 1,5 m.
+- **`Jeu/scenes/scene_principale.tscn`** : sept caméras placées à 3,8 m sur des surfaces murales
+  vérifiées par rayons physiques. Balayage limité à 30 degrés dans les salles Préhistoire et
+  Peintures pour éviter de traverser les murs voisins; 60 degrés conservés ailleurs.
+- **`Documents/utilisation-ai.md`** : journalisation de cette intervention.
+
+### Vérification
+
+Dans Godot 4.7.2 headless, un script temporaire vérifie les sept fixations murales, le modèle
+non inversé, l'alignement objectif/cône/collision et l'absence de pénétration du modèle dans le mur.
+Pour chacune des cinq orientations testées par caméra, 32 rayons sur le pourtour du cône atteignent
+le sol sans traverser de mur. Un rendu temporaire de la scène exportée confirme visuellement
+le montage et la visée vers le bas. La scène principale démarre sans erreur ni avertissement et
+`git diff --check` réussit. Les scripts et exports de vérification sont supprimés après utilisation.
+Le modèle Blender original et son export GLB du jeu ne sont pas modifiés.
+
+### À valider par l'équipe
+
+- Parcourir le musée en partie pour confirmer le confort des passages et le rendu dans Godot.
+
+---
+
+## 2026-11-18 — Annulation du dernier push
+
+- **Outil et modèle :** Copilot SDK dans VS Code; modèle de session non exposé par l'environnement.
+- **Demandé par :** Eva-afk.
+- **Tâche et branche :** annuler le dernier commit poussé (`2d98cfc`), sur `develop`.
+- **Nature de l'aide :** création d'un commit de réversion sans réécriture de l'historique.
+
+### Fichiers modifiés
+
+- **`Jeu/assets/modeles/camera_surveillance.glb`** et **`Jeu/assets/modeles/camera_surveillance.glb.import`** : retrait du modèle de caméra ajouté par le commit annulé.
+- **`Jeu/scenes/Camera/camera_surveillance.tscn`** : retrait de la scène de caméra ajoutée par le commit annulé.
+- **`Jeu/scenes/scene_principale.tscn`** : retrait des instances de caméra ajoutées par le commit annulé.
+- **`Jeu/scripts/Camera/CameraSurveillance.cs`** et **`Jeu/scripts/Camera/CameraSurveillance.cs.uid`** : retrait du script et de son identifiant ajoutés par le commit annulé.
+- **`Jeu/scripts/Menu/MenuPrincipal.cs`** : restauration du fichier à son état avant le commit annulé.
+- **`Documents/utilisation-ai.md`** : journalisation de cette intervention.
+
+### Vérification
+
+Le commit de réversion `01e1a40` annule le commit `2d98cfc`; `git diff --check` est utilisé avant le push. Aucun test Godot n'est exécuté pour cette annulation.
+
+### À valider par l'équipe
+
+- Vérifier sur `develop` que le jeu retrouve l'état antérieur à l'ajout des caméras.
+
+---
+
+## 2026-11-18 — Restauration locale des caméras (issue #30)
+
+- **Outil et modèle :** Copilot SDK dans VS Code; modèle de session non exposé par l'environnement.
+- **Demandé par :** Eva-afk.
+- **Tâche et branche :** restaurer localement les changements de caméra pour les publier sur `feature/camera-surveillance`.
+- **Nature de l'aide :** réapplication des changements du commit `2d98cfc`, sans création de commit ni push.
+
+### Fichiers restaurés
+
+- **`Jeu/assets/modeles/camera_surveillance.glb`** et **`Jeu/assets/modeles/camera_surveillance.glb.import`** : modèle et configuration d'import.
+- **`Jeu/scenes/Camera/camera_surveillance.tscn`** et **`Jeu/scenes/scene_principale.tscn`** : scène et placements des caméras.
+- **`Jeu/scripts/Camera/CameraSurveillance.cs`** et **`Jeu/scripts/Camera/CameraSurveillance.cs.uid`** : script de comportement et identifiant.
+- **`Jeu/scripts/Menu/MenuPrincipal.cs`** : rétablissement du choix de difficulté Xtreme et de son tableau des scores.
+- **`Documents/utilisation-ai.md`** : journalisation de cette intervention.
+
+### Vérification
+
+Les sept fichiers de la fonctionnalité sont restaurés et staged sur `feature/camera-surveillance`. `git diff --cached --check` réussit. Aucun build ni test Godot n'est exécuté.
+
+### À valider par l'équipe
+
+- Réviser les changements, lancer le build et tester dans Godot avant de créer un commit et de pousser la branche.
+
+---
+
+## 2026-11-19 — Publication de la branche des caméras
+
+- **Outil et modèle :** Copilot SDK dans VS Code; modèle de session non exposé par l'environnement; Git et GitHub CLI.
+- **Demandé par :** Eva-afk.
+- **Tâche et branche :** commiter les changements, pousser `feature/camera-surveillance` et ouvrir une PR vers `develop`.
+- **Nature de l'aide :** préparation du commit, publication de la branche et création de la PR; aucun code généré.
+
+### Fichiers inclus dans le commit
+
+- **`Jeu/scenes/Camera/camera_surveillance.tscn`** : mise à jour des identifiants Godot et ajustements du support de caméra et du rayon de détection.
+- **`Jeu/scenes/Joueur/Voleurs/arbre_animation_voleur.tres`** : configuration de l'animation de coup et connexion de l'arbre d'animation.
+- **`Documents/utilisation-ai.md`** : journalisation des interventions précédentes et de cette publication.
+
+### Vérification
+
+`git diff --check` réussit. Godot n'est pas disponible dans l'environnement; aucun lancement du jeu ni test d'animation n'est exécuté. La présence du commit poussé et de la PR est vérifiée avec GitHub CLI.
+
+### À valider par l'équipe
+
+- Vérifier visuellement les caméras et l'animation de coup dans Godot 4.7 avant la fusion de la PR.
