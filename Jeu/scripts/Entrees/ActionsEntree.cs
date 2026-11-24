@@ -20,6 +20,9 @@ public static class ActionsEntree
 	/// <summary> Retirer l'œuvre sélectionnée lorsque l'inventaire est ouvert. </summary>
 	public static readonly StringName RetirerOeuvre = "retirer_oeuvre";
 
+	/// <summary> Confirme la sortie du musée lorsque le voleur se trouve dans la zone de sortie. </summary>
+	public static readonly StringName ConfirmerSortie = "confirmer_sortie";
+
 	/// <summary> Rend le curseur de la souris ; un clic dans la fenêtre le capture de nouveau. </summary>
 	public static readonly StringName LibererSouris = "liberer_souris";
 }

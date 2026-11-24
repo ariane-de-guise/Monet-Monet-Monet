@@ -13,7 +13,7 @@ Document de conception : [`Documents/GDD-TP2.pdf`](Documents/GDD-TP2.pdf).
 |---|---|
 | Eva Beaulieu | Modèles du musée, des œuvres d'art et de la caméra de surveillance (Blender) |
 | Artemii Bondar | *À compléter* |
-| Ariane De Guise | Projet Godot, InputMap, déplacement du joueur, immobilisation, caméra à la troisième personne |
+| Ariane De Guise | Projet Godot, InputMap, déplacement du joueur, immobilisation, caméra à la troisième personne, multijoueur en réseau, clic gauche (pousser ou voler), niveaux de difficulté, minuterie, sortie et fin de partie |
 | Laurianne Loiselle | Modèles, armatures et animations de Clovis, d'Agnès et du gardien (Blender) |
 | Galilee Wandji | *À compléter* |
 
@@ -27,8 +27,14 @@ Blender n'est pas nécessaire pour ouvrir le jeu : les modèles sont exportés e
 
 ### Héberger et rejoindre une partie
 
-*À compléter lorsque le menu principal et le multijoueur seront programmés* : un joueur héberge la
-partie, l'autre la rejoint en entrant l'adresse IP de l'hôte (GDD, Multijoueur en réseau).
+1. **Hôte** : choisir le niveau de risque, puis cliquer sur **LANCER EN HÔTE**. Le menu affiche
+   l'adresse IP à donner à l'adversaire (port UDP **7777**, à autoriser dans le pare-feu au besoin).
+2. **Adversaire** : entrer l'adresse IP de l'hôte, puis cliquer sur **REJOINDRE L'ÉQUIPE**.
+3. La partie commence dès que les deux joueurs sont connectés, avec la difficulté choisie par l'hôte.
+
+Pour tester sur un seul ordinateur : **Debug > Customize Run Instances…**, cocher **Enable Multiple
+Instances** et mettre **2** ; F5 ouvre alors deux fenêtres. Héberger dans l'une et rejoindre
+`127.0.0.1` dans l'autre. Ce réglage est propre à l'éditeur de chacun et n'est pas versionné.
 
 ## Commandes
 
@@ -40,6 +46,7 @@ partie, l'autre la rejoint en entrant l'adresse IP de l'hôte (GDD, Multijoueur 
 | `basculer_inventaire` | E | Ouvre ou ferme l'inventaire |
 | `interagir` | Clic gauche | Prend l'œuvre ou pousse le joueur devant soi |
 | `retirer_oeuvre` | Clic droit | Retire l'œuvre sélectionnée (inventaire ouvert) |
+| `confirmer_sortie` | F | Confirme la sortie du musée dans la zone de sortie |
 | `liberer_souris` | Échap | Rend le curseur ; un clic le capture de nouveau |
 | — | Souris | Fait pivoter la caméra |
 
@@ -52,7 +59,13 @@ partie, l'autre la rejoint en entrant l'adresse IP de l'hôte (GDD, Multijoueur 
 | `Jeu/` | Projet Godot (C#) |
 | `Jeu/scripts/Entrees/` | Lecture des entrées : noms des actions, entrées du joueur, capture de la souris |
 | `Jeu/scripts/Joueur/` | Déplacement, états et immobilisation du joueur |
-| `Jeu/scripts/Camera/` | Caméra à la troisième personne |
+| `Jeu/scripts/Camera/` | Caméra à la troisième personne et caméras de surveillance |
+| `Jeu/scripts/Reseau/` | Connexion ENet (`GestionnaireReseau`, Autoload), apparition des voleurs (`ApparitionJoueurs`) et position validée par l'hôte (`PositionValidee`) |
+| `Jeu/scripts/Partie/` | Déroulement de la partie (`Partie`) : départ, minuterie, sortie, résultat ; niveaux de difficulté |
+| `Jeu/scripts/Joueur/Interaction.cs` | Clic gauche : pousser un joueur ou voler une œuvre, validé par l'hôte |
+| `Jeu/scripts/Oeuvres/` | Contrat `IOeuvreVolable` des œuvres que le clic gauche peut voler |
+| `Jeu/scripts/Interface/` | Invite de sortie (« Appuie sur F… ») et écran de sortie et de fin de partie |
+| `Jeu/ressources/difficultes/` | Paramètres de chaque niveau de difficulté (durée, caméras, gardes) |
 | `Jeu/scenes/` | Scène principale et scène du joueur |
 | `Jeu/assets/modeles/` | Modèles exportés de Blender (`.glb`) |
 
@@ -63,6 +76,32 @@ partie, l'autre la rejoint en entrant l'adresse IP de l'hôte (GDD, Multijoueur 
 | 1 | `decor` | Murs, sol et objets fixes ; seule couche détectée par la caméra |
 | 2 | `joueurs` | Voleurs |
 | 3 | `gardes` | Gardes de sécurité |
+| 4 | `oeuvres` | Œuvres volables, détectées par la zone de portée du clic gauche |
+
+Le réglage `physics/jolt_physics_3d/simulation/areas_detect_static_bodies` est activé pour que les
+zones (Area3D) détectent les œuvres en StaticBody3D. Avec Jolt, une zone qui doit détecter des
+StaticBody3D doit aussi rester `monitorable`.
+
+### Affichage
+
+L'interface est conçue pour une résolution de base de **1920×1080** et mise à l'échelle de la
+fenêtre (étirement `canvas_items`, aspect `expand`) ; la fenêtre s'ouvre en 1280×720. Les tailles
+des textes et des contrôles se choisissent donc pour du 1080p.
+
+### Multijoueur
+
+L'hôte agit comme serveur. Chaque joueur a l'autorité sur le déplacement et les animations de son
+voleur, répliqués par le MultiplayerSynchronizer `SynchroJoueur`. Les actions déterminantes sont
+demandées à l'hôte, qui les valide puis les applique chez les deux joueurs par RPC : vol d'une
+œuvre et poussée (`Interaction`), immobilisation (`Immobilisation.ImmobiliserPourTous`, à utiliser
+aussi par les gardes), sortie confirmée avec F et résultat de la partie (`Partie`). Les autres systèmes écoutent
+les signaux de `Partie` (`PartieDemarree`, `JoueurLocalSorti`, `PartieTerminee`).
+
+Pour ces validations, l'hôte n'utilise pas directement la position envoyée par le client, mais une
+position qui ne peut pas avancer plus vite qu'à la course (`PositionValidee`) : un client modifié ne
+peut donc pas se téléporter près d'une œuvre ou dans la zone de sortie. Un joueur qui se connecte
+après le départ de la partie, ou en trop, reçoit un refus de l'hôte par RPC : il se déconnecte et son
+menu l'en informe.
 
 ## Collaboration
 
@@ -84,13 +123,22 @@ par une demande de fusion révisée par un autre membre. `develop` est fusionné
     salle des sculptures ;
   - **salle des sculptures** (est) : portes vers la salle des statues dorées et la salle des trésors.
 
+- **Fin anticipée** : si les deux voleurs sont sortis avant la fin de la minuterie, la partie se
+  termine aussitôt, puisqu'il ne reste personne dans le musée.
+- **Butins égaux** : si les deux voleurs sortent avec des butins de même valeur, la partie se solde
+  par une égalité (cas non prévu par le GDD).
+- **Sortie** : le point d'extraction est aussi le point de départ ; un voleur doit d'abord quitter
+  la zone de sortie (marquée en vert) avant de pouvoir sortir. De retour dans la zone, il doit
+  confirmer avec l'action `confirmer_sortie` (F), ajoutée aux commandes, pour ne pas quitter le
+  musée par accident.
+
 ## Utilisation de l'intelligence artificielle
 
 L'équipe a utilisé Claude (Anthropic) ; chaque intervention est détaillée dans les journaux suivants.
 
 | Partie | Outil | Nature de l'aide | Journal |
 |---|---|---|---|
-| Code du jeu (projet, entrées, joueur, caméra) | Claude Code | Génération du code et des scènes, revues de code, corrections | [`Documents/utilisation-ai.md`](Documents/utilisation-ai.md) |
+| Code du jeu (projet, entrées, joueur, caméra, multijoueur, partie) | Claude Code | Génération du code et des scènes, revues de code, corrections | [`Documents/utilisation-ai.md`](Documents/utilisation-ai.md) |
 | Modèles de Clovis et d'Agnès | Claude | Script Python Blender pour les maillages et les armatures ; animations faites par l'équipe | [`Blender/player/utilisation-ia-personnages.md`](Blender/player/utilisation-ia-personnages.md) |
 | Modèles des œuvres | Claude Code | Scripts Python Blender, réajustés à la main | [`Blender/oeuvres/Utilisation IA.md`](Blender/oeuvres/Utilisation%20IA.md) |
 | Modèle du gardien | Claude | Script Python Blender | `Blender/gardien/utilisation-ia-garde.md` |

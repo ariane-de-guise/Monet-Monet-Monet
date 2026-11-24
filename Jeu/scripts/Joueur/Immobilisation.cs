@@ -1,9 +1,8 @@
 using Godot;
 
 /// <summary>
-/// Immobilise le joueur pendant une durée donnée. Réutilisé par la poussée (3 s),
-/// les caméras de surveillance (5 s) et les gardes (5 s), qui fournissent chacun leur durée.
-/// Un joueur déjà immobilisé ne peut pas l'être de nouveau avant d'avoir récupéré (GDD p. 11).
+/// Immobilise le joueur : poussée (3 s), caméra ou garde (5 s). Un joueur déjà immobilisé ne peut pas
+/// l'être de nouveau avant d'avoir récupéré (GDD p. 11).
 /// </summary>
 public partial class Immobilisation : Node
 {
@@ -14,13 +13,30 @@ public partial class Immobilisation : Node
 
 	public bool EstActive => !Minuterie.IsStopped();
 
-	/// <summary> Secondes restantes avant la fin de l'immobilisation, pour l'indicateur du HUD. </summary>
-	public double TempsRestant => EstActive ? Minuterie.TimeLeft : 0.0;
+	public double TempsRestant => Minuterie.TimeLeft;
 
 	public override void _Ready()
 	{
 		Minuterie.OneShot = true;
 		Minuterie.Timeout += () => EmitSignal(SignalName.Terminee);
+	}
+
+	/// <summary> Hôte seulement : applique chez tous les peers une immobilisation qu'il a validée. </summary>
+	public bool ImmobiliserPourTous(double duree)
+	{
+		if (!Multiplayer.IsServer() || EstActive || duree <= 0.0) return false;
+
+		Rpc(MethodName.RecevoirImmobilisation, duree);
+		return true;
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	private void RecevoirImmobilisation(double duree)
+	{
+		// Seul l'hôte peut immobiliser un joueur.
+		if (Multiplayer.GetRemoteSenderId() != GestionnaireReseau.IdentifiantHote) return;
+
+		Immobiliser(duree);
 	}
 
 	/// <returns> Faux si le joueur était déjà immobilisé ou si la durée n'est pas positive. </returns>

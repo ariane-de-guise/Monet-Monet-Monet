@@ -5,8 +5,45 @@
 [ext_resource type="Script" uid="uid://cn4fwpwif3a4b" path="res://scripts/Entrees/CaptureSouris.cs" id="2_capture"]
 [ext_resource type="PackedScene" uid="uid://bij7gp1ny3u5f" path="res://assets/modeles/musee/Musee.glb" id="3_musee"]
 [ext_resource type="PackedScene" path="res://scenes/Camera/camera_surveillance.tscn" id="4_camera"]
+[ext_resource type="Script" path="res://scripts/Partie/Partie.cs" id="6_partie"]
+[ext_resource type="Script" path="res://scripts/Reseau/ApparitionJoueurs.cs" id="7_apparition"]
+[ext_resource type="Script" path="res://scripts/Partie/Sortie.cs" id="8_sortie"]
+[ext_resource type="Script" path="res://scripts/Interface/EcranFin.cs" id="9_ecran_fin"]
+[ext_resource type="Script" path="res://scripts/Interface/InviteSortie.cs" id="16_invite_sortie"]
+[ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/clovis.tscn" id="10_clovis"]
+[ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/agnes.tscn" id="11_agnes"]
+[ext_resource type="Resource" path="res://ressources/difficultes/debutant.tres" id="12_debutant"]
+[ext_resource type="Resource" path="res://ressources/difficultes/normal.tres" id="13_normal"]
+[ext_resource type="Resource" path="res://ressources/difficultes/difficile.tres" id="14_difficile"]
+[ext_resource type="Resource" path="res://ressources/difficultes/xtreme.tres" id="15_xtreme"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ciel"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sortie"]
+size = Vector3(5, 2, 2.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sortie"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.2, 0.85, 0.35, 0.25)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_sortie"]
+material = SubResource("StandardMaterial3D_sortie")
+size = Vector2(5, 2.4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bouton"]
+bg_color = Color(0.42, 0.31, 0.13, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_invite"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.035, 0.045, 0.04, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="Sky" id="Sky_ciel"]
 sky_material = SubResource("ProceduralSkyMaterial_ciel")
@@ -16,8 +53,9 @@ background_mode = 2
 sky = SubResource("Sky_ciel")
 tonemap_mode = 2
 
-[node name="ScenePrincipale" type="Node3D" unique_id=722374164]
+[node name="ScenePrincipale" type="Node3D" unique_id=722374164 node_paths=PackedStringArray("Partie")]
 script = ExtResource("2_menu")
+Partie = NodePath("Partie")
 
 [node name="Environnement" type="WorldEnvironment" parent="." unique_id=546106781]
 environment = SubResource("Environment_monde")
@@ -29,7 +67,51 @@ shadow_enabled = true
 [node name="Musee" parent="." unique_id=497112625 instance=ExtResource("3_musee")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 
-[node name="Joueur" parent="." unique_id=1605196720 instance=ExtResource("1_joueur")]
+[node name="Partie" type="Node" parent="." node_paths=PackedStringArray("Apparition", "Sortie", "Minuterie")]
+unique_name_in_owner = true
+script = ExtResource("6_partie")
+Apparition = NodePath("../ApparitionJoueurs")
+Sortie = NodePath("../Sortie")
+Minuterie = NodePath("Minuterie")
+Difficultes = Array[Object]([ExtResource("12_debutant"), ExtResource("13_normal"), ExtResource("14_difficile"), ExtResource("15_xtreme")])
+
+[node name="Minuterie" type="Timer" parent="Partie"]
+one_shot = true
+
+[node name="Joueurs" type="Node3D" parent="."]
+
+[node name="ApparitionJoueurs" type="MultiplayerSpawner" parent="." node_paths=PackedStringArray("PointsApparition")]
+spawn_path = NodePath("../Joueurs")
+spawn_limit = 2
+script = ExtResource("7_apparition")
+SceneJoueur = ExtResource("1_joueur")
+ModelesVoleurs = Array[PackedScene]([ExtResource("10_clovis"), ExtResource("11_agnes")])
+PointsApparition = NodePath("../PointsApparition")
+
+[node name="PointsApparition" type="Node3D" parent="."]
+
+[node name="PointApparitionHote" type="Marker3D" parent="PointsApparition"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.05, 4.8)
+
+[node name="PointApparitionClient" type="Marker3D" parent="PointsApparition"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.05, 4.8)
+
+[node name="Sortie" type="Area3D" parent="." node_paths=PackedStringArray("Forme")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.2)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("8_sortie")
+Forme = NodePath("FormeSortie")
+
+[node name="FormeSortie" type="CollisionShape3D" parent="Sortie"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_sortie")
+
+[node name="MarquageSortie" type="MeshInstance3D" parent="Sortie"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_sortie")
 
 [node name="CameraSurveillancePrincipale" parent="." instance=ExtResource("4_camera")]
 position = Vector3(6.5, 3.8, 6.225)
@@ -62,5 +144,95 @@ rotation = Vector3(0, -1.5707964, 0)
 
 [node name="CaptureSouris" type="Node" parent="." unique_id=1230026203]
 script = ExtResource("2_capture")
+
+[node name="InviteSortie" type="CanvasLayer" parent="." node_paths=PackedStringArray("Sortie", "Partie", "Racine", "Texte")]
+script = ExtResource("16_invite_sortie")
+Sortie = NodePath("../Sortie")
+Partie = NodePath("../Partie")
+Racine = NodePath("Panneau")
+Texte = NodePath("Panneau/Texte")
+
+[node name="Panneau" type="PanelContainer" parent="InviteSortie"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -140.0
+offset_right = 360.0
+offset_bottom = -80.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_invite")
+
+[node name="Texte" type="Label" parent="InviteSortie/Panneau"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.95, 0.6, 1)
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EcranFin" type="CanvasLayer" parent="." node_paths=PackedStringArray("Partie", "Racine", "Titre", "Details", "BoutonMenu")]
+layer = 10
+script = ExtResource("9_ecran_fin")
+Partie = NodePath("../Partie")
+Racine = NodePath("Racine")
+Titre = NodePath("Racine/Centre/Contenu/Titre")
+Details = NodePath("Racine/Centre/Contenu/Details")
+BoutonMenu = NodePath("Racine/Centre/Contenu/BoutonMenu")
+
+[node name="Racine" type="Control" parent="EcranFin"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Fond" type="ColorRect" parent="EcranFin/Racine"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.035, 0.045, 0.04, 0.85)
+
+[node name="Centre" type="CenterContainer" parent="EcranFin/Racine"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Contenu" type="VBoxContainer" parent="EcranFin/Racine/Centre"]
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Titre" type="Label" parent="EcranFin/Racine/Centre/Contenu"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 80
+horizontal_alignment = 1
+
+[node name="Details" type="Label" parent="EcranFin/Racine/Centre/Contenu"]
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.8, 0.75, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BoutonMenu" type="Button" parent="EcranFin/Racine/Centre/Contenu"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.94, 0.84, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_bouton")
+text = "RETOUR AU MENU"
 
 [editable path="Musee"]

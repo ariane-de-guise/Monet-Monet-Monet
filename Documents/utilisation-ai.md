@@ -650,3 +650,228 @@ Les sept fichiers de la fonctionnalité sont restaurés et staged sur `feature/c
 ### À valider par l'équipe
 
 - Vérifier visuellement les caméras et l'animation de coup dans Godot 4.7 avant la fusion de la PR.
+
+---
+
+## 2026-11-23 — Multijoueur, clic gauche, difficultés, minuterie et fin de partie (issues #34, #29, #32, #33)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** programmer le multijoueur en réseau (#34), le clic gauche (#29), les niveaux de difficulté (#32) ainsi que la minuterie, la sortie et la fin de partie (#33), sur `feature/multijoueur-fin-de-partie`, créée à partir de `develop`.
+- **Nature de l'aide :** code et scènes générés, refactorisation du menu principal, documentation.
+
+### Fichiers créés
+
+- **`Jeu/scripts/Reseau/GestionnaireReseau.cs`** : connexion ENet (héberger, rejoindre, fermer) et signaux de connexion et de déconnexion, sans règle de jeu.
+- **`Jeu/scripts/Reseau/ApparitionJoueurs.cs`** : MultiplayerSpawner qui fait apparaître chaque voleur (Clovis pour l'hôte, Agnès pour le client) à son point d'apparition, avec l'autorité de son joueur.
+- **`Jeu/scripts/Partie/Partie.cs`** : machine à états de la partie ; départ quand deux joueurs sont connectés, minuterie selon la difficulté de l'hôte, sorties et résultat validés par l'hôte, victoire de celui qui reste lorsqu'un joueur se déconnecte.
+- **`Jeu/scripts/Partie/Sortie.cs`** : zone d'extraction ; signale à l'hôte le retour d'un voleur qui l'avait quittée.
+- **`Jeu/scripts/Partie/ParametresDifficulte.cs`** et **`Jeu/ressources/difficultes/*.tres`** : paramètres de chaque niveau (durée, mode des caméras, nombre et vitesse des gardes).
+- **`Jeu/scripts/Partie/NiveauDifficulte.cs`**, **`ModeCameras.cs`**, **`EtatPartie.cs`**, **`ResultatPartie.cs`** : énumérations (l'énumération des niveaux est déplacée du menu et `Facile` devient `Debutant`, comme dans le GDD).
+- **`Jeu/scripts/Joueur/Interaction.cs`** : clic gauche ; pousse le joueur à portée, sinon vole l'œuvre à portée ; l'hôte valide la demande et l'applique chez les deux joueurs.
+- **`Jeu/scripts/Oeuvres/IOeuvreVolable.cs`** et **`Jeu/scripts/Joueur/IInventaire.cs`** : contrats que les œuvres (#27) et l'inventaire (#28) doivent implémenter.
+- **`Jeu/scripts/Interface/EcranFin.cs`** : écran de sortie et de fin de partie, en attendant les cinématiques (#39).
+
+### Fichiers modifiés
+
+- **`Jeu/scenes/scene_principale.tscn`** : nœuds réseau, partie, spawner, points d'apparition, zone de sortie et écran de fin ; le voleur n'est plus placé dans la scène.
+- **`Jeu/scenes/Joueur/joueur.tscn`** : synchronisation de la position et de l'orientation, nœud `Interaction` et zone de portée.
+- **`Jeu/scripts/Joueur/Joueur.cs`** : déplacement calculé seulement par l'instance qui a l'autorité, état `EstEnJeu`, inventaire optionnel, AnimationTree connecté par le code.
+- **`Jeu/scripts/Joueur/Immobilisation.cs`** : `ImmobiliserPourTous`, une immobilisation décidée par l'hôte et appliquée chez les deux joueurs.
+- **`Jeu/scripts/Camera/CameraSurveillance.cs`** : mode des caméras lu dans la ressource de difficulté, détection validée par l'hôte, même graine aléatoire chez les deux joueurs.
+- **`Jeu/scripts/Entrees/CaptureSouris.cs`** : écoute les signaux de `Partie` et rend le curseur à la sortie et à la fin.
+- **`Jeu/scripts/Menu/MenuPrincipal.cs`** : délègue la connexion à `GestionnaireReseau` et le départ à `Partie`, affiche l'adresse IP de l'hôte et un bouton Annuler pendant l'attente ; les noms des niveaux viennent des ressources.
+- **`Jeu/project.godot`** : couche de collision `oeuvres` et réglage Jolt `areas_detect_static_bodies`.
+- **`README.md`** : instructions pour héberger et rejoindre une partie, organisation, couches et écarts par rapport au GDD.
+- **`Documents/utilisation-ai.md`** : journalisation de cette intervention.
+
+### Vérification
+
+- `dotnet build` réussit sans erreur ni avertissement ; l'éditeur Godot 4.7.2 ouvre le projet sans erreur.
+- Test automatisé temporaire (retiré avant le commit) : deux instances de Godot sans interface, un hôte et un client sur `127.0.0.1`. Vérifié : départ commun avec la difficulté de l'hôte (Xtreme : 120 s, caméras aléatoires), modèles et autorités des voleurs, poussée (3 s d'immobilisation chez les deux joueurs, deuxième poussée refusée), vol d'une œuvre de test (disparaît chez les deux joueurs), deux demandes de vol de la même œuvre (seule la première est acceptée, l'autre reçoit « Cette œuvre a déjà été volée »), sortie du client, fin de la minuterie (le seul voleur sorti gagne), victoire de l'hôte quand le client se déconnecte et du client quand l'hôte se déconnecte.
+- Non vérifié : la partie jouée à la souris et au clavier dans deux fenêtres, l'emplacement visuel de la sortie et des points d'apparition, et le comportement sur deux ordinateurs différents.
+
+### À faire ou à valider par l'équipe
+
+- Placer la zone de sortie et les points d'apparition aux portes d'entrée réelles du musée (actuellement vers `z = 5` dans la salle principale).
+- #27 : faire implémenter `IOeuvreVolable` par les œuvres, sur la couche de collision `oeuvres`.
+- #28 : faire implémenter `IInventaire` par l'inventaire, l'assigner à la propriété `Inventaire` du joueur et appliquer aussi le retrait d'une œuvre chez les deux joueurs ; afficher le message du signal `VolRefuse`.
+- #31 : immobiliser avec `Immobilisation.ImmobiliserPourTous` sur l'hôte et lire `Partie.Parametres` (nombre et vitesse des gardes).
+- #36, #37, #39 : écouter les signaux de `Partie` ; `Partie.TempsRestant` pour la minuterie du HUD.
+
+---
+
+## 2026-11-23 — Avertissement de l'étiquette de l'écran de fin
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** corriger l'avertissement « Labels with autowrapping enabled must have a positive custom minimum or maximum width » sur `EcranFin/.../Details`, branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** correction.
+- **Fichiers modifiés :** `Jeu/scenes/scene_principale.tscn` (largeur minimale de 900 px pour l'étiquette `Details`, la même que son conteneur) et `Documents/utilisation-ai.md` (cette entrée).
+- **Vérification :** l'avertissement a été signalé par l'éditeur ; la correction n'est pas encore revue dans Godot.
+
+---
+
+## 2026-11-23 — Lancement automatique pour tester le multijoueur
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** ouvrir deux fenêtres depuis Godot pour tester le multijoueur (#34), branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** code généré et documentation.
+- **Fichiers modifiés :** `Jeu/scripts/Menu/MenuPrincipal.cs` (en version de débogage, les arguments `--heberger`, `--rejoindre` et `--difficulte=` lancent la partie sans les boutons), `README.md` (configuration des deux instances) et `Documents/utilisation-ai.md` (cette entrée).
+- **Vérification :** `dotnet build` réussit ; deux instances sans interface lancées avec `-- --heberger --difficulte=xtreme` et `-- --rejoindre` démarrent toutes deux la partie en Xtreme.
+- **À valider :** la configuration « Personnaliser l'exécution des instances » se fait dans l'éditeur de chaque membre (elle n'est pas versionnée).
+
+---
+
+## 2026-11-23 — Retrait du lancement automatique
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** retirer les arguments `--heberger`, `--rejoindre` et `--difficulte=` ajoutés à l'entrée précédente ; on garde seulement l'ouverture de deux fenêtres par l'éditeur. Branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** retrait de code.
+- **Fichiers modifiés :** `Jeu/scripts/Menu/MenuPrincipal.cs` et `README.md` (retour à leur état d'avant le commit `cb4a883`), `Documents/utilisation-ai.md` (cette entrée).
+- **Vérification :** `dotnet build` réussit.
+
+---
+
+## 2026-11-23 — Confirmation de la sortie du musée (issue #33)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** demander une confirmation avant de quitter le musée, pour éviter une sortie par accident en repassant dans la zone verte ; branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** code généré et documentation.
+
+### Fichiers créés ou modifiés
+
+- **`Jeu/project.godot`** et **`Jeu/scripts/Entrees/ActionsEntree.cs`** : nouvelle action `confirmer_sortie` (F).
+- **`Jeu/scripts/Entrees/EntreesJoueur.cs`** : signal `SortieDemandee` émis par cette action.
+- **`Jeu/scripts/Partie/Sortie.cs`** : la zone ne déclenche plus la sortie ; elle signale au joueur local qu'il peut sortir (`InviteSortieChangee`) et indique à l'hôte si un voleur peut sortir (`PeutSortir`).
+- **`Jeu/scripts/Partie/Partie.cs`** : la touche du joueur local envoie une demande de sortie à l'hôte, qui la valide avant d'appliquer la sortie.
+- **`Jeu/scripts/Interface/InviteSortie.cs`** et **`Jeu/scenes/scene_principale.tscn`** : invite « Appuie sur F pour t'échapper avec ton butin » en bas de l'écran.
+- **`README.md`** : commande `confirmer_sortie` et écart par rapport au GDD.
+- **`Documents/utilisation-ai.md`** : cette entrée.
+
+### Vérification
+
+`dotnet build` réussit sans avertissement. Test temporaire à deux instances sans interface (retiré ensuite) : F au départ est refusé ; revenir dans la zone affiche seulement l'invite, sans faire sortir ; quitter la zone cache l'invite ; F dans la zone fait sortir le client, ce que l'hôte voit aussi. Non vérifié : l'apparence de l'invite à l'écran.
+
+---
+
+## 2026-11-23 — Mise à l'échelle de l'interface
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** le menu principal dépassait la fenêtre par défaut (1152×648) ; branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** configuration du projet.
+- **Fichiers modifiés :** `Jeu/project.godot` (résolution de base 1920×1080, fenêtre de 1280×720, étirement `canvas_items` avec l'aspect `expand` : l'interface est réduite proportionnellement à la taille de la fenêtre) et `Documents/utilisation-ai.md` (cette entrée).
+- **Vérification :** capture du menu dans une fenêtre de 1152×648 : tout le menu est visible, du titre au bouton « TABLEAU DES BUTINS ».
+
+---
+
+## 2026-11-23 — Mise à jour du README
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** remettre le README à jour après les derniers changements ; branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** documentation.
+- **Fichiers modifiés :** `README.md` (menu de l'éditeur pour ouvrir deux instances, invite de sortie, section « Affichage » sur la mise à l'échelle, sortie confirmée avec F dans la section « Multijoueur ») et `Documents/utilisation-ai.md` (cette entrée).
+- **Vérification :** relecture du README par rapport au code de la branche.
+
+---
+
+## 2026-11-23 — Corrections de la revue du projet (caméras et portée du clic gauche)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** corriger les deux problèmes moyens de la revue du projet complet ; branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** revue de code, puis corrections.
+
+### Fichiers modifiés
+
+- **`Jeu/scripts/Camera/CameraSurveillance.cs`** : l'hôte vérifie le contenu du cône à chaque image physique au lieu de réagir seulement à l'entrée d'un voleur. Un voleur resté dans le cône, ou entré pendant une autre immobilisation, est donc détecté. Après une détection, un délai de grâce exporté (`DelaiGrace`, 2 s) lui laisse le temps de sortir du cône. Ajout du commentaire de classe.
+- **`Jeu/scenes/Joueur/joueur.tscn`** : la zone de portée du clic gauche devient une capsule verticale (rayon 0,8 m, de 0 à 3 m de haut) pour atteindre les tableaux accrochés au mur.
+- **`Jeu/scripts/Joueur/Interaction.cs`** : l'hôte valide la portée avec la distance horizontale, et la portée maximale tient compte des capsules.
+- **`Documents/utilisation-ai.md`** : cette entrée.
+
+### Vérification
+
+`dotnet build` réussit sans avertissement. Test temporaire à deux instances sans interface (retiré ensuite) : un tableau de test à 2,4 m de haut, à 0,9 m devant le client, est volé ; le client placé dans le cône de la caméra principale est immobilisé à 2,6 s, libéré à 7,6 s, puis immobilisé de nouveau à 9,6 s, à la fin du délai de grâce.
+
+### À valider par l'équipe
+
+- Ajuster `DelaiGrace` en jouant si 2 s est trop court ou trop long.
+- Les quatre problèmes faibles de la revue restent ouverts : sortie confirmée trop tôt ignorée sans message, client bloqué s'il se connecte après la fin de la partie, meilleur score « Facile » non relu après le renommage en `debutant`, positions des voleurs envoyées par chaque client sans contrôle de l'hôte.
+
+---
+
+## 2026-11-23 — Corrections de la revue du projet (problèmes faibles)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** corriger les quatre problèmes faibles de la revue du projet complet ; branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** corrections et documentation.
+
+### Fichiers créés ou modifiés
+
+- **`Jeu/scripts/Reseau/PositionValidee.cs`** (nouveau) et **`Jeu/scenes/Joueur/joueur.tscn`** : position du voleur limitée à 1,5 fois la vitesse de course ; l'hôte s'en sert pour valider le vol, la poussée et la sortie, ce qui neutralise une téléportation envoyée par un client modifié.
+- **`Jeu/scripts/Joueur/Joueur.cs`** : référence vers cette position validée.
+- **`Jeu/scripts/Joueur/Interaction.cs`** : portée mesurée depuis les positions validées.
+- **`Jeu/scripts/Partie/Sortie.cs`** et **`Jeu/scenes/scene_principale.tscn`** : la sortie est validée avec la position validée et une marge exportée (`MargeValidation`, 0,75 m) autour de la boîte, au lieu du chevauchement exact de la copie du voleur chez l'hôte, qui a un léger retard.
+- **`Jeu/scripts/Reseau/GestionnaireReseau.cs`** : `Expulser` déconnecte un joueur à l'image suivante ; l'hôte accepte une connexion de plus pour pouvoir refuser aussitôt un joueur de trop, au lieu de le laisser attendre le délai d'ENet.
+- **`Jeu/scripts/Partie/Partie.cs`** : refus des joueurs arrivés après le départ ou en trop ; la déconnexion d'un joueur refusé ne termine plus la partie ; un client refusé avant le départ revient à un menu propre (voleurs reçus retirés).
+- **`Jeu/scripts/Menu/MenuPrincipal.cs`** : message expliquant le refus ; le niveau Débutant garde la clé de sauvegarde `facile`, pour relire les meilleurs scores déjà enregistrés.
+- **`README.md`** et **`Documents/utilisation-ai.md`** : documentation et cette entrée.
+
+### Vérification
+
+`dotnet build` réussit sans avertissement ; l'éditeur s'ouvre sans erreur. Tests temporaires sans interface (retirés ensuite) :
+- avec trois instances : F juste après une téléportation de 12 m dans la zone est refusé, puis accepté 2 s plus tard ; un troisième joueur qui se connecte pendant la partie est déconnecté aussitôt, revient au menu sans voleur avec le message de refus, et la partie des deux autres continue, sans erreur ENet chez l'hôte ;
+- avec deux instances : la poussée immobilise toujours 3 s, et la déconnexion du vrai adversaire donne toujours la victoire à l'hôte.
+
+Non vérifié : la sortie confirmée juste en entrant dans la zone avec une vraie latence réseau (la marge n'a pas été mesurée sur deux ordinateurs).
+
+---
+
+## 2026-11-23 — Simplification du code selon les notes de cours
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** simplifier le code et le rapprocher des patrons des notes de cours (cours 2, 3, 4, 6, 10, 11 et 12, énoncé du TP2) ; branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** refactorisation et documentation. Le comportement du jeu ne change pas, sauf la façon de refuser un joueur arrivé en retard.
+
+### Changements
+
+- **`Jeu/scripts/Reseau/GestionnaireReseau.cs`** et **`Jeu/project.godot`** : le gestionnaire réseau devient un Autoload avec une propriété `Instance`, comme le `NetworkManager` et le `GameManager` du cours ; `Heberger` et `Rejoindre` suivent la forme `Host` et `Join` du cours 11. La méthode `Expulser` est retirée.
+- **`Jeu/scripts/Partie/Partie.cs`** : abonnements au gestionnaire réseau dans `_Ready` et désabonnements dans `_ExitTree` (cours 4) ; un joueur arrivé en retard reçoit un refus par RPC et se déconnecte lui-même, ce qui évite les erreurs ENet que causait la déconnexion forcée par l'hôte ; calcul du gagnant regroupé dans `DeterminerGagnant`.
+- **`Jeu/scripts/Joueur/Joueur.cs`** : `QuitterMusee` et `Figer`, déplacés de `Partie` vers le joueur.
+- **`Jeu/scripts/Joueur/Interaction.cs`** : recherche de la cible la plus proche regroupée ; portée validée par une valeur exportée (`PorteeValidation`) au lieu d'un calcul sur la forme de la zone ; refus envoyés par RPC comme les confirmations.
+- **`Jeu/scripts/Reseau/ApparitionJoueurs.cs`**, **`Jeu/scripts/Partie/Sortie.cs`**, **`Jeu/scripts/Reseau/PositionValidee.cs`**, **`Jeu/scripts/Interface/EcranFin.cs`**, **`Jeu/scripts/Interface/InviteSortie.cs`** : code raccourci, désabonnements inutiles retirés (les nœuds de la même scène disparaissent ensemble).
+- **`Jeu/scripts/Joueur/Immobilisation.cs`**, **`IInventaire.cs`**, **`IOeuvreVolable.cs`**, **`EtatPartie.cs`**, **`ModeCameras.cs`** : commentaires réduits à ce que le code ne dit pas déjà (énoncé du TP2).
+- **`Jeu/scripts/Menu/MenuPrincipal.cs`** : utilise `GestionnaireReseau.Instance` ; le reste du menu n'a pas été modifié.
+- **`Jeu/scenes/scene_principale.tscn`** et **`Jeu/scenes/Joueur/joueur.tscn`** : nœud `GestionnaireReseau` retiré de la scène ; commandes du joueur désactivées par défaut.
+- **`README.md`** et **`Documents/utilisation-ai.md`** : documentation et cette entrée.
+
+Au total : 241 lignes ajoutées et 563 retirées dans les scripts et les scènes.
+
+### Vérification
+
+`dotnet build` réussit sans avertissement ; l'éditeur s'ouvre sans erreur. Tests temporaires sans interface (retirés ensuite) :
+- avec trois instances : difficulté Xtreme de l'hôte, Clovis et Agnès, poussée (3 s), vol, deux demandes pour la même œuvre (la seconde refusée), sortie confirmée avec F, fin de la minuterie (le seul voleur sorti gagne) ; un troisième joueur arrivé pendant la partie est refusé avec un message, sans erreur chez l'hôte ;
+- avec deux instances : la déconnexion du client donne la victoire à l'hôte, et inversement.
+
+### À valider par l'équipe
+
+- Le menu principal (#35) et les caméras de surveillance (#30) n'ont pas été réécrits : leur style diffère encore un peu du reste (menu construit dans le code).
+
+---
+
+## 2026-11-23 — Correction : animations du client figées
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** les animations ne fonctionnaient plus ; branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** correction d'une régression introduite par la simplification précédente.
+- **Cause :** dans `ApparitionJoueurs.CreerJoueur`, l'autorité réseau était donnée au voleur avant le remplacement de son modèle (Clovis ou Agnès). `SetMultiplayerAuthority` ne s'applique qu'aux enfants déjà présents : l'AnimationTree du nouveau modèle gardait l'autorité de l'hôte, donc le client ne changeait jamais son animation (ni le coup de poing).
+- **Fichiers modifiés :** `Jeu/scripts/Reseau/ApparitionJoueurs.cs` (le modèle est remplacé avant de donner l'autorité, avec un commentaire qui l'explique) et `Documents/utilisation-ai.md` (cette entrée).
+- **Vérification :** `dotnet build` réussit sans avertissement. Test temporaire à deux instances sans interface (retiré ensuite) : quand les deux voleurs avancent, l'AnimationTree joue « Marche » pour chacun, chez l'hôte comme chez le client. Avant la correction, le voleur du client restait sur « Repos ».
