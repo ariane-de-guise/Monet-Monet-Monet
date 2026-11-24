@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using Godot;
@@ -11,23 +10,14 @@ using Godot;
 /// </summary>
 public partial class MenuPrincipal : Node3D
 {
-	private const string CheminClassement = "user://classement.cfg";
-	private const string SectionClassement = "meilleurs_scores";
 	private const float EspacementAvantOptions = 36.0f;
 	private const float HauteurCommande = 72.0f;
 	private const int TaillePoliceCommande = 30;
 
 	[Export] public Partie Partie { get; set; } = null!;
+	[Export] public Classement Classement { get; set; } = null!;
 
 	public NiveauDifficulte DifficulteChoisie { get; private set; } = NiveauDifficulte.Normal;
-
-	private readonly Dictionary<NiveauDifficulte, int> _meilleursScores = new()
-	{
-		{ NiveauDifficulte.Debutant, 0 },
-		{ NiveauDifficulte.Normal, 0 },
-		{ NiveauDifficulte.Difficile, 0 },
-		{ NiveauDifficulte.Xtreme, 0 },
-	};
 
 	private Control _racineInterface = null!;
 	private ScrollContainer _vueMenu = null!;
@@ -39,17 +29,16 @@ public partial class MenuPrincipal : Node3D
 	private Button _boutonAnnuler = null!;
 	private Label _message = null!;
 	private Label _scores = null!;
-	private string? _erreurChargementClassement;
 
 	public override void _Ready()
 	{
-		ChargerClassement();
 		CreerInterface();
 
 		GestionnaireReseau.Instance.ConnexionReussie += SurConnexionReussie;
 		GestionnaireReseau.Instance.ConnexionEchouee += SurConnexionEchouee;
 		GestionnaireReseau.Instance.HoteDeconnecte += SurHoteDeconnecte;
 		Partie.PartieDemarree += SurPartieDemarree;
+		Classement.MeilleurScoreChange += SurMeilleurScoreChange;
 	}
 
 	public override void _ExitTree()
@@ -58,33 +47,7 @@ public partial class MenuPrincipal : Node3D
 		GestionnaireReseau.Instance.ConnexionEchouee -= SurConnexionEchouee;
 		GestionnaireReseau.Instance.HoteDeconnecte -= SurHoteDeconnecte;
 		Partie.PartieDemarree -= SurPartieDemarree;
-	}
-
-	/// <summary> Enregistre le nouveau record si le score dépasse celui de la difficulté. </summary>
-	public void EnregistrerMeilleurScore(NiveauDifficulte difficulte, int score)
-	{
-		if (!_meilleursScores.TryGetValue(difficulte, out int meilleurActuel) || score <= meilleurActuel)
-			return;
-
-		ConfigFile fichier = new();
-		Error chargement = fichier.Load(CheminClassement);
-		if (chargement != Error.Ok && chargement != Error.FileNotFound)
-		{
-			GD.PushError($"Impossible de charger le classement : {chargement}.");
-			return;
-		}
-
-		fichier.SetValue(SectionClassement, CleDifficulte(difficulte), score);
-		Error sauvegarde = fichier.Save(CheminClassement);
-		if (sauvegarde != Error.Ok)
-		{
-			GD.PushError($"Impossible d'enregistrer le classement : {sauvegarde}.");
-			return;
-		}
-
-		_erreurChargementClassement = null;
-		_meilleursScores[difficulte] = score;
-		MettreAJourAffichageClassement();
+		Classement.MeilleurScoreChange -= SurMeilleurScoreChange;
 	}
 
 	private void CreerInterface()
@@ -361,6 +324,8 @@ public partial class MenuPrincipal : Node3D
 
 	private void SurPartieDemarree(ParametresDifficulte parametres) => _racineInterface.Hide();
 
+	private void SurMeilleurScoreChange(NiveauDifficulte niveau, int score) => MettreAJourAffichageClassement();
+
 	private void AfficherClassement()
 	{
 		MettreAJourAffichageClassement();
@@ -379,47 +344,13 @@ public partial class MenuPrincipal : Node3D
 		if (_scores == null)
 			return;
 
-		if (_erreurChargementClassement != null)
+		if (Classement.ErreurChargement != null)
 		{
-			_scores.Text = $"Classement indisponible : {_erreurChargementClassement}";
+			_scores.Text = $"Classement indisponible : {Classement.ErreurChargement}";
 			return;
 		}
 
 		_scores.Text = string.Join("\n", Partie.Difficultes.Select(parametres =>
-			$"{parametres.Nom} : {_meilleursScores.GetValueOrDefault(parametres.Niveau)}"));
-	}
-
-	private void ChargerClassement()
-	{
-		ConfigFile fichier = new();
-		Error resultat = fichier.Load(CheminClassement);
-		if (resultat == Error.FileNotFound)
-			return;
-
-		if (resultat != Error.Ok)
-		{
-			_erreurChargementClassement = resultat.ToString();
-			GD.PushError($"Impossible de charger le classement : {resultat}.");
-			return;
-		}
-
-		foreach (NiveauDifficulte difficulte in Enum.GetValues<NiveauDifficulte>())
-		{
-			Variant score = fichier.GetValue(SectionClassement, CleDifficulte(difficulte), 0);
-			_meilleursScores[difficulte] = Math.Max(0, score.AsInt32());
-		}
-	}
-
-	private static string CleDifficulte(NiveauDifficulte difficulte)
-	{
-		return difficulte switch
-		{
-			// Clé d'avant le renommage de « Facile » en « Débutant », gardée pour relire les scores déjà enregistrés.
-			NiveauDifficulte.Debutant => "facile",
-			NiveauDifficulte.Normal => "normal",
-			NiveauDifficulte.Difficile => "difficile",
-			NiveauDifficulte.Xtreme => "xtreme",
-			_ => throw new ArgumentOutOfRangeException(nameof(difficulte), difficulte, null),
-		};
+			$"{parametres.Nom} : {Classement.MeilleurScore(parametres.Niveau)} $"));
 	}
 }
