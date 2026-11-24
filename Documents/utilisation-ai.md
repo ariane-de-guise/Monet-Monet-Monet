@@ -777,3 +777,28 @@ Les sept fichiers de la fonctionnalité sont restaurés et staged sur `feature/c
 - **Nature de l'aide :** documentation.
 - **Fichiers modifiés :** `README.md` (menu de l'éditeur pour ouvrir deux instances, invite de sortie, section « Affichage » sur la mise à l'échelle, sortie confirmée avec F dans la section « Multijoueur ») et `Documents/utilisation-ai.md` (cette entrée).
 - **Vérification :** relecture du README par rapport au code de la branche.
+
+---
+
+## 2026-11-23 — Corrections de la revue du projet (caméras et portée du clic gauche)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** corriger les deux problèmes moyens de la revue du projet complet ; branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** revue de code, puis corrections.
+
+### Fichiers modifiés
+
+- **`Jeu/scripts/Camera/CameraSurveillance.cs`** : l'hôte vérifie le contenu du cône à chaque image physique au lieu de réagir seulement à l'entrée d'un voleur. Un voleur resté dans le cône, ou entré pendant une autre immobilisation, est donc détecté. Après une détection, un délai de grâce exporté (`DelaiGrace`, 2 s) lui laisse le temps de sortir du cône. Ajout du commentaire de classe.
+- **`Jeu/scenes/Joueur/joueur.tscn`** : la zone de portée du clic gauche devient une capsule verticale (rayon 0,8 m, de 0 à 3 m de haut) pour atteindre les tableaux accrochés au mur.
+- **`Jeu/scripts/Joueur/Interaction.cs`** : l'hôte valide la portée avec la distance horizontale, et la portée maximale tient compte des capsules.
+- **`Documents/utilisation-ai.md`** : cette entrée.
+
+### Vérification
+
+`dotnet build` réussit sans avertissement. Test temporaire à deux instances sans interface (retiré ensuite) : un tableau de test à 2,4 m de haut, à 0,9 m devant le client, est volé ; le client placé dans le cône de la caméra principale est immobilisé à 2,6 s, libéré à 7,6 s, puis immobilisé de nouveau à 9,6 s, à la fin du délai de grâce.
+
+### À valider par l'équipe
+
+- Ajuster `DelaiGrace` en jouant si 2 s est trop court ou trop long.
+- Les quatre problèmes faibles de la revue restent ouverts : sortie confirmée trop tôt ignorée sans message, client bloqué s'il se connecte après la fin de la partie, meilleur score « Facile » non relu après le renommage en `debutant`, positions des voleurs envoyées par chaque client sans contrôle de l'hôte.

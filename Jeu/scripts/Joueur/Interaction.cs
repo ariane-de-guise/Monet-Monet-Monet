@@ -35,7 +35,10 @@ public partial class Interaction : Node
 	[Export] public Joueur Joueur { get; set; } = null!;
 	[Export] public EntreesJoueur Entrees { get; set; } = null!;
 
-	/// <summary> Zone devant le voleur qui détecte les joueurs et les œuvres à portée. </summary>
+	/// <summary>
+	/// Zone devant le voleur qui détecte les joueurs et les œuvres à portée : une capsule verticale,
+	/// pour atteindre aussi les tableaux accrochés au mur.
+	/// </summary>
 	[Export] public Area3D ZonePortee { get; set; } = null!;
 
 	private float _porteeMaximale;
@@ -157,8 +160,12 @@ public partial class Interaction : Node
 
 	private bool PeutAgir() => Joueur.EstEnJeu && !Joueur.Immobilisation.EstActive;
 
-	private bool EstAPortee(Vector3 position) =>
-		Joueur.GlobalPosition.DistanceTo(position) <= _porteeMaximale + ToleranceReseau;
+	/// <summary> Distance horizontale seulement : la hauteur d'un tableau ne doit pas le mettre hors de portée. </summary>
+	private bool EstAPortee(Vector3 position)
+	{
+		Vector3 ecart = position - Joueur.GlobalPosition;
+		return new Vector2(ecart.X, ecart.Z).Length() <= _porteeMaximale + ToleranceReseau;
+	}
 
 	private void RefuserVol(string message)
 	{
@@ -211,16 +218,22 @@ public partial class Interaction : Node
 		return expediteur == GestionnaireReseau.IdentifiantHote || (expediteur == 0 && Multiplayer.IsServer());
 	}
 
-	/// <summary> Distance entre le voleur et le point le plus éloigné de la zone de portée. </summary>
+	/// <summary> Distance horizontale entre le voleur et le point le plus éloigné de la zone de portée. </summary>
 	private float CalculerPorteeMaximale()
 	{
 		float portee = 0.0f;
 		foreach (Node enfant in ZonePortee.GetChildren())
 		{
-			if (enfant is not CollisionShape3D { Shape: SphereShape3D sphere } forme) continue;
+			if (enfant is not CollisionShape3D forme) continue;
 
+			float rayon = forme.Shape switch
+			{
+				SphereShape3D sphere => sphere.Radius,
+				CapsuleShape3D capsule => capsule.Radius,
+				_ => 0.0f,
+			};
 			Vector3 centre = Joueur.ToLocal(forme.GlobalPosition);
-			portee = Mathf.Max(portee, new Vector2(centre.X, centre.Z).Length() + sphere.Radius);
+			portee = Mathf.Max(portee, new Vector2(centre.X, centre.Z).Length() + rayon);
 		}
 		return portee;
 	}
