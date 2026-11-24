@@ -721,3 +721,14 @@ Les sept fichiers de la fonctionnalité sont restaurés et staged sur `feature/c
 - **Fichiers modifiés :** `Jeu/scripts/Menu/MenuPrincipal.cs` (en version de débogage, les arguments `--heberger`, `--rejoindre` et `--difficulte=` lancent la partie sans les boutons), `README.md` (configuration des deux instances) et `Documents/utilisation-ai.md` (cette entrée).
 - **Vérification :** `dotnet build` réussit ; deux instances sans interface lancées avec `-- --heberger --difficulte=xtreme` et `-- --rejoindre` démarrent toutes deux la partie en Xtreme.
 - **À valider :** la configuration « Personnaliser l'exécution des instances » se fait dans l'éditeur de chaque membre (elle n'est pas versionnée).
+
+---
+
+## 2026-11-23 — Retrait du lancement automatique
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** retirer les arguments `--heberger`, `--rejoindre` et `--difficulte=` ajoutés à l'entrée précédente ; on garde seulement l'ouverture de deux fenêtres par l'éditeur. Branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** retrait de code.
+- **Fichiers modifiés :** `Jeu/scripts/Menu/MenuPrincipal.cs` et `README.md` (retour à leur état d'avant le commit `cb4a883`), `Documents/utilisation-ai.md` (cette entrée).
+- **Vérification :** `dotnet build` réussit.

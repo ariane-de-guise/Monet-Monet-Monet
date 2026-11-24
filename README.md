@@ -32,11 +32,8 @@ Blender n'est pas nécessaire pour ouvrir le jeu : les modèles sont exportés e
 2. **Adversaire** : entrer l'adresse IP de l'hôte, puis cliquer sur **REJOINDRE L'ÉQUIPE**.
 3. La partie commence dès que les deux joueurs sont connectés, avec la difficulté choisie par l'hôte.
 
-Pour tester sur un seul ordinateur : **Débogage > Personnaliser l'exécution des instances**, cocher
-« Activer plusieurs instances », mettre **2** instances, puis donner comme arguments `-- --heberger`
-à la première et `-- --rejoindre` à la seconde. F5 ouvre alors deux fenêtres qui lancent la partie
-sans passer par les boutons. `--difficulte=Xtreme` (ou `Debutant`, `Normal`, `Difficile`) choisit la
-difficulté de l'hôte. Ces arguments ne fonctionnent qu'en version de débogage.
+Pour tester sur un seul ordinateur : lancer deux instances du jeu (Débogage > Personnaliser
+l'exécution des instances, 2 instances), héberger dans l'une et rejoindre `127.0.0.1` dans l'autre.
 
 ## Commandes
 
