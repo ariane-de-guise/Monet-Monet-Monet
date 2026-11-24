@@ -997,3 +997,29 @@ Au total : 241 lignes ajoutées et 563 retirées dans les scripts et les scènes
 - **Fichiers modifiés :** `Documents/utilisation-ai.md` (cette entrée).
 - **Vérification :** la branche contient la fusion de `develop` (`22d57fc`) ; `dotnet build` réussit sans avertissement ni erreur avant l'ouverture de la demande.
 - **À valider par l'équipe :** révision de la demande par un autre membre et test à la souris dans deux fenêtres avant la fusion.
+
+---
+
+## 2026-11-24 — Sauvegarde du meilleur score par niveau de difficulté (issue #36)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Eva Beaulieu (Eva-afk).
+- **Tâche et branche :** implémenter l'issue #36 (GDD p. 6 et p. 10) ; `feature/sauvegarde-meilleur-score`.
+- **Nature de l'aide :** code généré et réorganisation du code existant (la lecture et l'écriture du classement étaient déjà dans le menu, mais aucun score n'était enregistré).
+
+### Fichiers créés ou modifiés
+
+- **`Jeu/scripts/Partie/Classement.cs`** (+ `.uid`, créés) : gère seul le fichier `user://classement.cfg` (même section et mêmes clés qu'avant, dont « facile » pour Débutant). Écoute `Partie.JoueurLocalSorti` et enregistre la valeur du butin si elle dépasse le record du niveau joué ; relit le fichier avant d'écrire pour ne pas écraser le record d'une autre instance ; émet `MeilleurScoreChange`.
+- **`Jeu/scripts/Menu/MenuPrincipal.cs`** : la lecture et l'écriture du fichier sont retirées ; le tableau des butins lit les records dans `Classement` (propriété exportée) et se met à jour sur son signal ; le montant est suivi de « $ ».
+- **`Jeu/scenes/scene_principale.tscn`** : ajout du nœud `Classement` (relié à `Partie`) et assignation de la propriété `Classement` du menu.
+- **`Documents/utilisation-ai.md`** : cette entrée.
+
+### Vérification
+
+`dotnet build` réussit sans avertissement ni erreur ; Godot 4.7.2 ouvre le projet sans erreur. Test temporaire sans interface (supprimé ensuite, ainsi que le fichier de score qu'il a créé) : départ en Difficile puis sortie du voleur local avec 500 $ → record enregistré ; un score de 300 $ est refusé ; au lancement suivant, le record est relu et le tableau des butins du menu affiche « Difficile : 500 $ ».
+
+### À faire ou à valider par l'équipe
+
+- Tester une vraie partie à deux fenêtres : chaque joueur enregistre son propre score sur son ordinateur quand il sort.
+- Un voleur qui ne sort pas (minuterie écoulée, adversaire déconnecté) n'enregistre rien, conformément au GDD p. 6 (œuvres perdues).
+- L'écran de fin n'annonce pas encore un nouveau record ; il peut écouter `Classement.MeilleurScoreChange` au besoin.

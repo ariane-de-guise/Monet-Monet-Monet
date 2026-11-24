@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://bij7gp1ny3u5f" path="res://assets/modeles/musee/Musee.glb" id="3_musee"]
 [ext_resource type="PackedScene" path="res://scenes/Camera/camera_surveillance.tscn" id="4_camera"]
 [ext_resource type="Script" path="res://scripts/Partie/Partie.cs" id="6_partie"]
+[ext_resource type="Script" path="res://scripts/Partie/Classement.cs" id="17_classement"]
 [ext_resource type="Script" path="res://scripts/Reseau/ApparitionJoueurs.cs" id="7_apparition"]
 [ext_resource type="Script" path="res://scripts/Partie/Sortie.cs" id="8_sortie"]
 [ext_resource type="Script" path="res://scripts/Interface/EcranFin.cs" id="9_ecran_fin"]
@@ -53,9 +54,10 @@ background_mode = 2
 sky = SubResource("Sky_ciel")
 tonemap_mode = 2
 
-[node name="ScenePrincipale" type="Node3D" unique_id=722374164 node_paths=PackedStringArray("Partie")]
+[node name="ScenePrincipale" type="Node3D" unique_id=722374164 node_paths=PackedStringArray("Partie", "Classement")]
 script = ExtResource("2_menu")
 Partie = NodePath("Partie")
+Classement = NodePath("Classement")
 
 [node name="Environnement" type="WorldEnvironment" parent="." unique_id=546106781]
 environment = SubResource("Environment_monde")
@@ -77,6 +79,10 @@ Difficultes = Array[Object]([ExtResource("12_debutant"), ExtResource("13_normal"
 
 [node name="Minuterie" type="Timer" parent="Partie"]
 one_shot = true
+
+[node name="Classement" type="Node" parent="." node_paths=PackedStringArray("Partie")]
+script = ExtResource("17_classement")
+Partie = NodePath("../Partie")
 
 [node name="Joueurs" type="Node3D" parent="."]
 
