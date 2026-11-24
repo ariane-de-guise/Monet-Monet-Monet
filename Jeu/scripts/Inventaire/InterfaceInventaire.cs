@@ -93,7 +93,7 @@ public partial class InterfaceInventaire : CanvasLayer
 		EtiquetteVide.Visible = Inventaire.Oeuvres.Count == 0;
 		EtiquetteEspace.Text =
 			$"Espace restant : {FormaterPoids(Inventaire.EspaceRestant)} / {FormaterPoids(Inventaire.CapaciteMaximale)} lbs";
-		EtiquetteValeur.Text = $"Butin : {FormaterValeur(Inventaire.ValeurTotale)}";
+		EtiquetteValeur.Text = $"Butin : {FormatMonnaie.Formater(Inventaire.ValeurTotale)}";
 	}
 
 	private PanelContainer CreerLigne(IOeuvreVolable oeuvre, bool selectionnee)
@@ -110,7 +110,7 @@ public partial class InterfaceInventaire : CanvasLayer
 		nom.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
 		colonnes.AddChild(nom);
 		colonnes.AddChild(CreerEtiquetteLigne($"{FormaterPoids(oeuvre.Poids)} lbs"));
-		colonnes.AddChild(CreerEtiquetteLigne(FormaterValeur(oeuvre.Valeur)));
+		colonnes.AddChild(CreerEtiquetteLigne(FormatMonnaie.Formater(oeuvre.Valeur)));
 		return ligne;
 	}
 
@@ -142,6 +142,4 @@ public partial class InterfaceInventaire : CanvasLayer
 	}
 
 	private static string FormaterPoids(int poids) => poids.ToString();
-
-	private static string FormaterValeur(int valeur) => $"{valeur:N0} $";
 }

@@ -1,0 +1,271 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Cinematiques/CinematiqueEchec.cs" id="1_echec"]
+
+[sub_resource type="Gradient" id="Gradient_rouge"]
+colors = PackedColorArray(1, 0.08, 0.08, 0.85, 1, 0.08, 0.08, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_rouge"]
+gradient = SubResource("Gradient_rouge")
+fill = 1
+fill_from = Vector2(0, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_bleu"]
+colors = PackedColorArray(0.1, 0.25, 1, 0.85, 0.1, 0.25, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_bleu"]
+gradient = SubResource("Gradient_bleu")
+fill = 1
+fill_from = Vector2(1, 0.5)
+fill_to = Vector2(0, 0.5)
+
+[sub_resource type="Animation" id="Animation_echec"]
+resource_name = "echec"
+length = 3.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Gyrophares:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Gyrophares/LumiereRouge:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Gyrophares/LumiereBleue:modulate")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Prison:visible")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 2.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Prison:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 2.5, 3.3),
+"transitions": PackedFloat32Array(1, 0.4, 1),
+"update": 0,
+"values": [Vector2(0, -1400), Vector2(0, -1400), Vector2(0, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_echec"]
+_data = {
+&"echec": SubResource("Animation_echec")
+}
+
+[node name="CinematiqueEchec" type="CanvasLayer" node_paths=PackedStringArray("Chronologie")]
+layer = 5
+script = ExtResource("1_echec")
+Chronologie = NodePath("Chronologie")
+
+[node name="Gyrophares" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LumiereRouge" type="TextureRect" parent="Gyrophares"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.6
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_rouge")
+expand_mode = 1
+
+[node name="LumiereBleue" type="TextureRect" parent="Gyrophares"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.4
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_bleu")
+expand_mode = 1
+
+[node name="Prison" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -1400.0
+offset_bottom = -1400.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Ombre" type="ColorRect" parent="Prison"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Barreaux" type="HBoxContainer" parent="Prison"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 130
+alignment = 1
+
+[node name="Barreau1" type="ColorRect" parent="Prison/Barreaux"]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.27, 1)
+
+[node name="Barreau2" type="ColorRect" parent="Prison/Barreaux"]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.27, 1)
+
+[node name="Barreau3" type="ColorRect" parent="Prison/Barreaux"]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.27, 1)
+
+[node name="Barreau4" type="ColorRect" parent="Prison/Barreaux"]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.27, 1)
+
+[node name="Barreau5" type="ColorRect" parent="Prison/Barreaux"]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.27, 1)
+
+[node name="Barreau6" type="ColorRect" parent="Prison/Barreaux"]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.27, 1)
+
+[node name="Barreau7" type="ColorRect" parent="Prison/Barreaux"]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.27, 1)
+
+[node name="Barreau8" type="ColorRect" parent="Prison/Barreaux"]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.27, 1)
+
+[node name="Barreau9" type="ColorRect" parent="Prison/Barreaux"]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.27, 1)
+
+[node name="Barreau10" type="ColorRect" parent="Prison/Barreaux"]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.27, 1)
+
+[node name="Barreau11" type="ColorRect" parent="Prison/Barreaux"]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.27, 1)
+
+[node name="Barreau12" type="ColorRect" parent="Prison/Barreaux"]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.27, 1)
+
+[node name="TraverseHaute" type="ColorRect" parent="Prison"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 120.0
+offset_bottom = 150.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.27, 1)
+
+[node name="TraverseBasse" type="ColorRect" parent="Prison"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -150.0
+offset_bottom = -120.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.27, 1)
+
+[node name="Oups" type="Label" parent="Prison"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 0.6
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.35, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_font_sizes/font_size = 200
+text = "Oups :/"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Chronologie" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_echec")
+}
