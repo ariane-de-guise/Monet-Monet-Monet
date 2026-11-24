@@ -1124,3 +1124,34 @@ Les projecteurs muraux ont été placés par un script Godot temporaire (supprim
 - **Fichiers modifiés :** `Documents/utilisation-ai.md` (seul fichier en conflit : les deux côtés ajoutaient des entrées à la fin du journal ; toutes sont conservées, celle de la branche d'abord, puis celles de `develop`, plus cette entrée). Les autres fichiers (`scene_principale.tscn`, etc.) ont été fusionnés automatiquement par Git.
 - **Vérification :** aucun marqueur de conflit restant ; `dotnet build` : 0 avertissement, 0 erreur ; Godot 4.7 démarre le projet sans interface sans erreur ni avertissement ; la scène principale contient à la fois le nœud `Classement` et le HUD et les cinématiques.
 - **À valider par l'équipe :** tester une partie complète pour confirmer que l'enregistrement du meilleur score fonctionne avec les cinématiques de sortie.
+
+---
+
+## 2026-11-24 — Test de la sauvegarde du meilleur score par niveau de difficulté (issue #36)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Godot 4.7.2 sans interface.
+- **Demandé par :** Eva Beaulieu (Eva-afk).
+- **Tâche et branche :** tester l'enregistrement du meilleur score de chaque niveau ; `feature/sauvegarde-meilleur-score` (après la fusion de `develop`).
+- **Nature de l'aide :** test ; aucun code du jeu modifié.
+- **Fichiers créés ou modifiés :** `Documents/utilisation-ai.md` (cette entrée). Une scène et un script de test temporaires (`Jeu/test_temporaire/`) ont été créés puis supprimés, tout comme le fichier `user://classement.cfg` produit par le test (aucun fichier de score n'existait avant).
+- **Méthode :** le test chargeait la vraie `scene_principale.tscn` et passait par `Partie.Demarrer` puis `Partie.MarquerSorti` (le même chemin qu'une sortie réelle, sans réseau) pour chaque niveau.
+- **Résultat : 39 vérifications réussies, 0 échouée.**
+  - Premier score de chaque niveau (Débutant, Normal, Difficile, Xtreme) écrit sous sa clé (« facile » pour Débutant) ; signal `MeilleurScoreChange` émis ; un niveau n'écrase pas les autres.
+  - En Normal : score plus bas refusé, score égal refusé, score plus haut accepté ; les autres niveaux restent inchangés ; une sortie avec 0 $ ne change rien.
+  - Au relancement, les records sont relus et le tableau des butins du menu affiche les quatre montants ; le tableau se met à jour sans relancer quand un record tombe.
+  - Un record plus haut écrit par une autre instance du jeu est conservé, et l'écriture d'un autre niveau ne l'efface pas.
+  - Aucune sauvegarde si le voleur sort sans partie démarrée.
+  - Un fichier corrompu est signalé (« Classement indisponible : ParseError ») au lieu d'afficher de faux scores.
+- **À valider par l'équipe :** une vraie partie à deux fenêtres (chaque joueur enregistre son score sur son ordinateur à la sortie, après la cinématique de remontée).
+
+---
+
+## 2026-11-24 — Demande de fusion de feature/sauvegarde-meilleur-score vers develop (issue #36)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Git et GitHub CLI.
+- **Demandé par :** Eva Beaulieu (Eva-afk).
+- **Tâche et branche :** commiter, pousser `feature/sauvegarde-meilleur-score` et ouvrir la demande de fusion vers `develop`.
+- **Nature de l'aide :** rédaction de la description de la demande de fusion et publication ; aucun code généré.
+- **Fichiers modifiés :** `Documents/utilisation-ai.md` (l'entrée du test et cette entrée).
+- **Vérification :** la branche contient `develop` à jour ; `dotnet build` réussit sans avertissement ni erreur ; test de la sauvegarde : 39 vérifications réussies.
+- **À valider par l'équipe :** révision par un autre membre et test d'une vraie partie à deux fenêtres avant la fusion.
