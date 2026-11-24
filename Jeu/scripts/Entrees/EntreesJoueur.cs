@@ -4,7 +4,8 @@ using Godot;
 /// Lit les actions de l'InputMap pour le joueur local et les expose aux autres composants :
 /// les entrées continues (direction, course) par propriétés, les entrées ponctuelles par signaux.
 /// Rien n'est transmis pour un joueur distant. Pendant une immobilisation, seule la caméra reste
-/// contrôlable : le joueur ne peut ni se déplacer ni agir.
+/// contrôlable : le joueur ne peut ni se déplacer ni agir. Pendant une cinématique
+/// (<see cref="GestionnaireJeu"/>), rien n'est transmis, pas même la rotation de la caméra.
 /// </summary>
 public partial class EntreesJoueur : Node
 {
@@ -36,7 +37,7 @@ public partial class EntreesJoueur : Node
 	/// <summary> Vrai pendant une immobilisation : réservé au joueur. </summary>
 	public bool Suspendues { get; set; }
 
-	private bool EstActif => ControleLocal && !Suspendues;
+	private bool EstActif => ControleLocal && !Suspendues && GestionnaireJeu.Instance.PermetControle;
 
 	/// <summary> Direction saisie : X vers la droite, Y vers l'arrière (convention de Input.GetVector). </summary>
 	public Vector2 Direction => EstActif
@@ -48,7 +49,7 @@ public partial class EntreesJoueur : Node
 
 	public override void _UnhandledInput(InputEvent evenement)
 	{
-		if (!ControleLocal) return;
+		if (!ControleLocal || !GestionnaireJeu.Instance.PermetControle) return;
 
 		if (evenement is InputEventMouseMotion mouvement)
 		{

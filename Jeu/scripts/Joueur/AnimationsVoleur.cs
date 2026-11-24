@@ -12,6 +12,9 @@ using Godot;
 /// </summary>
 public partial class AnimationsVoleur : AnimationTree
 {
+	/// <summary> Nom de ce nœud dans les scènes de Clovis et d'Agnès. </summary>
+	public const string NomNoeud = "ArbreAnimation";
+
 	private static readonly StringName LectureEtats = "parameters/Etats/playback";
 	private static readonly StringName DemandeCoupDePoing = "parameters/CoupDePoing/request";
 

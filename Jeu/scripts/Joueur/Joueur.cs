@@ -30,7 +30,8 @@ public partial class Joueur : CharacterBody3D
 	/// <summary> Nœud dont l'orientation définit « l'avant » (la caméra). Sans référence : axes du monde. </summary>
 	[Export] public Node3D? ReferenceOrientation { get; set; }
 
-	private static readonly NodePath CheminAnimations = "Voleur/ArbreAnimation";
+	private const string NomVoleur = "Voleur";
+	private static readonly NodePath CheminAnimations = $"{NomVoleur}/{AnimationsVoleur.NomNoeud}";
 
 	public EtatJoueur Etat { get; private set; } = EtatJoueur.AuRepos;
 
@@ -52,6 +53,17 @@ public partial class Joueur : CharacterBody3D
 		Entrees.SautDemande += Sauter;
 		Immobilisation.Debutee += SurImmobilisationDebutee;
 		Immobilisation.Terminee += SurImmobilisationTerminee;
+	}
+
+	/// <summary>
+	/// Copie du voleur affiché (Clovis ou Agnès), sans physique ni réseau, que les cinématiques
+	/// animent à sa place. Son autorité est locale : ses animations se pilotent comme celles du joueur.
+	/// </summary>
+	public Node3D CreerDoublure()
+	{
+		var doublure = (Node3D)Modele.GetNode(NomVoleur).Duplicate();
+		doublure.SetMultiplayerAuthority(Multiplayer.GetUniqueId());
+		return doublure;
 	}
 
 	/// <summary> Le voleur sorti disparaît : il n'est plus visible ni détectable. </summary>

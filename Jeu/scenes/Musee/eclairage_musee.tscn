@@ -1,0 +1,421 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Musee/projecteur_rail.tscn" id="1_ddioh"]
+[ext_resource type="PackedScene" path="res://scenes/Musee/verriere.tscn" id="2_2sm8p"]
+
+[node name="EclairageMusee" type="Node3D" unique_id=2122362718]
+
+[node name="SallePrincipale" type="Node3D" parent="." unique_id=1091943722]
+
+[node name="ProjecteurMural1" parent="SallePrincipale" unique_id=955169335 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.41255906, 0.9109308, 0, -0.9109308, 0.41255906, -10.65, 4.36, -5.7300005)
+spot_range = 3.64
+
+[node name="ProjecteurMural2" parent="SallePrincipale" unique_id=962524924 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.41255906, 0.9109308, 0, -0.9109308, 0.41255906, -2.262, 4.36, -5.7250004)
+spot_range = 3.64
+
+[node name="ProjecteurMural3" parent="SallePrincipale" unique_id=757186802 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.41255906, 0.9109308, 0, -0.9109308, 0.41255906, 1.9320002, 4.36, -5.7300005)
+spot_range = 3.64
+
+[node name="ProjecteurMural4" parent="SallePrincipale" unique_id=505001613 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.41255906, 0.9109308, 0, -0.9109308, 0.41255906, 6.1260004, 4.36, -5.7300005)
+spot_range = 3.64
+
+[node name="ProjecteurMural5" parent="SallePrincipale" unique_id=531225867 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.41255906, 0.9109308, 0, -0.9109308, 0.41255906, 10.320001, 4.36, -5.7300005)
+spot_range = 3.64
+
+[node name="ProjecteurMural6" parent="SallePrincipale" unique_id=2085736093 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, -2.262, 4.36, 4.925)
+spot_range = 3.64
+
+[node name="ProjecteurMural7" parent="SallePrincipale" unique_id=2100934392 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, 1.9320002, 4.36, 4.925)
+spot_range = 3.64
+
+[node name="ProjecteurMural8" parent="SallePrincipale" unique_id=1024828813 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, 6.1260004, 4.36, 4.925)
+spot_range = 3.64
+
+[node name="ProjecteurMural9" parent="SallePrincipale" unique_id=440789575 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, 10.320001, 4.36, 4.925)
+spot_range = 3.64
+
+[node name="ProjecteurMural10" parent="SallePrincipale" unique_id=761139937 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, -0.9109308, 0.4125592, 0, 0.4125592, 0.9109308, -1, 0, 0, -10, 4.36, -6.3799996)
+spot_range = 3.64
+
+[node name="ProjecteurMural11" parent="SallePrincipale" unique_id=640505573 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, -0.9109308, 0.4125592, 0, 0.4125592, 0.9109308, -1, 0, 0, -10, 4.36, -2.393333)
+spot_range = 3.64
+
+[node name="ProjecteurMural12" parent="SallePrincipale" unique_id=1277211603 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, 9.675, 4.36, -6.3799996)
+spot_range = 3.64
+
+[node name="ProjecteurMural13" parent="SallePrincipale" unique_id=465548509 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, 9.675, 4.36, -2.393333)
+spot_range = 3.64
+
+[node name="ProjecteurMural14" parent="SallePrincipale" unique_id=1396192563 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, 9.675, 4.36, 1.5933328)
+spot_range = 3.64
+
+[node name="ProjecteurMural15" parent="SallePrincipale" unique_id=23794639 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, 9.675, 4.36, 5.5799994)
+spot_range = 3.64
+
+[node name="Plafonnier1" parent="SallePrincipale" unique_id=526905757 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022935697, 0.9999974, 0, -0.9999974, -0.0022935697, 0, 4.36, 1.5)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="Verriere1" parent="SallePrincipale" unique_id=768884103 instance=ExtResource("2_2sm8p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 4.49, -1.5)
+
+[node name="Verriere2" parent="SallePrincipale" unique_id=168401783 instance=ExtResource("2_2sm8p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 4.49, -1.5)
+
+[node name="Couloir" type="Node3D" parent="." unique_id=293322617]
+
+[node name="Plafonnier1" parent="Couloir" unique_id=1942609785 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022936244, 0.9999974, 0, -0.9999974, -0.0022936244, -0.27, 4.36, -8.4)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="Plafonnier2" parent="Couloir" unique_id=1244360241 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022936244, 0.9999974, 0, -0.9999974, -0.0022936244, -0.27, 4.36, -10.8)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="SallePeintures" type="Node3D" parent="." unique_id=152480061]
+
+[node name="ProjecteurMural1" parent="SallePeintures" unique_id=2030562299 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.4125592, 0.9109308, 0, -0.9109308, 0.4125592, -1.22, 4.36, -20.475)
+spot_range = 3.64
+
+[node name="ProjecteurMural2" parent="SallePeintures" unique_id=1675009609 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.4125592, 0.9109308, 0, -0.9109308, 0.4125592, 1.0799999, 4.36, -20.475)
+spot_range = 3.64
+
+[node name="ProjecteurMural3" parent="SallePeintures" unique_id=1641772201 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, -3.5200002, 4.36, -13.5)
+spot_range = 3.64
+
+[node name="ProjecteurMural4" parent="SallePeintures" unique_id=2099179063 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, 3.3799996, 4.36, -13.5)
+spot_range = 3.64
+
+[node name="ProjecteurMural5" parent="SallePeintures" unique_id=207143580 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, -0.9109308, 0.41255912, 0, 0.41255912, 0.9109308, -1, 0, 0, -2.8700001, 4.36, -18.363333)
+spot_range = 3.64
+
+[node name="ProjecteurMural6" parent="SallePeintures" unique_id=534643025 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, -0.9109308, 0.41255912, 0, 0.41255912, 0.9109308, -1, 0, 0, -2.8700001, 4.36, -12.85)
+spot_range = 3.64
+
+[node name="ProjecteurMural7" parent="SallePeintures" unique_id=2114475895 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, 2.7300003, 4.36, -18.363333)
+spot_range = 3.64
+
+[node name="ProjecteurMural8" parent="SallePeintures" unique_id=325823287 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, 2.7300003, 4.36, -12.85)
+spot_range = 3.64
+
+[node name="Verriere1" parent="SallePeintures" unique_id=1894582400 instance=ExtResource("2_2sm8p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 4.49, -17)
+
+[node name="SalleAntiquites" type="Node3D" parent="." unique_id=598622022]
+
+[node name="ProjecteurMural1" parent="SalleAntiquites" unique_id=12940064 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.4125592, 0.9109308, 0, -0.9109308, 0.4125592, -10.65, 4.36, -17.470001)
+spot_range = 3.64
+
+[node name="ProjecteurMural2" parent="SalleAntiquites" unique_id=464360576 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.4125592, 0.9109308, 0, -0.9109308, 0.4125592, -6.8, 4.36, -17.470001)
+spot_range = 3.64
+
+[node name="ProjecteurMural3" parent="SalleAntiquites" unique_id=1330415722 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.4125592, 0.9109308, 0, -0.9109308, 0.4125592, -2.9500008, 4.36, -17.475)
+spot_range = 3.64
+
+[node name="ProjecteurMural4" parent="SalleAntiquites" unique_id=65729351 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, -10.65, 4.36, -8.63)
+spot_range = 3.64
+
+[node name="ProjecteurMural5" parent="SalleAntiquites" unique_id=346231395 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, -2.9500008, 4.36, -8.63)
+spot_range = 3.64
+
+[node name="ProjecteurMural6" parent="SalleAntiquites" unique_id=1255722168 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, -0.9109308, 0.4125592, 0, 0.4125592, 0.9109308, -1, 0, 0, -10, 4.36, -18.12)
+spot_range = 3.64
+
+[node name="ProjecteurMural7" parent="SalleAntiquites" unique_id=1778382399 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, -0.9109308, 0.4125592, 0, 0.4125592, 0.9109308, -1, 0, 0, -10, 4.36, -14.74)
+spot_range = 3.64
+
+[node name="ProjecteurMural8" parent="SalleAntiquites" unique_id=1027571093 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, -0.9109308, 0.4125592, 0, 0.4125592, 0.9109308, -1, 0, 0, -10, 4.36, -11.360001)
+spot_range = 3.64
+
+[node name="ProjecteurMural9" parent="SalleAntiquites" unique_id=588786188 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, -0.9109308, 0.4125592, 0, 0.4125592, 0.9109308, -1, 0, 0, -10, 4.36, -7.9800005)
+spot_range = 3.64
+
+[node name="ProjecteurMural10" parent="SalleAntiquites" unique_id=658589650 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, -3.6000001, 4.36, -11.360001)
+spot_range = 3.64
+
+[node name="ProjecteurMural11" parent="SalleAntiquites" unique_id=1863608922 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, -3.6000001, 4.36, -7.9800005)
+spot_range = 3.64
+
+[node name="SalleTresors" type="Node3D" parent="." unique_id=693444863]
+
+[node name="ProjecteurMural1" parent="SalleTresors" unique_id=755400175 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.4125592, 0.9109308, 0, -0.9109308, 0.4125592, 7.285, 4.36, -17.470001)
+spot_range = 3.64
+
+[node name="ProjecteurMural2" parent="SalleTresors" unique_id=390251610 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.4125592, 0.9109308, 0, -0.9109308, 0.4125592, 12.150001, 4.36, -17.470001)
+spot_range = 3.64
+
+[node name="ProjecteurMural3" parent="SalleTresors" unique_id=1602215309 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, 2.42, 4.36, -8.63)
+spot_range = 3.64
+
+[node name="ProjecteurMural4" parent="SalleTresors" unique_id=1163700101 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, 7.285, 4.36, -8.63)
+spot_range = 3.64
+
+[node name="ProjecteurMural5" parent="SalleTresors" unique_id=1636503875 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, 12.150001, 4.36, -8.63)
+spot_range = 3.64
+
+[node name="ProjecteurMural6" parent="SalleTresors" unique_id=342253770 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, -0.9109308, 0.4125592, 0, 0.4125592, 0.9109308, -1, 0, 0, 3.0749998, 4.36, -7.9800005)
+spot_range = 3.64
+
+[node name="ProjecteurMural7" parent="SalleTresors" unique_id=1070497586 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, 11.5, 4.36, -18.12)
+spot_range = 3.64
+
+[node name="ProjecteurMural8" parent="SalleTresors" unique_id=1629281074 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, 11.5, 4.36, -7.9800005)
+spot_range = 3.64
+
+[node name="Plafonnier1" parent="SalleTresors" unique_id=1985241160 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022936244, 0.9999974, 0, -0.9999974, -0.0022936244, 4.5, 4.36, -10.8)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="Plafonnier2" parent="SalleTresors" unique_id=613679593 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022936244, 0.9999974, 0, -0.9999974, -0.0022936244, 7.3, 4.36, -10.8)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="Plafonnier3" parent="SalleTresors" unique_id=965985617 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022936244, 0.9999974, 0, -0.9999974, -0.0022936244, 10.1, 4.36, -10.8)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="Plafonnier4" parent="SalleTresors" unique_id=1646183326 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022936244, 0.9999974, 0, -0.9999974, -0.0022936244, 4.5, 4.36, -15.3)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="Plafonnier5" parent="SalleTresors" unique_id=2142886440 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022936244, 0.9999974, 0, -0.9999974, -0.0022936244, 7.3, 4.36, -15.3)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="Plafonnier6" parent="SalleTresors" unique_id=245412346 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022936244, 0.9999974, 0, -0.9999974, -0.0022936244, 10.1, 4.36, -15.3)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="SalleSculptures" type="Node3D" parent="." unique_id=838803780]
+
+[node name="ProjecteurMural1" parent="SalleSculptures" unique_id=783981901 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.4125592, 0.9109308, 0, -0.9109308, 0.4125592, 13.75, 4.36, -17.470001)
+spot_range = 3.64
+
+[node name="ProjecteurMural2" parent="SalleSculptures" unique_id=1175100177 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.4125592, 0.9109308, 0, -0.9109308, 0.4125592, 21, 4.36, -17.470001)
+spot_range = 3.64
+
+[node name="ProjecteurMural3" parent="SalleSculptures" unique_id=322651976 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, 13.75, 4.36, -8.63)
+spot_range = 3.64
+
+[node name="ProjecteurMural4" parent="SalleSculptures" unique_id=1651073757 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, 21, 4.36, -8.63)
+spot_range = 3.64
+
+[node name="ProjecteurMural5" parent="SalleSculptures" unique_id=1977226060 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, -0.9109308, 0.4125592, 0, 0.4125592, 0.9109308, -1, 0, 0, 14.400001, 4.36, -18.12)
+spot_range = 3.64
+
+[node name="ProjecteurMural6" parent="SalleSculptures" unique_id=99609059 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, -0.9109308, 0.4125592, 0, 0.4125592, 0.9109308, -1, 0, 0, 14.400001, 4.36, -7.9800005)
+spot_range = 3.64
+
+[node name="ProjecteurMural7" parent="SalleSculptures" unique_id=1935555639 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, 20.35, 4.36, -18.12)
+spot_range = 3.64
+
+[node name="ProjecteurMural8" parent="SalleSculptures" unique_id=1698864964 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, 20.35, 4.36, -13.05)
+spot_range = 3.64
+
+[node name="ProjecteurMural9" parent="SalleSculptures" unique_id=1499256426 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, 20.35, 4.36, -7.9800005)
+spot_range = 3.64
+
+[node name="Plafonnier1" parent="SalleSculptures" unique_id=519073412 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022936244, 0.9999974, 0, -0.9999974, -0.0022936244, 15.4, 4.36, -10.5)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="Plafonnier2" parent="SalleSculptures" unique_id=1962538977 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022936244, 0.9999974, 0, -0.9999974, -0.0022936244, 19.3, 4.36, -10.5)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="Plafonnier3" parent="SalleSculptures" unique_id=795097732 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022936244, 0.9999974, 0, -0.9999974, -0.0022936244, 15.4, 4.36, -15.6)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="Plafonnier4" parent="SalleSculptures" unique_id=856850827 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022936244, 0.9999974, 0, -0.9999974, -0.0022936244, 19.3, 4.36, -15.6)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="Verriere1" parent="SalleSculptures" unique_id=17943413 instance=ExtResource("2_2sm8p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 4.49, -13)
+
+[node name="SalleStatuesDorees" type="Node3D" parent="." unique_id=1426636497]
+
+[node name="ProjecteurMural1" parent="SalleStatuesDorees" unique_id=705043407 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.41255906, 0.9109308, 0, -0.9109308, 0.41255906, 11.92, 4.36, -5.7300005)
+spot_range = 3.64
+
+[node name="ProjecteurMural2" parent="SalleStatuesDorees" unique_id=2003654262 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.41255906, 0.9109308, 0, -0.9109308, 0.41255906, 16.46, 4.36, -5.7300005)
+spot_range = 3.64
+
+[node name="ProjecteurMural3" parent="SalleStatuesDorees" unique_id=376695954 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.41255906, 0.9109308, 0, -0.9109308, 0.41255906, 21, 4.36, -5.7300005)
+spot_range = 3.64
+
+[node name="ProjecteurMural4" parent="SalleStatuesDorees" unique_id=1158468585 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, 11.92, 4.36, 4.925)
+spot_range = 3.64
+
+[node name="ProjecteurMural5" parent="SalleStatuesDorees" unique_id=2019423746 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, 16.46, 4.36, 4.925)
+spot_range = 3.64
+
+[node name="ProjecteurMural6" parent="SalleStatuesDorees" unique_id=2040168888 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, 21, 4.36, 4.925)
+spot_range = 3.64
+
+[node name="ProjecteurMural7" parent="SalleStatuesDorees" unique_id=270642150 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, -0.9109308, 0.4125592, 0, 0.4125592, 0.9109308, -1, 0, 0, 12.575, 4.36, -6.3799996)
+spot_range = 3.64
+
+[node name="ProjecteurMural8" parent="SalleStatuesDorees" unique_id=365600769 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, -0.9109308, 0.4125592, 0, 0.4125592, 0.9109308, -1, 0, 0, 12.575, 4.36, -0.4000001)
+spot_range = 3.64
+
+[node name="ProjecteurMural9" parent="SalleStatuesDorees" unique_id=546852323 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, -0.9109308, 0.4125592, 0, 0.4125592, 0.9109308, -1, 0, 0, 12.575, 4.36, 5.5799994)
+spot_range = 3.64
+
+[node name="ProjecteurMural10" parent="SalleStatuesDorees" unique_id=1668727879 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, 20.35, 4.36, -6.3799996)
+spot_range = 3.64
+
+[node name="ProjecteurMural11" parent="SalleStatuesDorees" unique_id=1225182883 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, 20.35, 4.36, -0.4000001)
+spot_range = 3.64
+
+[node name="ProjecteurMural12" parent="SalleStatuesDorees" unique_id=1103222567 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, 20.35, 4.36, 5.5799994)
+spot_range = 3.64
+
+[node name="Plafonnier1" parent="SalleStatuesDorees" unique_id=2142348000 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022935697, 0.9999974, 0, -0.9999974, -0.0022935697, 13.8, 4.36, -3.6)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="Plafonnier2" parent="SalleStatuesDorees" unique_id=1016858119 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022935697, 0.9999974, 0, -0.9999974, -0.0022935697, 16.5, 4.36, -3.6)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="Plafonnier3" parent="SalleStatuesDorees" unique_id=1342586452 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022935697, 0.9999974, 0, -0.9999974, -0.0022935697, 19.2, 4.36, -3.6)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="Plafonnier4" parent="SalleStatuesDorees" unique_id=2010176043 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022935697, 0.9999974, 0, -0.9999974, -0.0022935697, 13.8, 4.36, 2.8)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="Plafonnier5" parent="SalleStatuesDorees" unique_id=1060087731 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022935697, 0.9999974, 0, -0.9999974, -0.0022935697, 16.5, 4.36, 2.8)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="Plafonnier6" parent="SalleStatuesDorees" unique_id=334106851 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022935697, 0.9999974, 0, -0.9999974, -0.0022935697, 19.2, 4.36, 2.8)
+light_energy = 3.0
+spot_range = 5.23
+
+[node name="Verriere1" parent="SalleStatuesDorees" unique_id=1101447365 instance=ExtResource("2_2sm8p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 4.49, -0.4)
+
+[node name="SallePrehistorique" type="Node3D" parent="." unique_id=1331236321]
+
+[node name="ProjecteurMural1" parent="SallePrehistorique" unique_id=36727812 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.4125592, 0.9109308, 0, -0.9109308, 0.4125592, -10.65, 4.36, 2.275)
+spot_range = 3.64
+
+[node name="ProjecteurMural2" parent="SallePrehistorique" unique_id=1121783592 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, 0.4125592, 0.9109308, 0, -0.9109308, 0.4125592, -5.45, 4.36, 2.275)
+spot_range = 3.64
+
+[node name="ProjecteurMural3" parent="SallePrehistorique" unique_id=1818840554 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, -10.65, 4.36, 4.925)
+spot_range = 3.64
+
+[node name="ProjecteurMural4" parent="SallePrehistorique" unique_id=1351011884 instance=ExtResource("1_ddioh")]
+transform = Transform3D(-1, 0, 0, 0, 0.4125592, 0.9109308, 0, 0.9109308, -0.4125592, -5.45, 4.36, 4.925)
+spot_range = 3.64
+
+[node name="ProjecteurMural5" parent="SallePrehistorique" unique_id=1402075308 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, -0.9109308, 0.4125592, 0, 0.4125592, 0.9109308, -1, 0, 0, -10, 4.36, 1.6199999)
+spot_range = 3.64
+
+[node name="ProjecteurMural6" parent="SallePrehistorique" unique_id=1647162698 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, -0.9109308, 0.4125592, 0, 0.4125592, 0.9109308, -1, 0, 0, -10, 4.36, 5.58)
+spot_range = 3.64
+
+[node name="ProjecteurMural7" parent="SallePrehistorique" unique_id=1700399547 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, -6.1000004, 4.36, 1.6199999)
+spot_range = 3.64
+
+[node name="ProjecteurMural8" parent="SallePrehistorique" unique_id=927986826 instance=ExtResource("1_ddioh")]
+transform = Transform3D(0, 0.9109308, -0.4125592, 0, 0.4125592, 0.9109308, 1, 0, 0, -6.1000004, 4.36, 5.58)
+spot_range = 3.64
+
+[node name="Plafonnier1" parent="SallePrehistorique" unique_id=794562935 instance=ExtResource("1_ddioh")]
+transform = Transform3D(1, 0, 0, 0, -0.0022935697, 0.9999974, 0, -0.9999974, -0.0022935697, -8, 4.36, 3.6)
+light_energy = 3.0
+spot_range = 5.23

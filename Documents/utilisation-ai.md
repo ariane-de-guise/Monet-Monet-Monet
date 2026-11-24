@@ -997,3 +997,92 @@ Au total : 241 lignes ajoutées et 563 retirées dans les scripts et les scènes
 - **Fichiers modifiés :** `Documents/utilisation-ai.md` (cette entrée).
 - **Vérification :** la branche contient la fusion de `develop` (`22d57fc`) ; `dotnet build` réussit sans avertissement ni erreur avant l'ouverture de la demande.
 - **À valider par l'équipe :** révision de la demande par un autre membre et test à la souris dans deux fenêtres avant la fusion.
+
+---
+
+## 2026-11-24 — HUD (issue #37) et cinématiques (issue #39)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** créer le HUD (#37) et les cinématiques (#39) d'après le GDD (p. 6, 10, 12 et annexe 1) et le cours 6 (« Audio, animation et cinématiques ») ; travail fait dans le worktree `claude/taches-assignees-77b199`, partant de `develop`, non commité.
+- **Nature de l'aide :** génération du code, des scènes et des animations ; documentation.
+
+### Architecture (cours 6)
+
+- **État du jeu centralisé :** l'Autoload `GestionnaireJeu` est le seul propriétaire de l'`EtatJeu` local (`Jeu` ou `Cinematique`), comme le `GameManager` du cours. `EntreesJoueur`, le HUD et le bandeau de fin le consultent ou écoutent son signal ; aucun booléen « en cinématique » n'est ajouté au joueur.
+- **Composant dédié :** `ControleurCinematiques`, comme le `CutsceneController` du cours, ne fait qu'orchestrer : il passe l'état en cinématique, lance la chronologie, attend `AnimationFinished`, puis rend le contrôle. Il choisit la cinématique selon les signaux de `Partie`.
+- **Une cinématique, une scène :** chaque cinématique a son `AnimationPlayer` (pistes de propriétés pour la caméra, la corde, l'étoile, les barreaux et les gyrophares ; pistes d'appel de méthode pour les poses du voleur) et, au besoin, sa `Camera3D`. Les minutages sont dans la chronologie, pas dans le code.
+- **Doublure :** les cinématiques animent une copie du voleur (`Joueur.CreerDoublure`), sans physique ni réseau, pendant que le vrai modèle est caché.
+
+### Fichiers créés
+
+- **`Jeu/scripts/Cinematiques/EtatJeu.cs`** et **`GestionnaireJeu.cs`** : état de contrôle local et son Autoload (enregistré dans `project.godot`).
+- **`Jeu/scripts/Cinematiques/ControleurCinematiques.cs`** : déclenche les cinématiques ; celles du voleur local se jouent l'une après l'autre, celles de l'adversaire en même temps sans retirer le contrôle.
+- **`Jeu/scripts/Cinematiques/SensCorde.cs`**, **`CinematiqueCorde.cs`**, **`Jeu/scenes/Cinematiques/cinematique_corde.tscn`** : descente du plafond au départ et remontée à la sortie (animations `descente` et `remontee`).
+- **`Jeu/scripts/Cinematiques/CinematiqueVictoire.cs`**, **`TableauButin.cs`**, **`Jeu/scenes/Cinematiques/cinematique_victoire.tscn`** : estrade à l'écart du musée, le voleur danse sur une étoile (animations `entree` puis `danse` en boucle) à côté du tableau de l'annexe 1 (œuvres, montants, total).
+- **`Jeu/scripts/Cinematiques/CinematiqueEchec.cs`**, **`Jeu/scenes/Cinematiques/cinematique_echec.tscn`** : gyrophares rouges et bleus pendant 2,5 s, puis barreaux de prison qui descendent avec « Oups :/ » (animation `echec`).
+- **`Jeu/scripts/Interface/InterfacePartie.cs`**, **`AffichageMinuterie.cs`**, **`IndicateurImmobilisation.cs`**, **`Jeu/scenes/Interface/interface_partie.tscn`** : HUD du voleur local ; minuterie rouge sous 30 s, butin, espace libre (ex. : 32/50 lbs), indicateur d'immobilisation avec le temps restant, emplacement réservé à la mini-carte (#38). Chaque valeur est mise à jour par un signal.
+- **`Jeu/scripts/Interface/FormatMonnaie.cs`** : format unique des montants (inventaire, HUD, tableau, fin de partie).
+
+### Fichiers modifiés
+
+- **`Jeu/scripts/Partie/Partie.cs`** : signaux `VoleurMisEnJeu`, `VoleurSorti` et `SecondesRestantesChangees`.
+- **`Jeu/scripts/Entrees/EntreesJoueur.cs`** : aucune entrée, ni rotation de caméra, pendant une cinématique.
+- **`Jeu/scripts/Joueur/Joueur.cs`**, **`AnimationsVoleur.cs`** : création de la doublure ; nom du nœud d'animation en constante.
+- **`Jeu/scripts/Joueur/IInventaire.cs`** : accès en lecture aux œuvres volées (tableau de fin).
+- **`Jeu/scripts/Interface/EcranFin.cs`** et **`Jeu/scenes/scene_principale.tscn`** : l'écran de fin devient un bandeau à droite, affiché seulement hors cinématique ; titre « DÉFAITE » (« Oups :/ » est maintenant dans la cinématique). Ajout du HUD et du nœud `Cinematiques` dans la scène principale.
+- **`Jeu/scripts/Inventaire/InterfaceInventaire.cs`** : utilise `FormatMonnaie`.
+- **`README.md`** : répartition des tâches et organisation du dépôt.
+
+### Vérification
+
+`dotnet build` : 0 avertissement, 0 erreur. Démarrage de la scène principale dans Godot 4.7.2 sans erreur ni avertissement. Un script temporaire (supprimé ensuite) a simulé une partie à un joueur dans Godot 4.7.2 avec rendu et captures d'écran : descente (état `Cinematique`, HUD caché), puis HUD visible, caméra du joueur rendue, minuterie et indicateur d'immobilisation ; remontée, puis bandeau « Tu t'es échappé » ; danse et tableau, puis bandeau de victoire ; dans un second scénario, gyrophares puis prison et bandeau d'égalité.
+
+### À faire ou à valider par l'équipe
+
+- Tester en réseau avec deux fenêtres (la descente et la remontée de l'adversaire se jouent sans bloquer le joueur local).
+- #38 : placer la mini-carte dans `InterfacePartie/Racine/EmplacementMiniCarte` ; le HUD est caché après la sortie, donc la mini-carte agrandie devra être affichée ailleurs.
+- Laurianne : des animations Blender de corde et de danse pourront remplacer les poses actuelles (saut, course sur place, coups de poing) dans les chronologies.
+- La minuterie tourne pendant la descente d'environ 3 s ; la retarder au besoin.
+- L'inventaire, s'il est ouvert à la fin de la partie, reste affiché par-dessus la cinématique de victoire (déjà noté pour #28).
+
+---
+
+## 2026-11-24 — Éclairage du musée
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** donner au musée un éclairage de musée (fenêtres, lumières, au choix) ; `feature/hud-cinematiques`, à la demande d'Ariane.
+- **Nature de l'aide :** création des scènes d'éclairage et réglage de l'environnement ; aucun script ajouté au jeu.
+
+### Fichiers créés
+
+- **`Jeu/scenes/Musee/verriere.tscn`** : verrière au plafond (vitre lumineuse, cadre et meneaux en bois foncé) avec une lumière du jour froide, qui projette des ombres, dirigée vers le bas.
+- **`Jeu/scenes/Musee/projecteur_rail.tscn`** : projecteur sur rail (boîtier noir et lentille) à la lumière chaude, sans ombre, comme dans les salles d'exposition.
+- **`Jeu/scenes/Musee/eclairage_musee.tscn`** : éclairage de chaque salle, regroupé par salle : 5 verrières (salle principale, peintures, statues dorées, sculptures), 71 projecteurs muraux qui visent les murs à 1,6 m de hauteur et 20 plafonniers au-dessus des emplacements des statues et des vitrines (plan du GDD, annexe 2).
+
+### Fichiers modifiés
+
+- **`Jeu/scenes/scene_principale.tscn`** : instance de l'éclairage ; environnement : lumière ambiante neutre plutôt que celle du ciel (qui donnait un plafond brun), rendu AgX, occlusion ambiante (SSAO), réflexions sur les planchers (SSR) et léger halo (glow) autour des verrières.
+- **`README.md`** : organisation du dépôt.
+
+### Méthode et vérification
+
+Les projecteurs muraux ont été placés par un script Godot temporaire (supprimé ensuite) qui lançait des rayons contre les murs réels du modèle : un projecteur n'est gardé que s'il vise un mur (et non une porte), qu'il est sous le plafond et que rien ne bloque son faisceau ; sa portée est réglée juste au-delà du mur pour éviter d'éclairer la salle voisine. Captures d'écran avant et après de six points de vue dans Godot 4.7.2 ; démarrage de la scène principale sans erreur ni avertissement.
+
+### À faire ou à valider par l'équipe
+
+- Vérifier la fluidité sur les ordinateurs de la démonstration (96 lumières, dont 5 avec ombres) ; au besoin, retirer des projecteurs ou les ombres des verrières.
+- Quand les œuvres (#27) seront placées, orienter au besoin certains projecteurs vers elles.
+
+---
+
+## 2026-11-24 — Demande de fusion de feature/hud-cinematiques vers develop (issues #37 et #39)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Git et GitHub CLI.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** pousser `feature/hud-cinematiques` et ouvrir la demande de fusion #57 vers `develop` (HUD, cinématiques et éclairage du musée).
+- **Nature de l'aide :** rédaction de la description de la demande de fusion et publication ; aucun code généré.
+- **Fichiers modifiés :** `Documents/utilisation-ai.md` (cette entrée).
+- **Vérification :** la branche contient `develop` à jour ; `dotnet build` réussit sans avertissement ni erreur avant l'ouverture de la demande.
+- **À valider par l'équipe :** révision par un autre membre ; test en réseau avec deux fenêtres et test de fluidité de l'éclairage avant la fusion.
