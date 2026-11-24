@@ -1,0 +1,214 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Interface/InterfacePartie.cs" id="1_interface"]
+[ext_resource type="Script" path="res://scripts/Interface/AffichageMinuterie.cs" id="2_minuterie"]
+[ext_resource type="Script" path="res://scripts/Interface/IndicateurImmobilisation.cs" id="3_immobilisation"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panneau"]
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+bg_color = Color(0.035, 0.045, 0.04, 0.8)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.78, 0.63, 0.31, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_immobilise"]
+content_margin_left = 32.0
+content_margin_top = 16.0
+content_margin_right = 32.0
+content_margin_bottom = 16.0
+bg_color = Color(0.2, 0.04, 0.03, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.35, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barre_fond"]
+bg_color = Color(0.15, 0.17, 0.14, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barre_espace"]
+bg_color = Color(0.91, 0.75, 0.39, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barre_immobilise"]
+bg_color = Color(1, 0.35, 0.3, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="InterfacePartie" type="CanvasLayer" node_paths=PackedStringArray("Racine", "Minuterie", "EtiquetteButin", "EtiquetteEspace", "BarreEspace", "IndicateurImmobilisation")]
+script = ExtResource("1_interface")
+Racine = NodePath("Racine")
+Minuterie = NodePath("Racine/PanneauMinuterie/Minuterie")
+EtiquetteButin = NodePath("Racine/PanneauButin/Contenu/ValeurButin")
+EtiquetteEspace = NodePath("Racine/PanneauButin/Contenu/LigneEspace/ValeurEspace")
+BarreEspace = NodePath("Racine/PanneauButin/Contenu/BarreEspace")
+IndicateurImmobilisation = NodePath("Racine/IndicateurImmobilisation")
+
+[node name="Racine" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PanneauMinuterie" type="PanelContainer" parent="Racine"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -120.0
+offset_top = 24.0
+offset_right = 120.0
+offset_bottom = 120.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panneau")
+
+[node name="Minuterie" type="Label" parent="Racine/PanneauMinuterie"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.91, 0.81, 1)
+theme_override_font_sizes/font_size = 60
+text = "0:00"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_minuterie")
+
+[node name="PanneauButin" type="PanelContainer" parent="Racine"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 384.0
+offset_bottom = 196.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panneau")
+
+[node name="Contenu" type="VBoxContainer" parent="Racine/PanneauButin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="TitreButin" type="Label" parent="Racine/PanneauButin/Contenu"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.75, 0.7, 1)
+theme_override_font_sizes/font_size = 20
+text = "BUTIN"
+
+[node name="ValeurButin" type="Label" parent="Racine/PanneauButin/Contenu"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.75, 0.39, 1)
+theme_override_font_sizes/font_size = 40
+text = "0 $"
+
+[node name="LigneEspace" type="HBoxContainer" parent="Racine/PanneauButin/Contenu"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TitreEspace" type="Label" parent="Racine/PanneauButin/Contenu/LigneEspace"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.72, 0.75, 0.7, 1)
+theme_override_font_sizes/font_size = 20
+text = "ESPACE LIBRE"
+vertical_alignment = 1
+
+[node name="ValeurEspace" type="Label" parent="Racine/PanneauButin/Contenu/LigneEspace"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.91, 0.81, 1)
+theme_override_font_sizes/font_size = 26
+text = "50/50 lbs"
+
+[node name="BarreEspace" type="ProgressBar" parent="Racine/PanneauButin/Contenu"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_barre_fond")
+theme_override_styles/fill = SubResource("StyleBoxFlat_barre_espace")
+max_value = 50.0
+value = 50.0
+show_percentage = false
+
+[node name="EmplacementMiniCarte" type="Control" parent="Racine"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -344.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 344.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="IndicateurImmobilisation" type="PanelContainer" parent="Racine" node_paths=PackedStringArray("TempsRestant", "Barre")]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 140.0
+offset_right = 220.0
+offset_bottom = 240.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_immobilise")
+script = ExtResource("3_immobilisation")
+TempsRestant = NodePath("Contenu/Ligne/TempsRestant")
+Barre = NodePath("Contenu/Barre")
+
+[node name="Contenu" type="VBoxContainer" parent="Racine/IndicateurImmobilisation"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Ligne" type="HBoxContainer" parent="Racine/IndicateurImmobilisation/Contenu"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Titre" type="Label" parent="Racine/IndicateurImmobilisation/Contenu/Ligne"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.35, 0.3, 1)
+theme_override_font_sizes/font_size = 34
+text = "IMMOBILISÉ"
+
+[node name="TempsRestant" type="Label" parent="Racine/IndicateurImmobilisation/Contenu/Ligne"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.91, 0.81, 1)
+theme_override_font_sizes/font_size = 34
+text = "0.0 s"
+
+[node name="Barre" type="ProgressBar" parent="Racine/IndicateurImmobilisation/Contenu"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_barre_fond")
+theme_override_styles/fill = SubResource("StyleBoxFlat_barre_immobilise")
+max_value = 5.0
+step = 0.01
+show_percentage = false
