@@ -8,6 +8,7 @@ public enum NiveauDifficulte
 	Facile,
 	Normal,
 	Difficile,
+	Xtreme,
 }
 
 public partial class MenuPrincipal : Node3D
@@ -30,6 +31,7 @@ public partial class MenuPrincipal : Node3D
 		{ NiveauDifficulte.Facile, 0 },
 		{ NiveauDifficulte.Normal, 0 },
 		{ NiveauDifficulte.Difficile, 0 },
+		{ NiveauDifficulte.Xtreme, 0 },
 	};
 
 	private Control _racineInterface = null!;
@@ -126,6 +128,7 @@ public partial class MenuPrincipal : Node3D
 		_choixDifficulte.AddItem("Facile", (int)NiveauDifficulte.Facile);
 		_choixDifficulte.AddItem("Normal", (int)NiveauDifficulte.Normal);
 		_choixDifficulte.AddItem("Difficile", (int)NiveauDifficulte.Difficile);
+		_choixDifficulte.AddItem("Xtreme", (int)NiveauDifficulte.Xtreme);
 		_choixDifficulte.Select((int)DifficulteChoisie);
 		_choixDifficulte.ItemSelected += SurDifficulteSelectionnee;
 		_choixDifficulte.AddThemeColorOverride("font_color", new Color(0.94f, 0.91f, 0.81f));
@@ -378,7 +381,8 @@ public partial class MenuPrincipal : Node3D
 		_scores.Text =
 			$"Facile : {_meilleursScores[NiveauDifficulte.Facile]}\n" +
 			$"Normal : {_meilleursScores[NiveauDifficulte.Normal]}\n" +
-			$"Difficile : {_meilleursScores[NiveauDifficulte.Difficile]}";
+			$"Difficile : {_meilleursScores[NiveauDifficulte.Difficile]}\n" +
+			$"Xtreme : {_meilleursScores[NiveauDifficulte.Xtreme]}";
 	}
 
 	private void ChargerClassement()
@@ -409,6 +413,7 @@ public partial class MenuPrincipal : Node3D
 			NiveauDifficulte.Facile => "facile",
 			NiveauDifficulte.Normal => "normal",
 			NiveauDifficulte.Difficile => "difficile",
+			NiveauDifficulte.Xtreme => "xtreme",
 			_ => throw new ArgumentOutOfRangeException(nameof(difficulte), difficulte, null),
 		};
 	}
