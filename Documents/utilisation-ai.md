@@ -755,3 +755,14 @@ Les sept fichiers de la fonctionnalité sont restaurés et staged sur `feature/c
 ### Vérification
 
 `dotnet build` réussit sans avertissement. Test temporaire à deux instances sans interface (retiré ensuite) : F au départ est refusé ; revenir dans la zone affiche seulement l'invite, sans faire sortir ; quitter la zone cache l'invite ; F dans la zone fait sortir le client, ce que l'hôte voit aussi. Non vérifié : l'apparence de l'invite à l'écran.
+
+---
+
+## 2026-11-23 — Mise à l'échelle de l'interface
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** le menu principal dépassait la fenêtre par défaut (1152×648) ; branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** configuration du projet.
+- **Fichiers modifiés :** `Jeu/project.godot` (résolution de base 1920×1080, fenêtre de 1280×720, étirement `canvas_items` avec l'aspect `expand` : l'interface est réduite proportionnellement à la taille de la fenêtre) et `Documents/utilisation-ai.md` (cette entrée).
+- **Vérification :** capture du menu dans une fenêtre de 1152×648 : tout le menu est visible, du titre au bouton « TABLEAU DES BUTINS ».
