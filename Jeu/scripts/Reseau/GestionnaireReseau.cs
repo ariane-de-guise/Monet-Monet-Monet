@@ -29,8 +29,12 @@ public partial class GestionnaireReseau : Node
 
 	[Export(PropertyHint.Range, "1024,65535,1")] public int Port { get; set; } = 7777;
 
-	/// <summary> Une partie oppose deux joueurs : l'hôte accepte un seul client. </summary>
-	[Export(PropertyHint.Range, "1,4,1")] public int NombreMaxClients { get; set; } = 1;
+	/// <summary>
+	/// Une partie oppose deux joueurs, donc un seul client. L'hôte accepte une connexion de plus pour
+	/// pouvoir refuser aussitôt un joueur de trop (<see cref="Expulser"/>) : sinon ENet l'ignore et il
+	/// attend la fin du délai de connexion sans explication.
+	/// </summary>
+	[Export(PropertyHint.Range, "1,4,1")] public int NombreMaxClients { get; set; } = 2;
 
 	/// <summary> Vrai lorsqu'une partie est hébergée ou rejointe. </summary>
 	public bool EstConnecte => Multiplayer.MultiplayerPeer is ENetMultiplayerPeer;
@@ -70,6 +74,16 @@ public partial class GestionnaireReseau : Node
 		if (resultat == Error.Ok)
 			Multiplayer.MultiplayerPeer = pair;
 		return resultat;
+	}
+
+	/// <summary>
+	/// Hôte : déconnecte un joueur, par exemple arrivé après le départ de la partie. La déconnexion
+	/// attend l'image suivante, pour ne pas couper les envois que Godot fait au joueur qui vient d'arriver.
+	/// </summary>
+	public void Expulser(long identifiant)
+	{
+		if (Multiplayer.IsServer())
+			Callable.From(() => Multiplayer.MultiplayerPeer?.DisconnectPeer((int)identifiant)).CallDeferred();
 	}
 
 	/// <summary> Ferme la connexion et revient au mode hors ligne. </summary>

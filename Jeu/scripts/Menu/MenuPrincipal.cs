@@ -357,7 +357,7 @@ public partial class MenuPrincipal : Node3D
 	private void SurHoteDeconnecte()
 	{
 		if (Partie.Etat is EtatPartie.AuMenu or EtatPartie.EnAttente)
-			AfficherMenuDisponible("L'hôte a fermé la partie.");
+			AfficherMenuDisponible("L'hôte a fermé la connexion : la partie est peut-être déjà commencée.");
 	}
 
 	private void SurPartieDemarree(ParametresDifficulte parametres) => _racineInterface.Hide();
@@ -415,7 +415,8 @@ public partial class MenuPrincipal : Node3D
 	{
 		return difficulte switch
 		{
-			NiveauDifficulte.Debutant => "debutant",
+			// Clé d'avant le renommage de « Facile » en « Débutant », gardée pour relire les scores déjà enregistrés.
+			NiveauDifficulte.Debutant => "facile",
 			NiveauDifficulte.Normal => "normal",
 			NiveauDifficulte.Difficile => "difficile",
 			NiveauDifficulte.Xtreme => "xtreme",

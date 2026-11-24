@@ -97,6 +97,11 @@ demandées à l'hôte, qui les valide puis les applique chez les deux joueurs pa
 aussi par les gardes), sortie confirmée avec F et résultat de la partie (`Partie`). Les autres systèmes écoutent
 les signaux de `Partie` (`PartieDemarree`, `JoueurLocalSorti`, `PartieTerminee`).
 
+Pour ces validations, l'hôte n'utilise pas directement la position envoyée par le client, mais une
+position qui ne peut pas avancer plus vite qu'à la course (`PositionValidee`) : un client modifié ne
+peut donc pas se téléporter près d'une œuvre ou dans la zone de sortie. Un joueur qui se connecte
+après le départ de la partie, ou en trop, est déconnecté aussitôt et son menu l'en informe.
+
 ## Collaboration
 
 Chaque fonctionnalité est développée dans une branche `feature/<sujet>`, puis intégrée à `develop`

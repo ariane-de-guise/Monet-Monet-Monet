@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/clovis.tscn" id="4_voleur"]
 [ext_resource type="Script" path="res://scripts/Camera/CameraTroisiemePersonne.cs" id="5_camera"]
 [ext_resource type="Script" path="res://scripts/Joueur/Interaction.cs" id="6_interaction"]
+[ext_resource type="Script" path="res://scripts/Reseau/PositionValidee.cs" id="7_position_validee"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corps"]
 radius = 0.35
@@ -32,13 +33,14 @@ properties/3/path = NodePath("Modele/Voleur/ArbreAnimation:NumeroCoup")
 properties/3/spawn = true
 properties/3/replication_mode = 2
 
-[node name="Joueur" type="CharacterBody3D" node_paths=PackedStringArray("Entrees", "Immobilisation", "Modele", "ReferenceOrientation")]
+[node name="Joueur" type="CharacterBody3D" node_paths=PackedStringArray("Entrees", "Immobilisation", "Modele", "PositionValidee", "ReferenceOrientation")]
 collision_layer = 2
 collision_mask = 7
 script = ExtResource("1_joueur")
 Entrees = NodePath("EntreesJoueur")
 Immobilisation = NodePath("Immobilisation")
 Modele = NodePath("Modele")
+PositionValidee = NodePath("PositionValidee")
 ReferenceOrientation = NodePath("CameraJoueur")
 
 [node name="CollisionCorps" type="CollisionShape3D" parent="."]
@@ -91,6 +93,10 @@ script = ExtResource("6_interaction")
 Joueur = NodePath("..")
 Entrees = NodePath("../EntreesJoueur")
 ZonePortee = NodePath("../Modele/ZonePortee")
+
+[node name="PositionValidee" type="Node" parent="." node_paths=PackedStringArray("Joueur")]
+script = ExtResource("7_position_validee")
+Joueur = NodePath("..")
 
 [node name="SynchroJoueur" type="MultiplayerSynchronizer" parent="."]
 replication_config = SubResource("SceneReplicationConfig_joueur")

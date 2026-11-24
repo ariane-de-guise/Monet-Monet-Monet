@@ -102,12 +102,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.05, 4.8)
 [node name="PointApparitionClient" type="Marker3D" parent="PointsApparition"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.05, 4.8)
 
-[node name="Sortie" type="Area3D" parent="."]
+[node name="Sortie" type="Area3D" parent="." node_paths=PackedStringArray("Forme")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.2)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("8_sortie")
+Forme = NodePath("FormeSortie")
 
 [node name="FormeSortie" type="CollisionShape3D" parent="Sortie"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)

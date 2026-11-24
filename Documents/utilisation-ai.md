@@ -802,3 +802,31 @@ Les sept fichiers de la fonctionnalité sont restaurés et staged sur `feature/c
 
 - Ajuster `DelaiGrace` en jouant si 2 s est trop court ou trop long.
 - Les quatre problèmes faibles de la revue restent ouverts : sortie confirmée trop tôt ignorée sans message, client bloqué s'il se connecte après la fin de la partie, meilleur score « Facile » non relu après le renommage en `debutant`, positions des voleurs envoyées par chaque client sans contrôle de l'hôte.
+
+---
+
+## 2026-11-23 — Corrections de la revue du projet (problèmes faibles)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** corriger les quatre problèmes faibles de la revue du projet complet ; branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** corrections et documentation.
+
+### Fichiers créés ou modifiés
+
+- **`Jeu/scripts/Reseau/PositionValidee.cs`** (nouveau) et **`Jeu/scenes/Joueur/joueur.tscn`** : position du voleur limitée à 1,5 fois la vitesse de course ; l'hôte s'en sert pour valider le vol, la poussée et la sortie, ce qui neutralise une téléportation envoyée par un client modifié.
+- **`Jeu/scripts/Joueur/Joueur.cs`** : référence vers cette position validée.
+- **`Jeu/scripts/Joueur/Interaction.cs`** : portée mesurée depuis les positions validées.
+- **`Jeu/scripts/Partie/Sortie.cs`** et **`Jeu/scenes/scene_principale.tscn`** : la sortie est validée avec la position validée et une marge exportée (`MargeValidation`, 0,75 m) autour de la boîte, au lieu du chevauchement exact de la copie du voleur chez l'hôte, qui a un léger retard.
+- **`Jeu/scripts/Reseau/GestionnaireReseau.cs`** : `Expulser` déconnecte un joueur à l'image suivante ; l'hôte accepte une connexion de plus pour pouvoir refuser aussitôt un joueur de trop, au lieu de le laisser attendre le délai d'ENet.
+- **`Jeu/scripts/Partie/Partie.cs`** : refus des joueurs arrivés après le départ ou en trop ; la déconnexion d'un joueur refusé ne termine plus la partie ; un client refusé avant le départ revient à un menu propre (voleurs reçus retirés).
+- **`Jeu/scripts/Menu/MenuPrincipal.cs`** : message expliquant le refus ; le niveau Débutant garde la clé de sauvegarde `facile`, pour relire les meilleurs scores déjà enregistrés.
+- **`README.md`** et **`Documents/utilisation-ai.md`** : documentation et cette entrée.
+
+### Vérification
+
+`dotnet build` réussit sans avertissement ; l'éditeur s'ouvre sans erreur. Tests temporaires sans interface (retirés ensuite) :
+- avec trois instances : F juste après une téléportation de 12 m dans la zone est refusé, puis accepté 2 s plus tard ; un troisième joueur qui se connecte pendant la partie est déconnecté aussitôt, revient au menu sans voleur avec le message de refus, et la partie des deux autres continue, sans erreur ENet chez l'hôte ;
+- avec deux instances : la poussée immobilise toujours 3 s, et la déconnexion du vrai adversaire donne toujours la victoire à l'hôte.
+
+Non vérifié : la sortie confirmée juste en entrant dans la zone avec une vraie latence réseau (la marge n'a pas été mesurée sur deux ordinateurs).

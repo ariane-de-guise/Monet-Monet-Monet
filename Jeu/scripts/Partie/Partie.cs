@@ -104,7 +104,13 @@ public partial class Partie : Node
 
 	private void SurPairConnecte(long identifiant)
 	{
-		if (Etat != EtatPartie.EnAttente) return;
+		// Un joueur de trop, ou arrivé après le départ (même sur une place libérée par une
+		// déconnexion), est refusé : son menu l'en informe.
+		if (Etat != EtatPartie.EnAttente || Apparition.Joueurs().Count >= NombreJoueurs)
+		{
+			Reseau.Expulser(identifiant);
+			return;
+		}
 
 		Apparition.FaireApparaitre(identifiant, Apparition.Joueurs().Count);
 		if (Apparition.Joueurs().Count >= NombreJoueurs)
@@ -113,6 +119,9 @@ public partial class Partie : Node
 
 	private void SurPairDeconnecte(long identifiant)
 	{
+		// Un joueur refusé (de trop ou en retard) n'a pas de voleur : la partie n'est pas touchée.
+		if (Apparition.TrouverJoueur(identifiant) == null) return;
+
 		Apparition.Retirer(identifiant);
 
 		// GDD p. 10 : si un joueur se déconnecte, l'autre remporte la partie.
@@ -219,7 +228,19 @@ public partial class Partie : Node
 	private void SurHoteDeconnecte()
 	{
 		if (Etat == EtatPartie.EnCours)
+		{
 			TerminerLocalement(ResultatPartie.Victoire, "L'hôte s'est déconnecté.");
+			return;
+		}
+
+		// Avant le départ (ex. : refusé par l'hôte), on revient au menu sans les voleurs reçus,
+		// pour pouvoir ensuite héberger ou rejoindre une autre partie.
+		if (Etat == EtatPartie.EnAttente)
+		{
+			foreach (Joueur joueur in Apparition.Joueurs())
+				joueur.QueueFree();
+			Etat = EtatPartie.AuMenu;
+		}
 	}
 
 	// ----- Commun -----

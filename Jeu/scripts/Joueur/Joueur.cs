@@ -27,6 +27,9 @@ public partial class Joueur : CharacterBody3D
 	[Export] public Immobilisation Immobilisation { get; set; } = null!;
 	[Export] public Node3D Modele { get; set; } = null!;
 
+	/// <summary> Position qui sert à valider les actions déterminantes (anti-téléportation). </summary>
+	[Export] public PositionValidee PositionValidee { get; set; } = null!;
+
 	/// <summary> Inventaire du joueur (issue #28) ; doit implémenter <see cref="IInventaire"/>. </summary>
 	[Export] public Node? Inventaire { get; set; }
 

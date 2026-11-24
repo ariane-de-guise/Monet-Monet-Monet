@@ -129,7 +129,7 @@ public partial class Interaction : Node
 		if (!Multiplayer.IsServer() || !DemandeVientDuVoleur() || !PeutAgir()) return;
 
 		Joueur? victime = Joueur.GetParent().GetNodeOrNull<Joueur>(identifiantVictime.ToString());
-		if (victime == null || victime == Joueur || !victime.EstEnJeu || !EstAPortee(victime.GlobalPosition))
+		if (victime == null || victime == Joueur || !victime.EstEnJeu || !EstAPortee(victime.PositionValidee.Position))
 			return;
 
 		// Faux si la victime est déjà immobilisée : elle ne peut pas être poussée de nouveau (GDD p. 11).
@@ -160,10 +160,13 @@ public partial class Interaction : Node
 
 	private bool PeutAgir() => Joueur.EstEnJeu && !Joueur.Immobilisation.EstActive;
 
-	/// <summary> Distance horizontale seulement : la hauteur d'un tableau ne doit pas le mettre hors de portée. </summary>
+	/// <summary>
+	/// Distance horizontale seulement : la hauteur d'un tableau ne doit pas le mettre hors de portée.
+	/// Elle est mesurée depuis la position validée, pour qu'une téléportation ne donne pas accès à une cible.
+	/// </summary>
 	private bool EstAPortee(Vector3 position)
 	{
-		Vector3 ecart = position - Joueur.GlobalPosition;
+		Vector3 ecart = position - Joueur.PositionValidee.Position;
 		return new Vector2(ecart.X, ecart.Z).Length() <= _porteeMaximale + ToleranceReseau;
 	}
 
