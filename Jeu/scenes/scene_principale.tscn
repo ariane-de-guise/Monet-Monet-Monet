@@ -10,6 +10,11 @@
 [ext_resource type="Script" path="res://scripts/Partie/Sortie.cs" id="8_sortie"]
 [ext_resource type="Script" path="res://scripts/Interface/EcranFin.cs" id="9_ecran_fin"]
 [ext_resource type="Script" path="res://scripts/Interface/InviteSortie.cs" id="16_invite_sortie"]
+[ext_resource type="PackedScene" path="res://scenes/Interface/interface_partie.tscn" id="17_interface_partie"]
+[ext_resource type="Script" path="res://scripts/Cinematiques/ControleurCinematiques.cs" id="18_controleur"]
+[ext_resource type="PackedScene" path="res://scenes/Cinematiques/cinematique_corde.tscn" id="19_corde"]
+[ext_resource type="PackedScene" path="res://scenes/Cinematiques/cinematique_victoire.tscn" id="20_victoire"]
+[ext_resource type="PackedScene" path="res://scenes/Cinematiques/cinematique_echec.tscn" id="21_echec"]
 [ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/clovis.tscn" id="10_clovis"]
 [ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/agnes.tscn" id="11_agnes"]
 [ext_resource type="Resource" path="res://ressources/difficultes/debutant.tres" id="12_debutant"]
@@ -146,6 +151,21 @@ rotation = Vector3(0, -1.5707964, 0)
 script = ExtResource("2_capture")
 Joueurs = NodePath("../Joueurs")
 
+[node name="InterfacePartie" parent="." node_paths=PackedStringArray("Partie") instance=ExtResource("17_interface_partie")]
+Partie = NodePath("../Partie")
+
+[node name="Cinematiques" type="Node3D" parent="." node_paths=PackedStringArray("Partie", "Victoire", "Echec")]
+script = ExtResource("18_controleur")
+Partie = NodePath("../Partie")
+SceneCorde = ExtResource("19_corde")
+Victoire = NodePath("CinematiqueVictoire")
+Echec = NodePath("CinematiqueEchec")
+
+[node name="CinematiqueVictoire" parent="Cinematiques" instance=ExtResource("20_victoire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 0, 0)
+
+[node name="CinematiqueEchec" parent="Cinematiques" instance=ExtResource("21_echec")]
+
 [node name="InviteSortie" type="CanvasLayer" parent="." node_paths=PackedStringArray("Sortie", "Partie", "Racine", "Texte")]
 script = ExtResource("16_invite_sortie")
 Sortie = NodePath("../Sortie")
@@ -180,55 +200,50 @@ layer = 10
 script = ExtResource("9_ecran_fin")
 Partie = NodePath("../Partie")
 Racine = NodePath("Racine")
-Titre = NodePath("Racine/Centre/Contenu/Titre")
-Details = NodePath("Racine/Centre/Contenu/Details")
-BoutonMenu = NodePath("Racine/Centre/Contenu/BoutonMenu")
+Titre = NodePath("Racine/Bandeau/Contenu/Titre")
+Details = NodePath("Racine/Bandeau/Contenu/Details")
+BoutonMenu = NodePath("Racine/Bandeau/Contenu/BoutonMenu")
 
 [node name="Racine" type="Control" parent="EcranFin"]
 layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Fond" type="ColorRect" parent="EcranFin/Racine"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
-color = Color(0.035, 0.045, 0.04, 0.85)
-
-[node name="Centre" type="CenterContainer" parent="EcranFin/Racine"]
-layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Contenu" type="VBoxContainer" parent="EcranFin/Racine/Centre"]
-custom_minimum_size = Vector2(900, 0)
-layout_mode = 2
-theme_override_constants/separation = 32
+[node name="Bandeau" type="PanelContainer" parent="EcranFin/Racine"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.56
+anchor_top = 1.0
+anchor_right = 0.95
+anchor_bottom = 1.0
+offset_top = -360.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_invite")
 
-[node name="Titre" type="Label" parent="EcranFin/Racine/Centre/Contenu"]
+[node name="Contenu" type="VBoxContainer" parent="EcranFin/Racine/Bandeau"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 80
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="Titre" type="Label" parent="EcranFin/Racine/Bandeau/Contenu"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
 horizontal_alignment = 1
 
-[node name="Details" type="Label" parent="EcranFin/Racine/Centre/Contenu"]
-custom_minimum_size = Vector2(900, 0)
+[node name="Details" type="Label" parent="EcranFin/Racine/Bandeau/Contenu"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.78, 0.8, 0.75, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="BoutonMenu" type="Button" parent="EcranFin/Racine/Centre/Contenu"]
+[node name="BoutonMenu" type="Button" parent="EcranFin/Racine/Bandeau/Contenu"]
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.97, 0.94, 0.84, 1)
