@@ -5,7 +5,6 @@
 [ext_resource type="Script" uid="uid://cn4fwpwif3a4b" path="res://scripts/Entrees/CaptureSouris.cs" id="2_capture"]
 [ext_resource type="PackedScene" uid="uid://bij7gp1ny3u5f" path="res://assets/modeles/musee/Musee.glb" id="3_musee"]
 [ext_resource type="PackedScene" path="res://scenes/Camera/camera_surveillance.tscn" id="4_camera"]
-[ext_resource type="Script" path="res://scripts/Reseau/GestionnaireReseau.cs" id="5_reseau"]
 [ext_resource type="Script" path="res://scripts/Partie/Partie.cs" id="6_partie"]
 [ext_resource type="Script" path="res://scripts/Reseau/ApparitionJoueurs.cs" id="7_apparition"]
 [ext_resource type="Script" path="res://scripts/Partie/Sortie.cs" id="8_sortie"]
@@ -54,9 +53,8 @@ background_mode = 2
 sky = SubResource("Sky_ciel")
 tonemap_mode = 2
 
-[node name="ScenePrincipale" type="Node3D" unique_id=722374164 node_paths=PackedStringArray("Reseau", "Partie")]
+[node name="ScenePrincipale" type="Node3D" unique_id=722374164 node_paths=PackedStringArray("Partie")]
 script = ExtResource("2_menu")
-Reseau = NodePath("GestionnaireReseau")
 Partie = NodePath("Partie")
 
 [node name="Environnement" type="WorldEnvironment" parent="." unique_id=546106781]
@@ -69,13 +67,9 @@ shadow_enabled = true
 [node name="Musee" parent="." unique_id=497112625 instance=ExtResource("3_musee")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 
-[node name="GestionnaireReseau" type="Node" parent="."]
-script = ExtResource("5_reseau")
-
-[node name="Partie" type="Node" parent="." node_paths=PackedStringArray("Reseau", "Apparition", "Sortie", "Minuterie")]
+[node name="Partie" type="Node" parent="." node_paths=PackedStringArray("Apparition", "Sortie", "Minuterie")]
 unique_name_in_owner = true
 script = ExtResource("6_partie")
-Reseau = NodePath("../GestionnaireReseau")
 Apparition = NodePath("../ApparitionJoueurs")
 Sortie = NodePath("../Sortie")
 Minuterie = NodePath("Minuterie")

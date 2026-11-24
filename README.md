@@ -60,7 +60,7 @@ Instances** et mettre **2** ; F5 ouvre alors deux fenêtres. Héberger dans l'un
 | `Jeu/scripts/Entrees/` | Lecture des entrées : noms des actions, entrées du joueur, capture de la souris |
 | `Jeu/scripts/Joueur/` | Déplacement, états et immobilisation du joueur |
 | `Jeu/scripts/Camera/` | Caméra à la troisième personne et caméras de surveillance |
-| `Jeu/scripts/Reseau/` | Connexion ENet (`GestionnaireReseau`) et apparition des voleurs (`ApparitionJoueurs`) |
+| `Jeu/scripts/Reseau/` | Connexion ENet (`GestionnaireReseau`, Autoload), apparition des voleurs (`ApparitionJoueurs`) et position validée par l'hôte (`PositionValidee`) |
 | `Jeu/scripts/Partie/` | Déroulement de la partie (`Partie`) : départ, minuterie, sortie, résultat ; niveaux de difficulté |
 | `Jeu/scripts/Joueur/Interaction.cs` | Clic gauche : pousser un joueur ou voler une œuvre, validé par l'hôte |
 | `Jeu/scripts/Oeuvres/` | Contrat `IOeuvreVolable` des œuvres que le clic gauche peut voler |
@@ -100,7 +100,8 @@ les signaux de `Partie` (`PartieDemarree`, `JoueurLocalSorti`, `PartieTerminee`)
 Pour ces validations, l'hôte n'utilise pas directement la position envoyée par le client, mais une
 position qui ne peut pas avancer plus vite qu'à la course (`PositionValidee`) : un client modifié ne
 peut donc pas se téléporter près d'une œuvre ou dans la zone de sortie. Un joueur qui se connecte
-après le départ de la partie, ou en trop, est déconnecté aussitôt et son menu l'en informe.
+après le départ de la partie, ou en trop, reçoit un refus de l'hôte par RPC : il se déconnecte et son
+menu l'en informe.
 
 ## Collaboration
 

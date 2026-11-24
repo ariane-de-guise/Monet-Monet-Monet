@@ -830,3 +830,36 @@ Les sept fichiers de la fonctionnalité sont restaurés et staged sur `feature/c
 - avec deux instances : la poussée immobilise toujours 3 s, et la déconnexion du vrai adversaire donne toujours la victoire à l'hôte.
 
 Non vérifié : la sortie confirmée juste en entrant dans la zone avec une vraie latence réseau (la marge n'a pas été mesurée sur deux ordinateurs).
+
+---
+
+## 2026-11-23 — Simplification du code selon les notes de cours
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** simplifier le code et le rapprocher des patrons des notes de cours (cours 2, 3, 4, 6, 10, 11 et 12, énoncé du TP2) ; branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** refactorisation et documentation. Le comportement du jeu ne change pas, sauf la façon de refuser un joueur arrivé en retard.
+
+### Changements
+
+- **`Jeu/scripts/Reseau/GestionnaireReseau.cs`** et **`Jeu/project.godot`** : le gestionnaire réseau devient un Autoload avec une propriété `Instance`, comme le `NetworkManager` et le `GameManager` du cours ; `Heberger` et `Rejoindre` suivent la forme `Host` et `Join` du cours 11. La méthode `Expulser` est retirée.
+- **`Jeu/scripts/Partie/Partie.cs`** : abonnements au gestionnaire réseau dans `_Ready` et désabonnements dans `_ExitTree` (cours 4) ; un joueur arrivé en retard reçoit un refus par RPC et se déconnecte lui-même, ce qui évite les erreurs ENet que causait la déconnexion forcée par l'hôte ; calcul du gagnant regroupé dans `DeterminerGagnant`.
+- **`Jeu/scripts/Joueur/Joueur.cs`** : `QuitterMusee` et `Figer`, déplacés de `Partie` vers le joueur.
+- **`Jeu/scripts/Joueur/Interaction.cs`** : recherche de la cible la plus proche regroupée ; portée validée par une valeur exportée (`PorteeValidation`) au lieu d'un calcul sur la forme de la zone ; refus envoyés par RPC comme les confirmations.
+- **`Jeu/scripts/Reseau/ApparitionJoueurs.cs`**, **`Jeu/scripts/Partie/Sortie.cs`**, **`Jeu/scripts/Reseau/PositionValidee.cs`**, **`Jeu/scripts/Interface/EcranFin.cs`**, **`Jeu/scripts/Interface/InviteSortie.cs`** : code raccourci, désabonnements inutiles retirés (les nœuds de la même scène disparaissent ensemble).
+- **`Jeu/scripts/Joueur/Immobilisation.cs`**, **`IInventaire.cs`**, **`IOeuvreVolable.cs`**, **`EtatPartie.cs`**, **`ModeCameras.cs`** : commentaires réduits à ce que le code ne dit pas déjà (énoncé du TP2).
+- **`Jeu/scripts/Menu/MenuPrincipal.cs`** : utilise `GestionnaireReseau.Instance` ; le reste du menu n'a pas été modifié.
+- **`Jeu/scenes/scene_principale.tscn`** et **`Jeu/scenes/Joueur/joueur.tscn`** : nœud `GestionnaireReseau` retiré de la scène ; commandes du joueur désactivées par défaut.
+- **`README.md`** et **`Documents/utilisation-ai.md`** : documentation et cette entrée.
+
+Au total : 241 lignes ajoutées et 563 retirées dans les scripts et les scènes.
+
+### Vérification
+
+`dotnet build` réussit sans avertissement ; l'éditeur s'ouvre sans erreur. Tests temporaires sans interface (retirés ensuite) :
+- avec trois instances : difficulté Xtreme de l'hôte, Clovis et Agnès, poussée (3 s), vol, deux demandes pour la même œuvre (la seconde refusée), sortie confirmée avec F, fin de la minuterie (le seul voleur sorti gagne) ; un troisième joueur arrivé pendant la partie est refusé avec un message, sans erreur chez l'hôte ;
+- avec deux instances : la déconnexion du client donne la victoire à l'hôte, et inversement.
+
+### À valider par l'équipe
+
+- Le menu principal (#35) et les caméras de surveillance (#30) n'ont pas été réécrits : leur style diffère encore un peu du reste (menu construit dans le code).

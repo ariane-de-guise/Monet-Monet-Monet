@@ -61,6 +61,7 @@ shape = SubResource("CapsuleShape3D_portee")
 
 [node name="EntreesJoueur" type="Node" parent="."]
 script = ExtResource("2_entrees")
+ControleLocal = false
 
 [node name="Immobilisation" type="Node" parent="." node_paths=PackedStringArray("Minuterie")]
 script = ExtResource("3_immobilisation")

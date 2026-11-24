@@ -1,9 +1,7 @@
+using System.Linq;
 using Godot;
 
-/// <summary>
-/// Invite affichée quand le voleur local revient dans la zone de sortie : il doit appuyer sur la
-/// touche de l'action « confirmer_sortie » pour quitter le musée, ce qui évite une sortie par accident.
-/// </summary>
+/// <summary> Invite à confirmer la sortie, affichée quand le voleur local revient dans la zone de sortie. </summary>
 public partial class InviteSortie : CanvasLayer
 {
 	[Export] public Sortie Sortie { get; set; } = null!;
@@ -15,32 +13,10 @@ public partial class InviteSortie : CanvasLayer
 	{
 		Racine.Hide();
 		Texte.Text = $"Appuie sur {NomTouche(ActionsEntree.ConfirmerSortie)} pour t'échapper avec ton butin";
-		Sortie.InviteSortieChangee += SurInviteSortieChangee;
-		Partie.JoueurLocalSorti += SurJoueurLocalSorti;
+		Sortie.InviteSortieChangee += visible => Racine.Visible = visible;
+		Partie.JoueurLocalSorti += _ => Racine.Hide();
 	}
 
-	public override void _ExitTree()
-	{
-		Sortie.InviteSortieChangee -= SurInviteSortieChangee;
-		Partie.JoueurLocalSorti -= SurJoueurLocalSorti;
-	}
-
-	private void SurInviteSortieChangee(bool visible) => Racine.Visible = visible;
-
-	private void SurJoueurLocalSorti(int valeurButin) => Racine.Hide();
-
-	/// <summary> Nom de la première touche associée à l'action dans l'InputMap. </summary>
-	private static string NomTouche(StringName action)
-	{
-		foreach (InputEvent evenement in InputMap.ActionGetEvents(action))
-		{
-			if (evenement is InputEventKey touche)
-			{
-				return touche.PhysicalKeycode != Key.None
-					? touche.AsTextPhysicalKeycode()
-					: touche.AsTextKeycode();
-			}
-		}
-		return action.ToString();
-	}
+	private static string NomTouche(StringName action) =>
+		InputMap.ActionGetEvents(action).OfType<InputEventKey>().First().AsTextPhysicalKeycode();
 }

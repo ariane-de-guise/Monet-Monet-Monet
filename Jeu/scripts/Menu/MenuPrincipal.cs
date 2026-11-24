@@ -17,7 +17,6 @@ public partial class MenuPrincipal : Node3D
 	private const float HauteurCommande = 72.0f;
 	private const int TaillePoliceCommande = 30;
 
-	[Export] public GestionnaireReseau Reseau { get; set; } = null!;
 	[Export] public Partie Partie { get; set; } = null!;
 
 	public NiveauDifficulte DifficulteChoisie { get; private set; } = NiveauDifficulte.Normal;
@@ -47,17 +46,17 @@ public partial class MenuPrincipal : Node3D
 		ChargerClassement();
 		CreerInterface();
 
-		Reseau.ConnexionReussie += SurConnexionReussie;
-		Reseau.ConnexionEchouee += SurConnexionEchouee;
-		Reseau.HoteDeconnecte += SurHoteDeconnecte;
+		GestionnaireReseau.Instance.ConnexionReussie += SurConnexionReussie;
+		GestionnaireReseau.Instance.ConnexionEchouee += SurConnexionEchouee;
+		GestionnaireReseau.Instance.HoteDeconnecte += SurHoteDeconnecte;
 		Partie.PartieDemarree += SurPartieDemarree;
 	}
 
 	public override void _ExitTree()
 	{
-		Reseau.ConnexionReussie -= SurConnexionReussie;
-		Reseau.ConnexionEchouee -= SurConnexionEchouee;
-		Reseau.HoteDeconnecte -= SurHoteDeconnecte;
+		GestionnaireReseau.Instance.ConnexionReussie -= SurConnexionReussie;
+		GestionnaireReseau.Instance.ConnexionEchouee -= SurConnexionEchouee;
+		GestionnaireReseau.Instance.HoteDeconnecte -= SurHoteDeconnecte;
 		Partie.PartieDemarree -= SurPartieDemarree;
 	}
 
@@ -285,7 +284,7 @@ public partial class MenuPrincipal : Node3D
 
 	private void HebergerPartie()
 	{
-		Error resultat = Reseau.Heberger();
+		Error resultat = GestionnaireReseau.Instance.Heberger();
 		if (resultat != Error.Ok)
 		{
 			_message.Text = $"Impossible d'héberger la partie : {resultat}.";
@@ -309,7 +308,7 @@ public partial class MenuPrincipal : Node3D
 			return;
 		}
 
-		Error resultat = Reseau.Rejoindre(adresse);
+		Error resultat = GestionnaireReseau.Instance.Rejoindre(adresse);
 		if (resultat != Error.Ok)
 		{
 			_message.Text = $"Impossible de rejoindre la partie : {resultat}.";
