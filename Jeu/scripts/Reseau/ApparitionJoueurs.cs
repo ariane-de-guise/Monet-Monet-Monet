@@ -38,8 +38,9 @@ public partial class ApparitionJoueurs : MultiplayerSpawner
 		var joueur = SceneJoueur.Instantiate<Joueur>();
 		joueur.Name = identifiant.ToString();
 		joueur.Transform = PointsApparition.GetChild<Node3D>(ordre).GlobalTransform;
-		joueur.SetMultiplayerAuthority((int)identifiant);
 		RemplacerModele(joueur, ModelesVoleurs[ordre]);
+		// Après le remplacement du modèle : l'autorité ne s'applique qu'aux enfants déjà présents.
+		joueur.SetMultiplayerAuthority((int)identifiant);
 		return joueur;
 	}
 

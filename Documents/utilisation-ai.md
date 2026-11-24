@@ -863,3 +863,15 @@ Au total : 241 lignes ajoutées et 563 retirées dans les scripts et les scènes
 ### À valider par l'équipe
 
 - Le menu principal (#35) et les caméras de surveillance (#30) n'ont pas été réécrits : leur style diffère encore un peu du reste (menu construit dans le code).
+
+---
+
+## 2026-11-23 — Correction : animations du client figées
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** les animations ne fonctionnaient plus ; branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** correction d'une régression introduite par la simplification précédente.
+- **Cause :** dans `ApparitionJoueurs.CreerJoueur`, l'autorité réseau était donnée au voleur avant le remplacement de son modèle (Clovis ou Agnès). `SetMultiplayerAuthority` ne s'applique qu'aux enfants déjà présents : l'AnimationTree du nouveau modèle gardait l'autorité de l'hôte, donc le client ne changeait jamais son animation (ni le coup de poing).
+- **Fichiers modifiés :** `Jeu/scripts/Reseau/ApparitionJoueurs.cs` (le modèle est remplacé avant de donner l'autorité, avec un commentaire qui l'explique) et `Documents/utilisation-ai.md` (cette entrée).
+- **Vérification :** `dotnet build` réussit sans avertissement. Test temporaire à deux instances sans interface (retiré ensuite) : quand les deux voleurs avancent, l'AnimationTree joue « Marche » pour chacun, chez l'hôte comme chez le client. Avant la correction, le voleur du client restait sur « Repos ».
