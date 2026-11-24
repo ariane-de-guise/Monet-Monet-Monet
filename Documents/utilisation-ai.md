@@ -766,3 +766,14 @@ Les sept fichiers de la fonctionnalité sont restaurés et staged sur `feature/c
 - **Nature de l'aide :** configuration du projet.
 - **Fichiers modifiés :** `Jeu/project.godot` (résolution de base 1920×1080, fenêtre de 1280×720, étirement `canvas_items` avec l'aspect `expand` : l'interface est réduite proportionnellement à la taille de la fenêtre) et `Documents/utilisation-ai.md` (cette entrée).
 - **Vérification :** capture du menu dans une fenêtre de 1152×648 : tout le menu est visible, du titre au bouton « TABLEAU DES BUTINS ».
+
+---
+
+## 2026-11-23 — Mise à jour du README
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** remettre le README à jour après les derniers changements ; branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** documentation.
+- **Fichiers modifiés :** `README.md` (menu de l'éditeur pour ouvrir deux instances, invite de sortie, section « Affichage » sur la mise à l'échelle, sortie confirmée avec F dans la section « Multijoueur ») et `Documents/utilisation-ai.md` (cette entrée).
+- **Vérification :** relecture du README par rapport au code de la branche.

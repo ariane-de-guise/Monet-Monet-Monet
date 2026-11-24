@@ -32,8 +32,9 @@ Blender n'est pas nécessaire pour ouvrir le jeu : les modèles sont exportés e
 2. **Adversaire** : entrer l'adresse IP de l'hôte, puis cliquer sur **REJOINDRE L'ÉQUIPE**.
 3. La partie commence dès que les deux joueurs sont connectés, avec la difficulté choisie par l'hôte.
 
-Pour tester sur un seul ordinateur : lancer deux instances du jeu (Débogage > Personnaliser
-l'exécution des instances, 2 instances), héberger dans l'une et rejoindre `127.0.0.1` dans l'autre.
+Pour tester sur un seul ordinateur : **Debug > Customize Run Instances…**, cocher **Enable Multiple
+Instances** et mettre **2** ; F5 ouvre alors deux fenêtres. Héberger dans l'une et rejoindre
+`127.0.0.1` dans l'autre. Ce réglage est propre à l'éditeur de chacun et n'est pas versionné.
 
 ## Commandes
 
@@ -63,7 +64,7 @@ l'exécution des instances, 2 instances), héberger dans l'une et rejoindre `127
 | `Jeu/scripts/Partie/` | Déroulement de la partie (`Partie`) : départ, minuterie, sortie, résultat ; niveaux de difficulté |
 | `Jeu/scripts/Joueur/Interaction.cs` | Clic gauche : pousser un joueur ou voler une œuvre, validé par l'hôte |
 | `Jeu/scripts/Oeuvres/` | Contrat `IOeuvreVolable` des œuvres que le clic gauche peut voler |
-| `Jeu/scripts/Interface/` | Écran de sortie et de fin de partie |
+| `Jeu/scripts/Interface/` | Invite de sortie (« Appuie sur F… ») et écran de sortie et de fin de partie |
 | `Jeu/ressources/difficultes/` | Paramètres de chaque niveau de difficulté (durée, caméras, gardes) |
 | `Jeu/scenes/` | Scène principale et scène du joueur |
 | `Jeu/assets/modeles/` | Modèles exportés de Blender (`.glb`) |
@@ -81,13 +82,19 @@ Le réglage `physics/jolt_physics_3d/simulation/areas_detect_static_bodies` est 
 zones (Area3D) détectent les œuvres en StaticBody3D. Avec Jolt, une zone qui doit détecter des
 StaticBody3D doit aussi rester `monitorable`.
 
+### Affichage
+
+L'interface est conçue pour une résolution de base de **1920×1080** et mise à l'échelle de la
+fenêtre (étirement `canvas_items`, aspect `expand`) ; la fenêtre s'ouvre en 1280×720. Les tailles
+des textes et des contrôles se choisissent donc pour du 1080p.
+
 ### Multijoueur
 
 L'hôte agit comme serveur. Chaque joueur a l'autorité sur le déplacement et les animations de son
 voleur, répliqués par le MultiplayerSynchronizer `SynchroJoueur`. Les actions déterminantes sont
 demandées à l'hôte, qui les valide puis les applique chez les deux joueurs par RPC : vol d'une
 œuvre et poussée (`Interaction`), immobilisation (`Immobilisation.ImmobiliserPourTous`, à utiliser
-aussi par les gardes), sortie et résultat de la partie (`Partie`). Les autres systèmes écoutent
+aussi par les gardes), sortie confirmée avec F et résultat de la partie (`Partie`). Les autres systèmes écoutent
 les signaux de `Partie` (`PartieDemarree`, `JoueurLocalSorti`, `PartieTerminee`).
 
 ## Collaboration
