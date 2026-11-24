@@ -6,24 +6,24 @@ using Godot;
 /// Gère le contenu, l'œuvre sélectionnée et l'ouverture ; l'affichage est confié à
 /// <see cref="InterfaceInventaire"/>, qui ne fait qu'écouter les signaux.
 /// <list type="bullet">
-/// <item>Une œuvre trop lourde pour l'espace restant est refusée et <see cref="SignalName.AjoutRefuse"/>
-/// est émis pour afficher « Inventaire plein » (GDD, Comportement en cas d'échec p. 11).</item>
-/// <item>Le clic droit (<c>retirer_oeuvre</c>) retire l'œuvre sélectionnée, seulement inventaire ouvert.</item>
+/// <item>Les vols sont validés par l'hôte dans <see cref="Interaction"/> (avec <see cref="PeutAjouter"/>)
+/// puis ajoutés chez tous les peers : chaque copie de l'inventaire a donc le même contenu.</item>
+/// <item>Le clic droit (<c>retirer_oeuvre</c>) retire l'œuvre sélectionnée, seulement inventaire ouvert.
+/// Comme les autres actions du voleur (<see cref="Interaction"/>), le joueur local envoie une demande ;
+/// l'hôte la valide puis applique le retrait chez tous les peers.</item>
 /// <item><see cref="SignalName.ContenuChange"/> est émis à chaque ajout ou retrait (HUD, issue #37).</item>
 /// </list>
 /// </summary>
-public partial class Inventaire : Node
+public partial class Inventaire : Node, IInventaire
 {
 	/// <summary> Émis après chaque ajout ou retrait. Lire <see cref="Oeuvres"/>, <see cref="PoidsTotal"/>, etc. </summary>
 	[Signal] public delegate void ContenuChangeEventHandler();
 
-	[Signal] public delegate void OeuvreAjouteeEventHandler(DonneesOeuvre oeuvre);
+	/// <param name="oeuvre"> Nœud de l'œuvre, qui implémente <see cref="IOeuvreVolable"/>. </param>
+	[Signal] public delegate void OeuvreAjouteeEventHandler(Node oeuvre);
 
-	/// <summary> L'œuvre retirée peut être replacée dans le musée par celui qui écoute ce signal. </summary>
-	[Signal] public delegate void OeuvreRetireeEventHandler(DonneesOeuvre oeuvre);
-
-	/// <summary> L'œuvre est trop lourde pour l'espace restant : elle n'est pas prise. </summary>
-	[Signal] public delegate void AjoutRefuseEventHandler(DonneesOeuvre oeuvre);
+	/// <summary> Émis chez tous les peers : l'œuvre peut être replacée dans le musée par celui qui l'écoute (issue #27). </summary>
+	[Signal] public delegate void OeuvreRetireeEventHandler(Node oeuvre);
 
 	/// <param name="index"> Index dans <see cref="Oeuvres"/>, ou <see cref="AucuneSelection"/>. </param>
 	[Signal] public delegate void SelectionChangeEventHandler(int index);
@@ -32,38 +32,35 @@ public partial class Inventaire : Node
 
 	public const int AucuneSelection = -1;
 
-	/// <summary> Marge qui évite de refuser une œuvre à cause d'une erreur d'arrondi des poids. </summary>
-	private const float TolerancePoids = 0.001f;
-
-	[Export(PropertyHint.Range, "1,200,0.5,suffix:lbs")] public float CapaciteMaximale { get; set; } = 50.0f;
+	[Export(PropertyHint.Range, "1,200,1,suffix:lbs")] public int CapaciteMaximale { get; set; } = 50;
 
 	[ExportGroup("Composants")]
+	[Export] public Joueur Joueur { get; set; } = null!;
 	[Export] public EntreesJoueur Entrees { get; set; } = null!;
 
-	private readonly List<DonneesOeuvre> _oeuvres = new();
+	private readonly List<IOeuvreVolable> _oeuvres = new();
 
-	public IReadOnlyList<DonneesOeuvre> Oeuvres => _oeuvres;
+	public IReadOnlyList<IOeuvreVolable> Oeuvres => _oeuvres;
 
-	public float PoidsTotal
+	public int PoidsTotal
 	{
 		get
 		{
-			float total = 0.0f;
-			foreach (DonneesOeuvre oeuvre in _oeuvres)
+			int total = 0;
+			foreach (IOeuvreVolable oeuvre in _oeuvres)
 				total += oeuvre.Poids;
 			return total;
 		}
 	}
 
-	public float EspaceRestant => Mathf.Max(0.0f, CapaciteMaximale - PoidsTotal);
+	public int EspaceRestant => Mathf.Max(0, CapaciteMaximale - PoidsTotal);
 
-	/// <summary> Valeur du butin, pour le HUD et le calcul du score à la sortie (issue #33). </summary>
 	public int ValeurTotale
 	{
 		get
 		{
 			int total = 0;
-			foreach (DonneesOeuvre oeuvre in _oeuvres)
+			foreach (IOeuvreVolable oeuvre in _oeuvres)
 				total += oeuvre.Valeur;
 			return total;
 		}
@@ -71,7 +68,7 @@ public partial class Inventaire : Node
 
 	public int IndexSelectionne { get; private set; } = AucuneSelection;
 
-	public DonneesOeuvre? OeuvreSelectionnee =>
+	public IOeuvreVolable? OeuvreSelectionnee =>
 		IndexSelectionne == AucuneSelection ? null : _oeuvres[IndexSelectionne];
 
 	public bool EstOuvert { get; private set; }
@@ -88,41 +85,30 @@ public partial class Inventaire : Node
 		Entrees.RetraitOeuvreDemande -= SurRetraitOeuvreDemande;
 	}
 
-	public bool PeutAjouter(DonneesOeuvre oeuvre) => oeuvre.Poids <= EspaceRestant + TolerancePoids;
+	public bool PeutAjouter(IOeuvreVolable oeuvre) => oeuvre.Poids <= EspaceRestant;
 
-	/// <summary> À appeler quand le joueur prend une œuvre (clic gauche, issue #29). </summary>
-	/// <returns> Faux si l'œuvre est déjà dans l'inventaire ou trop lourde : elle doit rester en place. </returns>
-	public bool Ajouter(DonneesOeuvre oeuvre)
+	public void Ajouter(IOeuvreVolable oeuvre)
 	{
-		if (_oeuvres.Contains(oeuvre)) return false;
-
-		if (!PeutAjouter(oeuvre))
+		if (_oeuvres.Contains(oeuvre) || !PeutAjouter(oeuvre))
 		{
-			EmitSignal(SignalName.AjoutRefuse, oeuvre);
-			return false;
+			GD.PushWarning($"Œuvre {NomOeuvre(oeuvre)} non ajoutée : déjà présente ou trop lourde.");
+			return;
 		}
 
 		_oeuvres.Add(oeuvre);
-		EmitSignal(SignalName.OeuvreAjoutee, oeuvre);
+		EmitSignal(SignalName.OeuvreAjoutee, (Node)oeuvre);
 		EmitSignal(SignalName.ContenuChange);
-		return true;
 	}
 
-	/// <returns> L'œuvre retirée, ou null si l'index n'est pas valide. </returns>
-	public DonneesOeuvre? Retirer(int index)
+	/// <summary> Joueur local : demande à l'hôte de retirer l'œuvre à cet index. </summary>
+	public void Retirer(int index)
 	{
-		if (index < 0 || index >= _oeuvres.Count) return null;
+		if (index < 0 || index >= _oeuvres.Count || !Joueur.EstEnJeu || Joueur.Immobilisation.EstActive)
+			return;
 
-		DonneesOeuvre oeuvre = _oeuvres[index];
-		_oeuvres.RemoveAt(index);
-		AjusterSelectionApresRetrait(index);
-
-		EmitSignal(SignalName.OeuvreRetiree, oeuvre);
-		EmitSignal(SignalName.ContenuChange);
-		return oeuvre;
+		RpcId(GestionnaireReseau.IdentifiantHote, MethodName.DemanderRetrait, ((Node)_oeuvres[index]).GetPath());
 	}
 
-	/// <summary> Vide l'inventaire, par exemple quand le joueur n'atteint pas la sortie (issue #33). </summary>
 	public void Vider()
 	{
 		if (_oeuvres.Count == 0) return;
@@ -142,6 +128,47 @@ public partial class Inventaire : Node
 
 	public void Fermer() => ChangerOuverture(false);
 
+	public static string NomOeuvre(IOeuvreVolable oeuvre) => ((Node)oeuvre).Name;
+
+	// ----- Validation par l'hôte -----
+
+	/// <param name="cheminOeuvre"> Chemin de l'œuvre, identique chez tous les peers, plutôt qu'un index. </param>
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	private void DemanderRetrait(NodePath cheminOeuvre)
+	{
+		if (!DemandeValide() || IndexOeuvre(cheminOeuvre) == -1)
+			return;
+
+		Rpc(MethodName.ConfirmerRetrait, cheminOeuvre);
+	}
+
+	/// <summary> Seul l'hôte traite la demande, et seulement si elle vient du joueur qui contrôle ce voleur. </summary>
+	private bool DemandeValide() =>
+		Multiplayer.IsServer() && Multiplayer.GetRemoteSenderId() == Joueur.IdentifiantReseau
+		&& Joueur.EstEnJeu && !Joueur.Immobilisation.EstActive;
+
+	// ----- Décision de l'hôte, appliquée chez tous les peers -----
+	// AnyPeer, car l'autorité de ce nœud est le joueur et non l'hôte : VientDeLHote() filtre l'appelant.
+
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	private void ConfirmerRetrait(NodePath cheminOeuvre)
+	{
+		int index = IndexOeuvre(cheminOeuvre);
+		if (!VientDeLHote() || index == -1) return;
+
+		IOeuvreVolable retiree = _oeuvres[index];
+		_oeuvres.RemoveAt(index);
+		AjusterSelectionApresRetrait(index);
+
+		EmitSignal(SignalName.OeuvreRetiree, (Node)retiree);
+		EmitSignal(SignalName.ContenuChange);
+	}
+
+	private bool VientDeLHote() => Multiplayer.GetRemoteSenderId() == GestionnaireReseau.IdentifiantHote;
+
+	private int IndexOeuvre(NodePath cheminOeuvre) =>
+		_oeuvres.FindIndex(oeuvre => ((Node)oeuvre).GetPath() == cheminOeuvre);
+
 	private void SurRetraitOeuvreDemande()
 	{
 		if (EstOuvert && IndexSelectionne != AucuneSelection)
@@ -152,8 +179,6 @@ public partial class Inventaire : Node
 	{
 		if (IndexSelectionne == AucuneSelection) return;
 
-		// Garde la même œuvre sélectionnée si elle suit l'œuvre retirée ; sinon, la ligne qui prend
-		// la place de l'œuvre retirée (ou la dernière) devient la sélection.
 		int nouvelIndex = IndexSelectionne > indexRetire ? IndexSelectionne - 1 : IndexSelectionne;
 		ChangerSelection(Mathf.Min(nouvelIndex, _oeuvres.Count - 1), forcer: true);
 	}

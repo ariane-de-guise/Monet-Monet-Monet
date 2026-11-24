@@ -1,34 +1,29 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using Godot;
 
-public enum NiveauDifficulte
-{
-	Facile,
-	Normal,
-	Difficile,
-	Xtreme,
-}
-
+/// <summary>
+/// Menu principal (GDD p. 10) : choix de la difficulté, héberger ou rejoindre une partie, classement.
+/// La connexion est confiée à <see cref="GestionnaireReseau"/> et le déroulement à <see cref="Partie"/> ;
+/// le menu se cache au départ de la partie.
+/// </summary>
 public partial class MenuPrincipal : Node3D
 {
-	[Signal] public delegate void PartieDemarreeEventHandler(int niveauDifficulte, bool estHote);
-
 	private const string CheminClassement = "user://classement.cfg";
 	private const string SectionClassement = "meilleurs_scores";
 	private const float EspacementAvantOptions = 36.0f;
 	private const float HauteurCommande = 72.0f;
 	private const int TaillePoliceCommande = 30;
 
-	[Export(PropertyHint.Range, "1024,65535,1")] public int Port { get; set; } = 7777;
-	[Export(PropertyHint.Range, "1,16,1")] public int NombreMaxJoueurs { get; set; } = 8;
+	[Export] public Partie Partie { get; set; } = null!;
 
 	public NiveauDifficulte DifficulteChoisie { get; private set; } = NiveauDifficulte.Normal;
 
 	private readonly Dictionary<NiveauDifficulte, int> _meilleursScores = new()
 	{
-		{ NiveauDifficulte.Facile, 0 },
+		{ NiveauDifficulte.Debutant, 0 },
 		{ NiveauDifficulte.Normal, 0 },
 		{ NiveauDifficulte.Difficile, 0 },
 		{ NiveauDifficulte.Xtreme, 0 },
@@ -39,24 +34,30 @@ public partial class MenuPrincipal : Node3D
 	private ScrollContainer _vueClassement = null!;
 	private LineEdit _champAdresse = null!;
 	private OptionButton _choixDifficulte = null!;
+	private Button _boutonHeberger = null!;
+	private Button _boutonRejoindre = null!;
+	private Button _boutonAnnuler = null!;
 	private Label _message = null!;
 	private Label _scores = null!;
 	private string? _erreurChargementClassement;
 
 	public override void _Ready()
 	{
-		DesactiverEntreesJoueur();
 		ChargerClassement();
 		CreerInterface();
 
-		Multiplayer.ConnectedToServer += SurConnexionReussie;
-		Multiplayer.ConnectionFailed += SurConnexionEchouee;
+		GestionnaireReseau.Instance.ConnexionReussie += SurConnexionReussie;
+		GestionnaireReseau.Instance.ConnexionEchouee += SurConnexionEchouee;
+		GestionnaireReseau.Instance.HoteDeconnecte += SurHoteDeconnecte;
+		Partie.PartieDemarree += SurPartieDemarree;
 	}
 
 	public override void _ExitTree()
 	{
-		Multiplayer.ConnectedToServer -= SurConnexionReussie;
-		Multiplayer.ConnectionFailed -= SurConnexionEchouee;
+		GestionnaireReseau.Instance.ConnexionReussie -= SurConnexionReussie;
+		GestionnaireReseau.Instance.ConnexionEchouee -= SurConnexionEchouee;
+		GestionnaireReseau.Instance.HoteDeconnecte -= SurHoteDeconnecte;
+		Partie.PartieDemarree -= SurPartieDemarree;
 	}
 
 	/// <summary> Enregistre le nouveau record si le score dépasse celui de la difficulté. </summary>
@@ -125,18 +126,16 @@ public partial class MenuPrincipal : Node3D
 			CustomMinimumSize = new Vector2(0, HauteurCommande),
 			Alignment = HorizontalAlignment.Center,
 		};
-		_choixDifficulte.AddItem("Facile", (int)NiveauDifficulte.Facile);
-		_choixDifficulte.AddItem("Normal", (int)NiveauDifficulte.Normal);
-		_choixDifficulte.AddItem("Difficile", (int)NiveauDifficulte.Difficile);
-		_choixDifficulte.AddItem("Xtreme", (int)NiveauDifficulte.Xtreme);
-		_choixDifficulte.Select((int)DifficulteChoisie);
+		foreach (ParametresDifficulte parametres in Partie.Difficultes)
+			_choixDifficulte.AddItem(parametres.Nom, (int)parametres.Niveau);
+		_choixDifficulte.Select(_choixDifficulte.GetItemIndex((int)DifficulteChoisie));
 		_choixDifficulte.ItemSelected += SurDifficulteSelectionnee;
 		_choixDifficulte.AddThemeColorOverride("font_color", new Color(0.94f, 0.91f, 0.81f));
 		_choixDifficulte.AddThemeFontSizeOverride("font_size", TaillePoliceCommande);
 		_choixDifficulte.GetPopup().AddThemeFontSizeOverride("font_size", TaillePoliceCommande);
 		contenu.AddChild(_choixDifficulte);
 
-		AjouterBouton(contenu, "LANCER EN HÔTE", HebergerPartie);
+		_boutonHeberger = AjouterBouton(contenu, "LANCER EN HÔTE", HebergerPartie);
 
 		_champAdresse = new LineEdit
 		{
@@ -148,7 +147,9 @@ public partial class MenuPrincipal : Node3D
 		};
 		_champAdresse.AddThemeFontSizeOverride("font_size", TaillePoliceCommande);
 		contenu.AddChild(_champAdresse);
-		AjouterBouton(contenu, "REJOINDRE L'ÉQUIPE", RejoindrePartie);
+		_boutonRejoindre = AjouterBouton(contenu, "REJOINDRE L'ÉQUIPE", RejoindrePartie);
+		_boutonAnnuler = AjouterBouton(contenu, "ANNULER", Partie.RetournerAuMenu, secondaire: true);
+		_boutonAnnuler.Hide();
 		contenu.AddChild(new HSeparator());
 		AjouterBouton(contenu, "TABLEAU DES BUTINS", AfficherClassement, secondaire: true);
 
@@ -252,7 +253,7 @@ public partial class MenuPrincipal : Node3D
 		return etiquette;
 	}
 
-	private static void AjouterBouton(VBoxContainer contenu, string texte, Action action, bool secondaire = false)
+	private static Button AjouterBouton(VBoxContainer contenu, string texte, Action action, bool secondaire = false)
 	{
 		Button bouton = new()
 		{
@@ -273,20 +274,7 @@ public partial class MenuPrincipal : Node3D
 		bouton.AddThemeColorOverride("font_color", new Color(0.97f, 0.94f, 0.84f));
 		bouton.Pressed += action;
 		contenu.AddChild(bouton);
-	}
-
-	private void DesactiverEntreesJoueur()
-	{
-		EntreesJoueur? entrees = GetNodeOrNull<EntreesJoueur>("Joueur/EntreesJoueur");
-		if (entrees != null)
-			entrees.ControleLocal = false;
-	}
-
-	private void ActiverEntreesJoueur()
-	{
-		EntreesJoueur? entrees = GetNodeOrNull<EntreesJoueur>("Joueur/EntreesJoueur");
-		if (entrees != null)
-			entrees.ControleLocal = true;
+		return bouton;
 	}
 
 	private void SurDifficulteSelectionnee(long index)
@@ -296,8 +284,7 @@ public partial class MenuPrincipal : Node3D
 
 	private void HebergerPartie()
 	{
-		ENetMultiplayerPeer pair = new();
-		Error resultat = pair.CreateServer(Port, NombreMaxJoueurs);
+		Error resultat = GestionnaireReseau.Instance.Heberger();
 		if (resultat != Error.Ok)
 		{
 			_message.Text = $"Impossible d'héberger la partie : {resultat}.";
@@ -305,7 +292,11 @@ public partial class MenuPrincipal : Node3D
 			return;
 		}
 
-		CommencerPartie(pair, estHote: true);
+		Partie.OuvrirSalle(DifficulteChoisie);
+		string adresses = string.Join(", ", GestionnaireReseau.AdressesLocales());
+		if (adresses.Length == 0)
+			adresses = "127.0.0.1";
+		AfficherAttente($"En attente d'un adversaire…\nAdresse à lui donner : {adresses}");
 	}
 
 	private void RejoindrePartie()
@@ -317,8 +308,7 @@ public partial class MenuPrincipal : Node3D
 			return;
 		}
 
-		ENetMultiplayerPeer pair = new();
-		Error resultat = pair.CreateClient(adresse, Port);
+		Error resultat = GestionnaireReseau.Instance.Rejoindre(adresse);
 		if (resultat != Error.Ok)
 		{
 			_message.Text = $"Impossible de rejoindre la partie : {resultat}.";
@@ -326,33 +316,50 @@ public partial class MenuPrincipal : Node3D
 			return;
 		}
 
-		Multiplayer.MultiplayerPeer = pair;
-		_message.Text = "Connexion à l'hôte…";
+		AfficherAttente("Connexion à l'hôte…");
 	}
 
-	private void CommencerPartie(ENetMultiplayerPeer pair, bool estHote)
+	/// <summary> Pendant l'attente, seul le bouton Annuler reste disponible. </summary>
+	private void AfficherAttente(string message)
 	{
-		Multiplayer.MultiplayerPeer = pair;
-		ActiverEntreesJoueur();
-		_racineInterface.Hide();
-		EmitSignal(SignalName.PartieDemarree, (int)DifficulteChoisie, estHote);
+		_message.Text = message;
+		_choixDifficulte.Disabled = true;
+		_boutonHeberger.Disabled = true;
+		_boutonRejoindre.Disabled = true;
+		_champAdresse.Editable = false;
+		_boutonAnnuler.Show();
+	}
+
+	private void AfficherMenuDisponible(string message)
+	{
+		_racineInterface.Show();
+		_vueClassement.Hide();
+		_vueMenu.Show();
+		_message.Text = message;
+		_choixDifficulte.Disabled = false;
+		_boutonHeberger.Disabled = false;
+		_boutonRejoindre.Disabled = false;
+		_champAdresse.Editable = true;
+		_boutonAnnuler.Hide();
 	}
 
 	private void SurConnexionReussie()
 	{
-		ActiverEntreesJoueur();
-		_racineInterface.Hide();
-		EmitSignal(SignalName.PartieDemarree, (int)DifficulteChoisie, false);
+		Partie.AttendreDepart();
+		_message.Text = "Connecté ! La partie commence…";
 	}
 
-	private void SurConnexionEchouee()
+	private void SurConnexionEchouee() =>
+		AfficherMenuDisponible("La connexion a échoué. Vérifie l'adresse IP et réessaie.");
+
+	/// <summary> Avant le départ seulement : pendant la partie, c'est l'écran de fin qui l'annonce. </summary>
+	private void SurHoteDeconnecte()
 	{
-		Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
-		_racineInterface.Show();
-		_vueClassement.Hide();
-		_vueMenu.Show();
-		_message.Text = "La connexion a échoué. Vérifie l'adresse IP et réessaie.";
+		if (Partie.Etat is EtatPartie.AuMenu or EtatPartie.EnAttente)
+			AfficherMenuDisponible("L'hôte a fermé la connexion : la partie est peut-être déjà commencée.");
 	}
+
+	private void SurPartieDemarree(ParametresDifficulte parametres) => _racineInterface.Hide();
 
 	private void AfficherClassement()
 	{
@@ -378,11 +385,8 @@ public partial class MenuPrincipal : Node3D
 			return;
 		}
 
-		_scores.Text =
-			$"Facile : {_meilleursScores[NiveauDifficulte.Facile]}\n" +
-			$"Normal : {_meilleursScores[NiveauDifficulte.Normal]}\n" +
-			$"Difficile : {_meilleursScores[NiveauDifficulte.Difficile]}\n" +
-			$"Xtreme : {_meilleursScores[NiveauDifficulte.Xtreme]}";
+		_scores.Text = string.Join("\n", Partie.Difficultes.Select(parametres =>
+			$"{parametres.Nom} : {_meilleursScores.GetValueOrDefault(parametres.Niveau)}"));
 	}
 
 	private void ChargerClassement()
@@ -410,7 +414,8 @@ public partial class MenuPrincipal : Node3D
 	{
 		return difficulte switch
 		{
-			NiveauDifficulte.Facile => "facile",
+			// Clé d'avant le renommage de « Facile » en « Débutant », gardée pour relire les scores déjà enregistrés.
+			NiveauDifficulte.Debutant => "facile",
 			NiveauDifficulte.Normal => "normal",
 			NiveauDifficulte.Difficile => "difficile",
 			NiveauDifficulte.Xtreme => "xtreme",

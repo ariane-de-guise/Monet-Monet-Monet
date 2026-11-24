@@ -1,8 +1,18 @@
+using System.Collections.Generic;
 using Godot;
 
+/// <summary>
+/// Caméra de surveillance (GDD p. 9) : un voleur dans son cône de détection est immobilisé 5 s.
+/// L'hôte vérifie le contenu du cône à chaque image physique, ce qui détecte aussi un voleur resté
+/// dans le cône. Après une détection, le voleur a un court délai de grâce pour en sortir, sans quoi
+/// il serait immobilisé de nouveau dès sa libération.
+/// </summary>
 public partial class CameraSurveillance : Node3D
 {
 	private const double DureeImmobilisation = 5.0;
+
+	/// <summary> Temps laissé au voleur, après son immobilisation, pour quitter le cône. </summary>
+	[Export(PropertyHint.Range, "0,10,0.5,suffix:s")] public double DelaiGrace { get; set; } = 2.0;
 
 	[ExportGroup("Composants")]
 	[Export] public Area3D ZoneDetection { get; set; } = null!;
@@ -17,28 +27,28 @@ public partial class CameraSurveillance : Node3D
 	public float VitesseBalayage { get; set; } = 35.0f;
 
 	private readonly RandomNumberGenerator _generateurAleatoire = new();
-	private NiveauDifficulte _difficulte;
+	private Partie _partie = null!;
+	private ModeCameras _mode;
 	private bool _partieCommencee;
 	private float _directionBalayage = 1.0f;
 	private float _angleAleatoireCible;
 
+	/// <summary> Hôte : moment (en secondes) avant lequel chaque voleur détecté est ignoré. </summary>
+	private readonly Dictionary<Joueur, double> _finsDeGrace = new();
+
 	public override void _Ready()
 	{
-		ZoneDetection.BodyEntered += SurCorpsEntre;
 		MinuterieAleatoire.Timeout += ChoisirNouvelAngleAleatoire;
 
-		MenuPrincipal menu = GetParent<MenuPrincipal>();
-		menu.PartieDemarree += SurPartieDemarree;
+		_partie = GetNode<Partie>("%Partie");
+		_partie.PartieDemarree += SurPartieDemarree;
 	}
 
 	public override void _ExitTree()
 	{
-		ZoneDetection.BodyEntered -= SurCorpsEntre;
 		MinuterieAleatoire.Timeout -= ChoisirNouvelAngleAleatoire;
 
-		MenuPrincipal menu = GetParentOrNull<MenuPrincipal>();
-		if (menu != null)
-			menu.PartieDemarree -= SurPartieDemarree;
+		_partie.PartieDemarree -= SurPartieDemarree;
 	}
 
 	public override void _Process(double delta)
@@ -47,30 +57,45 @@ public partial class CameraSurveillance : Node3D
 			return;
 
 		float dt = (float)delta;
-		if (_difficulte == NiveauDifficulte.Difficile)
+		if (_mode == ModeCameras.Balayage)
 			Balayer(dt);
-		else if (_difficulte == NiveauDifficulte.Xtreme)
+		else if (_mode == ModeCameras.Aleatoires)
 			AllerVersAngleAleatoire(dt);
 	}
 
-	private void SurPartieDemarree(int niveauDifficulte, bool estHote)
+	private void SurPartieDemarree(ParametresDifficulte parametres)
 	{
-		_difficulte = (NiveauDifficulte)niveauDifficulte;
+		_mode = parametres.ModeCameras;
 		_partieCommencee = true;
 		ZoneDetection.Monitoring = true;
 		RayonRouge.Show();
 
-		if (_difficulte == NiveauDifficulte.Xtreme)
+		if (_mode == ModeCameras.Aleatoires)
 		{
-			_generateurAleatoire.Randomize();
+			// Même graine chez les deux joueurs : les caméras visent les mêmes angles que chez l'hôte,
+			// qui valide les détections.
+			_generateurAleatoire.Seed = _partie.GraineAleatoire + (ulong)GetIndex();
 			ChoisirNouvelAngleAleatoire();
 		}
 	}
 
-	private void SurCorpsEntre(Node3D corps)
+	// L'hôte valide les détections et les applique chez les deux joueurs.
+	public override void _PhysicsProcess(double delta)
 	{
-		if (corps is Joueur joueur)
-			joueur.Immobilisation.Immobiliser(DureeImmobilisation);
+		if (!_partieCommencee || !Multiplayer.IsServer())
+			return;
+
+		double maintenant = Time.GetTicksMsec() / 1000.0;
+		foreach (Node3D corps in ZoneDetection.GetOverlappingBodies())
+		{
+			if (corps is not Joueur { EstEnJeu: true } joueur || joueur.Immobilisation.EstActive)
+				continue;
+			if (_finsDeGrace.TryGetValue(joueur, out double finDeGrace) && maintenant < finDeGrace)
+				continue;
+
+			if (joueur.Immobilisation.ImmobiliserPourTous(DureeImmobilisation))
+				_finsDeGrace[joueur] = maintenant + DureeImmobilisation + DelaiGrace;
+		}
 	}
 
 	private void Balayer(float delta)

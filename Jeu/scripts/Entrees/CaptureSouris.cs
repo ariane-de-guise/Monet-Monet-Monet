@@ -7,21 +7,30 @@ using Godot;
 /// </summary>
 public partial class CaptureSouris : Node
 {
+	/// <summary> Nœud où apparaissent les voleurs : on s'y branche à l'inventaire de chacun. </summary>
+	[Export] public Node Joueurs { get; set; } = null!;
+
+	private Partie _partie = null!;
 	private bool _partieCommencee;
 	private bool _inventaireOuvert;
 
 	public override void _Ready()
 	{
 		Input.MouseMode = Input.MouseModeEnum.Visible;
-		MenuPrincipal menu = GetParent<MenuPrincipal>();
-		menu.PartieDemarree += SurPartieDemarree;
+		_partie = GetNode<Partie>("%Partie");
+		_partie.PartieDemarree += SurPartieDemarree;
+		_partie.JoueurLocalSorti += SurJeuQuitte;
+		_partie.PartieTerminee += SurPartieTerminee;
+		Joueurs.ChildEnteredTree += SurJoueurApparu;
 	}
 
 	public override void _ExitTree()
 	{
-		MenuPrincipal menu = GetParentOrNull<MenuPrincipal>();
-		if (menu != null)
-			menu.PartieDemarree -= SurPartieDemarree;
+		_partie.PartieDemarree -= SurPartieDemarree;
+		_partie.JoueurLocalSorti -= SurJeuQuitte;
+		_partie.PartieTerminee -= SurPartieTerminee;
+		Joueurs.ChildEnteredTree -= SurJoueurApparu;
+		Input.MouseMode = Input.MouseModeEnum.Visible;
 	}
 
 	// _Input passe avant _UnhandledInput : le clic de recapture est consommé ici.
@@ -44,14 +53,31 @@ public partial class CaptureSouris : Node
 		}
 	}
 
-	private void SurPartieDemarree(int niveauDifficulte, bool estHote)
+	private void SurPartieDemarree(ParametresDifficulte parametres)
 	{
 		_partieCommencee = true;
+		_inventaireOuvert = false;
 		Input.MouseMode = Input.MouseModeEnum.Captured;
 	}
 
-	/// <summary> Reçoit le signal <c>OuvertureChange</c> de l'inventaire du joueur local. </summary>
-	public void SurOuvertureInventaireChange(bool ouvert)
+	private void SurPartieTerminee(ResultatPartie resultat, bool sorti, int valeurButin, string raison) =>
+		SurJeuQuitte(valeurButin);
+
+	/// <summary> Le curseur est rendu pour les écrans de sortie et de fin de partie. </summary>
+	private void SurJeuQuitte(int valeurButin)
+	{
+		_partieCommencee = false;
+		Input.MouseMode = Input.MouseModeEnum.Visible;
+	}
+
+	// Seul l'inventaire du joueur local peut s'ouvrir : celui d'un joueur distant n'émet jamais ce signal.
+	private void SurJoueurApparu(Node noeud)
+	{
+		if (noeud is Joueur { Inventaire: Inventaire inventaire })
+			inventaire.OuvertureChange += SurOuvertureInventaireChange;
+	}
+
+	private void SurOuvertureInventaireChange(bool ouvert)
 	{
 		_inventaireOuvert = ouvert;
 		if (_partieCommencee)

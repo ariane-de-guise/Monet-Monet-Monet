@@ -1,9 +1,8 @@
 using Godot;
 
 /// <summary>
-/// Déplacement du voleur à la troisième personne : marcher, courir et sauter dans toutes
-/// les directions, relativement à l'orientation de la caméra. Les entrées viennent de
-/// <see cref="EntreesJoueur"/> et l'immobilisation de <see cref="Immobilisation"/>.
+/// Déplacement du voleur à la troisième personne, relatif à la caméra. Seule l'instance qui a
+/// l'autorité réseau calcule le déplacement ; le MultiplayerSynchronizer le transmet aux autres peers.
 /// </summary>
 public partial class Joueur : CharacterBody3D
 {
@@ -23,20 +22,57 @@ public partial class Joueur : CharacterBody3D
 	[Export] public Immobilisation Immobilisation { get; set; } = null!;
 	[Export] public Node3D Modele { get; set; } = null!;
 
+	[Export] public PositionValidee PositionValidee { get; set; } = null!;
+
+	/// <summary> Doit implémenter <see cref="IInventaire"/> (issue #28). </summary>
+	[Export] public Node? Inventaire { get; set; }
+
 	/// <summary> Nœud dont l'orientation définit « l'avant » (la caméra). Sans référence : axes du monde. </summary>
 	[Export] public Node3D? ReferenceOrientation { get; set; }
 
+	private static readonly NodePath CheminAnimations = "Voleur/ArbreAnimation";
+
 	public EtatJoueur Etat { get; private set; } = EtatJoueur.AuRepos;
+
+	public long IdentifiantReseau => GetMultiplayerAuthority();
+
+	/// <summary> Faux avant le départ, après la sortie du musée et à la fin de la partie. </summary>
+	public bool EstEnJeu { get; set; }
+
+	public AnimationsVoleur Animations { get; private set; } = null!;
+
+	public IInventaire? InventaireJoueur => Inventaire as IInventaire;
 
 	public override void _Ready()
 	{
+		// Trouvé ici, car le modèle (Clovis ou Agnès) est remplacé à l'apparition.
+		Animations = Modele.GetNode<AnimationsVoleur>(CheminAnimations);
+		EtatChange += Animations.SurEtatChange;
+
 		Entrees.SautDemande += Sauter;
 		Immobilisation.Debutee += SurImmobilisationDebutee;
 		Immobilisation.Terminee += SurImmobilisationTerminee;
 	}
 
+	/// <summary> Le voleur sorti disparaît : il n'est plus visible ni détectable. </summary>
+	public void QuitterMusee()
+	{
+		Hide();
+		CollisionLayer = 0;
+		CollisionMask = 0;
+		Figer();
+	}
+
+	public void Figer()
+	{
+		EstEnJeu = false;
+		ProcessMode = ProcessModeEnum.Disabled;
+	}
+
 	public override void _PhysicsProcess(double delta)
 	{
+		if (!IsMultiplayerAuthority()) return;
+
 		float dt = (float)delta;
 		Vector3 direction = CalculerDirection();
 

@@ -12,6 +12,7 @@ public partial class EntreesJoueur : Node
 	[Signal] public delegate void InventaireBasculeEventHandler();
 	[Signal] public delegate void InteractionDemandeeEventHandler();
 	[Signal] public delegate void RetraitOeuvreDemandeEventHandler();
+	[Signal] public delegate void SortieDemandeeEventHandler();
 
 	/// <param name="deplacement"> Déplacement de la souris en pixels. </param>
 	[Signal] public delegate void RotationCameraDemandeeEventHandler(Vector2 deplacement);
@@ -66,5 +67,7 @@ public partial class EntreesJoueur : Node
 			EmitSignal(SignalName.InteractionDemandee);
 		else if (evenement.IsActionPressed(ActionsEntree.RetirerOeuvre))
 			EmitSignal(SignalName.RetraitOeuvreDemande);
+		else if (evenement.IsActionPressed(ActionsEntree.ConfirmerSortie))
+			EmitSignal(SignalName.SortieDemandee);
 	}
 }

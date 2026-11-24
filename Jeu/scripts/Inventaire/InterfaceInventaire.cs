@@ -3,7 +3,8 @@ using Godot;
 /// <summary>
 /// Affiche l'inventaire ouvert (touche E) : les œuvres volées avec leur poids et leur valeur,
 /// l'espace restant et la valeur du butin. Ne modifie l'inventaire que pour la sélection :
-/// l'œuvre sous le curseur devient l'œuvre sélectionnée, que le clic droit retire.
+/// l'œuvre sous le curseur devient l'œuvre sélectionnée, que le clic droit retire. Affiche aussi
+/// les vols refusés par l'hôte (« Inventaire plein »).
 /// <para>
 /// Les commandes de l'interface ignorent la souris (<c>mouse_filter = Ignore</c>), sauf la zone de
 /// défilement (<c>Pass</c>) pour la molette : le clic droit n'est jamais consommé par l'interface et
@@ -21,12 +22,13 @@ public partial class InterfaceInventaire : CanvasLayer
 	[ExportGroup("Composants")]
 	[Export] public Inventaire Inventaire { get; set; } = null!;
 	[Export] public EntreesJoueur Entrees { get; set; } = null!;
+	[Export] public Interaction Interaction { get; set; } = null!;
 	[Export] public Control Panneau { get; set; } = null!;
 	[Export] public VBoxContainer ListeOeuvres { get; set; } = null!;
 	[Export] public Label EtiquetteVide { get; set; } = null!;
 	[Export] public Label EtiquetteEspace { get; set; } = null!;
 	[Export] public Label EtiquetteValeur { get; set; } = null!;
-	[Export] public AvisInventairePlein AvisPlein { get; set; } = null!;
+	[Export] public AvisVol AvisVol { get; set; } = null!;
 
 	private StyleBoxFlat _styleLigne = null!;
 	private StyleBoxFlat _styleLigneSelectionnee = null!;
@@ -39,7 +41,7 @@ public partial class InterfaceInventaire : CanvasLayer
 		Inventaire.ContenuChange += ReconstruireListe;
 		Inventaire.SelectionChange += SurSelectionChange;
 		Inventaire.OuvertureChange += SurOuvertureChange;
-		Inventaire.AjoutRefuse += SurAjoutRefuse;
+		Interaction.VolRefuse += AvisVol.Afficher;
 		Entrees.ControleLocalChange += SurControleLocalChange;
 
 		Visible = Entrees.ControleLocal;
@@ -52,11 +54,10 @@ public partial class InterfaceInventaire : CanvasLayer
 		Inventaire.ContenuChange -= ReconstruireListe;
 		Inventaire.SelectionChange -= SurSelectionChange;
 		Inventaire.OuvertureChange -= SurOuvertureChange;
-		Inventaire.AjoutRefuse -= SurAjoutRefuse;
+		Interaction.VolRefuse -= AvisVol.Afficher;
 		Entrees.ControleLocalChange -= SurControleLocalChange;
 	}
 
-	// Le mouvement de la souris n'est pas consommé : il sert seulement à suivre l'œuvre survolée.
 	public override void _Input(InputEvent evenement)
 	{
 		if (!Visible || !Inventaire.EstOuvert || evenement is not InputEventMouseMotion mouvement)
@@ -67,7 +68,6 @@ public partial class InterfaceInventaire : CanvasLayer
 
 	private int IndexLigneSous(Vector2 position)
 	{
-		// Les lignes défilées hors de la zone visible de la liste ne doivent pas être sélectionnées.
 		if (ListeOeuvres.GetParent() is Control zoneVisible && !zoneVisible.GetGlobalRect().HasPoint(position))
 			return Inventaire.AucuneSelection;
 
@@ -96,7 +96,7 @@ public partial class InterfaceInventaire : CanvasLayer
 		EtiquetteValeur.Text = $"Butin : {FormaterValeur(Inventaire.ValeurTotale)}";
 	}
 
-	private PanelContainer CreerLigne(DonneesOeuvre oeuvre, bool selectionnee)
+	private PanelContainer CreerLigne(IOeuvreVolable oeuvre, bool selectionnee)
 	{
 		PanelContainer ligne = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
 		ligne.AddThemeStyleboxOverride("panel", selectionnee ? _styleLigneSelectionnee : _styleLigne);
@@ -105,7 +105,7 @@ public partial class InterfaceInventaire : CanvasLayer
 		colonnes.AddThemeConstantOverride("separation", 32);
 		ligne.AddChild(colonnes);
 
-		Label nom = CreerEtiquetteLigne(oeuvre.Nom);
+		Label nom = CreerEtiquetteLigne(Inventaire.NomOeuvre(oeuvre));
 		nom.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
 		nom.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
 		colonnes.AddChild(nom);
@@ -132,8 +132,6 @@ public partial class InterfaceInventaire : CanvasLayer
 
 	private void SurOuvertureChange(bool ouvert) => Panneau.Visible = ouvert;
 
-	private void SurAjoutRefuse(DonneesOeuvre oeuvre) => AvisPlein.Afficher();
-
 	private void SurControleLocalChange(bool controleLocal) => Visible = controleLocal;
 
 	private static StyleBoxFlat CreerStyleLigne(Color couleur)
@@ -143,7 +141,7 @@ public partial class InterfaceInventaire : CanvasLayer
 		return style;
 	}
 
-	private static string FormaterPoids(float poids) => poids.ToString("0.#");
+	private static string FormaterPoids(int poids) => poids.ToString();
 
 	private static string FormaterValeur(int valeur) => $"{valeur:N0} $";
 }
