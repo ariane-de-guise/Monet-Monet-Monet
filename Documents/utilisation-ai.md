@@ -698,3 +698,14 @@ Les sept fichiers de la fonctionnalité sont restaurés et staged sur `feature/c
 - #28 : faire implémenter `IInventaire` par l'inventaire, l'assigner à la propriété `Inventaire` du joueur et appliquer aussi le retrait d'une œuvre chez les deux joueurs ; afficher le message du signal `VolRefuse`.
 - #31 : immobiliser avec `Immobilisation.ImmobiliserPourTous` sur l'hôte et lire `Partie.Parametres` (nombre et vitesse des gardes).
 - #36, #37, #39 : écouter les signaux de `Partie` ; `Partie.TempsRestant` pour la minuterie du HUD.
+
+---
+
+## 2026-11-23 — Avertissement de l'étiquette de l'écran de fin
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** corriger l'avertissement « Labels with autowrapping enabled must have a positive custom minimum or maximum width » sur `EcranFin/.../Details`, branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** correction.
+- **Fichiers modifiés :** `Jeu/scenes/scene_principale.tscn` (largeur minimale de 900 px pour l'étiquette `Details`, la même que son conteneur) et `Documents/utilisation-ai.md` (cette entrée).
+- **Vérification :** l'avertissement a été signalé par l'éditeur ; la correction n'est pas encore revue dans Godot.
