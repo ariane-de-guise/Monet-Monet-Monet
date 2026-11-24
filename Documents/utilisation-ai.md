@@ -985,3 +985,15 @@ Au total : 241 lignes ajoutées et 563 retirées dans les scripts et les scènes
 ### À valider par l'équipe
 
 - L'ouverture de l'inventaire reste locale (aucune décision de jeu) : l'hôte ne vérifie donc pas que l'inventaire est ouvert lors d'un retrait.
+
+---
+
+## 2026-11-24 — Demande de fusion de feature/inventaire vers develop (issue #28)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Git et GitHub CLI.
+- **Demandé par :** Eva Beaulieu (Eva-afk).
+- **Tâche et branche :** ouvrir une demande de fusion de `feature/inventaire` vers `develop`.
+- **Nature de l'aide :** rédaction de la description de la demande de fusion et publication ; aucun code généré.
+- **Fichiers modifiés :** `Documents/utilisation-ai.md` (cette entrée).
+- **Vérification :** la branche contient la fusion de `develop` (`22d57fc`) ; `dotnet build` réussit sans avertissement ni erreur avant l'ouverture de la demande.
+- **À valider par l'équipe :** révision de la demande par un autre membre et test à la souris dans deux fenêtres avant la fusion.
