@@ -17,6 +17,11 @@ public partial class MenuPrincipal : Node3D
 	private const float HauteurCommande = 72.0f;
 	private const int TaillePoliceCommande = 30;
 
+	private const string ArgumentHeberger = "--heberger";
+	private const string ArgumentRejoindre = "--rejoindre";
+	private const string ArgumentDifficulte = "--difficulte=";
+	private const double DelaiRejoindreAutomatique = 1.0;
+
 	[Export] public GestionnaireReseau Reseau { get; set; } = null!;
 	[Export] public Partie Partie { get; set; } = null!;
 
@@ -51,6 +56,35 @@ public partial class MenuPrincipal : Node3D
 		Reseau.ConnexionEchouee += SurConnexionEchouee;
 		Reseau.HoteDeconnecte += SurHoteDeconnecte;
 		Partie.PartieDemarree += SurPartieDemarree;
+
+		LancerSelonArguments();
+	}
+
+	/// <summary>
+	/// Test local du multijoueur, en version de débogage seulement : les arguments utilisateur
+	/// « --heberger » ou « --rejoindre » (Débogage > Personnaliser l'exécution des instances)
+	/// lancent la partie sans passer par les boutons. « --difficulte=Xtreme » choisit la difficulté de l'hôte.
+	/// </summary>
+	private void LancerSelonArguments()
+	{
+		if (!OS.IsDebugBuild()) return;
+
+		string[] arguments = OS.GetCmdlineUserArgs();
+		foreach (string argument in arguments)
+		{
+			if (argument.StartsWith(ArgumentDifficulte)
+				&& Enum.TryParse(argument[ArgumentDifficulte.Length..], ignoreCase: true, out NiveauDifficulte niveau))
+			{
+				DifficulteChoisie = niveau;
+				_choixDifficulte.Select(_choixDifficulte.GetItemIndex((int)niveau));
+			}
+		}
+
+		if (arguments.Contains(ArgumentHeberger))
+			CallDeferred(MethodName.HebergerPartie);
+		else if (arguments.Contains(ArgumentRejoindre))
+			// Laisse à l'hôte, lancé en même temps, le temps d'ouvrir la partie.
+			GetTree().CreateTimer(DelaiRejoindreAutomatique).Timeout += RejoindrePartie;
 	}
 
 	public override void _ExitTree()

@@ -709,3 +709,15 @@ Les sept fichiers de la fonctionnalité sont restaurés et staged sur `feature/c
 - **Nature de l'aide :** correction.
 - **Fichiers modifiés :** `Jeu/scenes/scene_principale.tscn` (largeur minimale de 900 px pour l'étiquette `Details`, la même que son conteneur) et `Documents/utilisation-ai.md` (cette entrée).
 - **Vérification :** l'avertissement a été signalé par l'éditeur ; la correction n'est pas encore revue dans Godot.
+
+---
+
+## 2026-11-23 — Lancement automatique pour tester le multijoueur
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** ouvrir deux fenêtres depuis Godot pour tester le multijoueur (#34), branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** code généré et documentation.
+- **Fichiers modifiés :** `Jeu/scripts/Menu/MenuPrincipal.cs` (en version de débogage, les arguments `--heberger`, `--rejoindre` et `--difficulte=` lancent la partie sans les boutons), `README.md` (configuration des deux instances) et `Documents/utilisation-ai.md` (cette entrée).
+- **Vérification :** `dotnet build` réussit ; deux instances sans interface lancées avec `-- --heberger --difficulte=xtreme` et `-- --rejoindre` démarrent toutes deux la partie en Xtreme.
+- **À valider :** la configuration « Personnaliser l'exécution des instances » se fait dans l'éditeur de chaque membre (elle n'est pas versionnée).
