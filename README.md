@@ -66,6 +66,7 @@ Instances** et mettre **2** ; F5 ouvre alors deux fenêtres. Héberger dans l'un
 | `Jeu/scripts/Oeuvres/` | Contrat `IOeuvreVolable` des œuvres que le clic gauche peut voler |
 | `Jeu/scripts/Interface/` | HUD (`InterfacePartie` : minuterie, butin, espace libre, immobilisation, emplacement de la mini-carte), invite de sortie (« Appuie sur F… ») et bandeau de sortie et de fin de partie |
 | `Jeu/scripts/Cinematiques/` | État du jeu local (`GestionnaireJeu`, Autoload : jeu ou cinématique), composant dédié `ControleurCinematiques` et cinématiques : corde (descente et remontée), victoire (danse sur l'étoile et tableau du butin), échec (gyrophares et prison) |
+| `Jeu/scenes/Musee/` | Éclairage du musée : verrières, projecteurs sur rail et plafonniers, placés salle par salle (`eclairage_musee.tscn`) |
 | `Jeu/scenes/Cinematiques/` | Une scène par cinématique, chacune avec sa chronologie (`AnimationPlayer`) et, au besoin, sa caméra |
 | `Jeu/ressources/difficultes/` | Paramètres de chaque niveau de difficulté (durée, caméras, gardes) |
 | `Jeu/scenes/` | Scène principale et scène du joueur |

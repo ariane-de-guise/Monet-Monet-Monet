@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/Cinematiques/cinematique_corde.tscn" id="19_corde"]
 [ext_resource type="PackedScene" path="res://scenes/Cinematiques/cinematique_victoire.tscn" id="20_victoire"]
 [ext_resource type="PackedScene" path="res://scenes/Cinematiques/cinematique_echec.tscn" id="21_echec"]
+[ext_resource type="PackedScene" path="res://scenes/Musee/eclairage_musee.tscn" id="22_eclairage"]
 [ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/clovis.tscn" id="10_clovis"]
 [ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/agnes.tscn" id="11_agnes"]
 [ext_resource type="Resource" path="res://ressources/difficultes/debutant.tres" id="12_debutant"]
@@ -56,7 +57,14 @@ sky_material = SubResource("ProceduralSkyMaterial_ciel")
 [sub_resource type="Environment" id="Environment_monde"]
 background_mode = 2
 sky = SubResource("Sky_ciel")
-tonemap_mode = 2
+ambient_light_source = 2
+ambient_light_color = Color(0.93, 0.91, 0.87, 1)
+ambient_light_energy = 0.35
+tonemap_mode = 4
+ssr_enabled = true
+ssao_enabled = true
+glow_enabled = true
+glow_intensity = 0.4
 
 [node name="ScenePrincipale" type="Node3D" unique_id=722374164 node_paths=PackedStringArray("Partie")]
 script = ExtResource("2_menu")
@@ -71,6 +79,8 @@ shadow_enabled = true
 
 [node name="Musee" parent="." unique_id=497112625 instance=ExtResource("3_musee")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+
+[node name="EclairageMusee" parent="." instance=ExtResource("22_eclairage")]
 
 [node name="Partie" type="Node" parent="." node_paths=PackedStringArray("Apparition", "Sortie", "Minuterie")]
 unique_name_in_owner = true

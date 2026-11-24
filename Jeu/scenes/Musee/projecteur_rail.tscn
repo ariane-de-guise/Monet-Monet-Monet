@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_boitier"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+metallic = 0.7
+roughness = 0.35
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_boitier"]
+material = SubResource("StandardMaterial3D_boitier")
+top_radius = 0.055
+bottom_radius = 0.07
+height = 0.2
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lentille"]
+shading_mode = 0
+albedo_color = Color(1, 0.9, 0.72, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lentille"]
+material = SubResource("StandardMaterial3D_lentille")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.01
+radial_segments = 12
+rings = 1
+
+[node name="ProjecteurRail" type="SpotLight3D"]
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 4.0
+light_specular = 0.4
+spot_range = 4.0
+spot_attenuation = 0.5
+spot_angle = 26.0
+spot_angle_attenuation = 0.8
+
+[node name="Boitier" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0.1)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_boitier")
+
+[node name="Lentille" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lentille")

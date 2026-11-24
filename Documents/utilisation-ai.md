@@ -1045,3 +1045,32 @@ Au total : 241 lignes ajoutées et 563 retirées dans les scripts et les scènes
 - Laurianne : des animations Blender de corde et de danse pourront remplacer les poses actuelles (saut, course sur place, coups de poing) dans les chronologies.
 - La minuterie tourne pendant la descente d'environ 3 s ; la retarder au besoin.
 - L'inventaire, s'il est ouvert à la fin de la partie, reste affiché par-dessus la cinématique de victoire (déjà noté pour #28).
+
+---
+
+## 2026-11-24 — Éclairage du musée
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** donner au musée un éclairage de musée (fenêtres, lumières, au choix) ; `feature/hud-cinematiques`, à la demande d'Ariane.
+- **Nature de l'aide :** création des scènes d'éclairage et réglage de l'environnement ; aucun script ajouté au jeu.
+
+### Fichiers créés
+
+- **`Jeu/scenes/Musee/verriere.tscn`** : verrière au plafond (vitre lumineuse, cadre et meneaux en bois foncé) avec une lumière du jour froide, qui projette des ombres, dirigée vers le bas.
+- **`Jeu/scenes/Musee/projecteur_rail.tscn`** : projecteur sur rail (boîtier noir et lentille) à la lumière chaude, sans ombre, comme dans les salles d'exposition.
+- **`Jeu/scenes/Musee/eclairage_musee.tscn`** : éclairage de chaque salle, regroupé par salle : 5 verrières (salle principale, peintures, statues dorées, sculptures), 71 projecteurs muraux qui visent les murs à 1,6 m de hauteur et 20 plafonniers au-dessus des emplacements des statues et des vitrines (plan du GDD, annexe 2).
+
+### Fichiers modifiés
+
+- **`Jeu/scenes/scene_principale.tscn`** : instance de l'éclairage ; environnement : lumière ambiante neutre plutôt que celle du ciel (qui donnait un plafond brun), rendu AgX, occlusion ambiante (SSAO), réflexions sur les planchers (SSR) et léger halo (glow) autour des verrières.
+- **`README.md`** : organisation du dépôt.
+
+### Méthode et vérification
+
+Les projecteurs muraux ont été placés par un script Godot temporaire (supprimé ensuite) qui lançait des rayons contre les murs réels du modèle : un projecteur n'est gardé que s'il vise un mur (et non une porte), qu'il est sous le plafond et que rien ne bloque son faisceau ; sa portée est réglée juste au-delà du mur pour éviter d'éclairer la salle voisine. Captures d'écran avant et après de six points de vue dans Godot 4.7.2 ; démarrage de la scène principale sans erreur ni avertissement.
+
+### À faire ou à valider par l'équipe
+
+- Vérifier la fluidité sur les ordinateurs de la démonstration (96 lumières, dont 5 avec ombres) ; au besoin, retirer des projecteurs ou les ombres des verrières.
+- Quand les œuvres (#27) seront placées, orienter au besoin certains projecteurs vers elles.
