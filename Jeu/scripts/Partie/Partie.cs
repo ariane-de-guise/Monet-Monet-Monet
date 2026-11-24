@@ -12,6 +12,15 @@ public partial class Partie : Node
 	[Signal] public delegate void JoueurLocalSortiEventHandler(int valeurButin);
 	[Signal] public delegate void PartieTermineeEventHandler(ResultatPartie resultat, bool sorti, int valeurButin, string raison);
 
+	/// <summary> Émis chez tous les peers pour chaque voleur qui entre en jeu (cinématique de départ, HUD). </summary>
+	[Signal] public delegate void VoleurMisEnJeuEventHandler(Joueur voleur);
+
+	/// <summary> Émis chez tous les peers pour chaque voleur sorti du musée, après sa disparition. </summary>
+	[Signal] public delegate void VoleurSortiEventHandler(Joueur voleur);
+
+	/// <summary> Émis chaque fois que le nombre de secondes entières restantes change (HUD). </summary>
+	[Signal] public delegate void SecondesRestantesChangeesEventHandler(int secondes);
+
 	private const long AucunGagnant = 0;
 
 	[Export] public ApparitionJoueurs Apparition { get; set; } = null!;
@@ -28,6 +37,7 @@ public partial class Partie : Node
 	private readonly Dictionary<long, int> _butinsSortis = new();
 	private NiveauDifficulte _niveauChoisi;
 	private long _identifiantLocal;
+	private int _secondesAnnoncees = -1;
 
 	public override void _Ready()
 	{
@@ -43,6 +53,19 @@ public partial class Partie : Node
 		GestionnaireReseau.Instance.PairConnecte -= SurPairConnecte;
 		GestionnaireReseau.Instance.PairDeconnecte -= SurPairDeconnecte;
 		GestionnaireReseau.Instance.HoteDeconnecte -= SurHoteDeconnecte;
+	}
+
+	public override void _Process(double delta)
+	{
+		if (Etat != EtatPartie.EnCours)
+			return;
+
+		int secondes = Mathf.CeilToInt(Minuterie.TimeLeft);
+		if (secondes == _secondesAnnoncees)
+			return;
+
+		_secondesAnnoncees = secondes;
+		EmitSignal(SignalName.SecondesRestantesChangees, secondes);
 	}
 
 	public ParametresDifficulte? ParametresPour(NiveauDifficulte niveau) =>
@@ -139,7 +162,12 @@ public partial class Partie : Node
 	private void MarquerSorti(long identifiant, int valeurButin)
 	{
 		_butinsSortis[identifiant] = valeurButin;
-		Apparition.TrouverJoueur(identifiant)?.QuitterMusee();
+		Joueur? voleur = Apparition.TrouverJoueur(identifiant);
+		if (voleur != null)
+		{
+			voleur.QuitterMusee();
+			EmitSignal(SignalName.VoleurSorti, voleur);
+		}
 
 		if (identifiant == _identifiantLocal)
 			EmitSignal(SignalName.JoueurLocalSorti, valeurButin);
@@ -188,11 +216,13 @@ public partial class Partie : Node
 	private void MettreEnJeu(Joueur joueur)
 	{
 		joueur.EstEnJeu = true;
-		if (!joueur.IsMultiplayerAuthority())
-			return;
+		if (joueur.IsMultiplayerAuthority())
+		{
+			joueur.Entrees.ControleLocal = true;
+			joueur.Entrees.SortieDemandee += () => DemanderSortieLocale(joueur);
+		}
 
-		joueur.Entrees.ControleLocal = true;
-		joueur.Entrees.SortieDemandee += () => DemanderSortieLocale(joueur);
+		EmitSignal(SignalName.VoleurMisEnJeu, joueur);
 	}
 
 	private void DemanderSortieLocale(Joueur joueur)
