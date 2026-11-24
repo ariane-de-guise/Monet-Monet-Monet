@@ -62,7 +62,7 @@ public partial class Partie : Node
 	{
 		Minuterie.OneShot = true;
 		Minuterie.Timeout += SurMinuterieEcoulee;
-		Sortie.SortieAtteinte += SurSortieAtteinte;
+
 		Apparition.Spawned += SurJoueurApparu;
 		Reseau.PairConnecte += SurPairConnecte;
 		Reseau.PairDeconnecte += SurPairDeconnecte;
@@ -72,7 +72,7 @@ public partial class Partie : Node
 	public override void _ExitTree()
 	{
 		Minuterie.Timeout -= SurMinuterieEcoulee;
-		Sortie.SortieAtteinte -= SurSortieAtteinte;
+
 		Apparition.Spawned -= SurJoueurApparu;
 		Reseau.PairConnecte -= SurPairConnecte;
 		Reseau.PairDeconnecte -= SurPairDeconnecte;
@@ -120,9 +120,14 @@ public partial class Partie : Node
 			Rpc(MethodName.AnnoncerResultat, GestionnaireReseau.IdentifiantHote, RaisonAdversaireDeconnecte);
 	}
 
-	private void SurSortieAtteinte(Joueur joueur)
+	/// <summary> Le joueur a confirmé sa sortie : l'hôte vérifie qu'il est bien dans la zone de sortie. </summary>
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	private void DemanderSortie()
 	{
-		if (Etat != EtatPartie.EnCours || !joueur.EstEnJeu) return;
+		if (!Multiplayer.IsServer() || Etat != EtatPartie.EnCours) return;
+
+		Joueur? joueur = Apparition.TrouverJoueur(Multiplayer.GetRemoteSenderId());
+		if (joueur == null || !Sortie.PeutSortir(joueur)) return;
 
 		int valeur = joueur.InventaireJoueur?.ValeurTotale ?? 0;
 		Rpc(MethodName.MarquerSorti, joueur.IdentifiantReseau, valeur);
@@ -174,8 +179,7 @@ public partial class Partie : Node
 
 		foreach (Joueur joueur in Apparition.Joueurs())
 			MettreEnJeu(joueur);
-		if (Multiplayer.IsServer())
-			Sortie.Activer();
+		Sortie.Activer();
 
 		EmitSignal(SignalName.PartieDemarree, Parametres);
 	}
@@ -223,8 +227,16 @@ public partial class Partie : Node
 	private void MettreEnJeu(Joueur joueur)
 	{
 		joueur.EstEnJeu = true;
-		if (joueur.IsMultiplayerAuthority())
-			joueur.Entrees.ControleLocal = true;
+		if (!joueur.IsMultiplayerAuthority()) return;
+
+		joueur.Entrees.ControleLocal = true;
+		joueur.Entrees.SortieDemandee += () => DemanderSortieLocale(joueur);
+	}
+
+	private void DemanderSortieLocale(Joueur joueur)
+	{
+		if (Etat == EtatPartie.EnCours && Sortie.PeutSortir(joueur))
+			RpcId(GestionnaireReseau.IdentifiantHote, MethodName.DemanderSortie);
 	}
 
 	/// <summary> Le voleur sorti disparaît du musée : il n'est plus visible ni détectable. </summary>

@@ -732,3 +732,26 @@ Les sept fichiers de la fonctionnalité sont restaurés et staged sur `feature/c
 - **Nature de l'aide :** retrait de code.
 - **Fichiers modifiés :** `Jeu/scripts/Menu/MenuPrincipal.cs` et `README.md` (retour à leur état d'avant le commit `cb4a883`), `Documents/utilisation-ai.md` (cette entrée).
 - **Vérification :** `dotnet build` réussit.
+
+---
+
+## 2026-11-23 — Confirmation de la sortie du musée (issue #33)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** demander une confirmation avant de quitter le musée, pour éviter une sortie par accident en repassant dans la zone verte ; branche `feature/multijoueur-fin-de-partie`.
+- **Nature de l'aide :** code généré et documentation.
+
+### Fichiers créés ou modifiés
+
+- **`Jeu/project.godot`** et **`Jeu/scripts/Entrees/ActionsEntree.cs`** : nouvelle action `confirmer_sortie` (F).
+- **`Jeu/scripts/Entrees/EntreesJoueur.cs`** : signal `SortieDemandee` émis par cette action.
+- **`Jeu/scripts/Partie/Sortie.cs`** : la zone ne déclenche plus la sortie ; elle signale au joueur local qu'il peut sortir (`InviteSortieChangee`) et indique à l'hôte si un voleur peut sortir (`PeutSortir`).
+- **`Jeu/scripts/Partie/Partie.cs`** : la touche du joueur local envoie une demande de sortie à l'hôte, qui la valide avant d'appliquer la sortie.
+- **`Jeu/scripts/Interface/InviteSortie.cs`** et **`Jeu/scenes/scene_principale.tscn`** : invite « Appuie sur F pour t'échapper avec ton butin » en bas de l'écran.
+- **`README.md`** : commande `confirmer_sortie` et écart par rapport au GDD.
+- **`Documents/utilisation-ai.md`** : cette entrée.
+
+### Vérification
+
+`dotnet build` réussit sans avertissement. Test temporaire à deux instances sans interface (retiré ensuite) : F au départ est refusé ; revenir dans la zone affiche seulement l'invite, sans faire sortir ; quitter la zone cache l'invite ; F dans la zone fait sortir le client, ce que l'hôte voit aussi. Non vérifié : l'apparence de l'invite à l'écran.

@@ -45,6 +45,7 @@ l'exécution des instances, 2 instances), héberger dans l'une et rejoindre `127
 | `basculer_inventaire` | E | Ouvre ou ferme l'inventaire |
 | `interagir` | Clic gauche | Prend l'œuvre ou pousse le joueur devant soi |
 | `retirer_oeuvre` | Clic droit | Retire l'œuvre sélectionnée (inventaire ouvert) |
+| `confirmer_sortie` | F | Confirme la sortie du musée dans la zone de sortie |
 | `liberer_souris` | Échap | Rend le curseur ; un clic le capture de nouveau |
 | — | Souris | Fait pivoter la caméra |
 
@@ -114,7 +115,9 @@ par une demande de fusion révisée par un autre membre. `develop` est fusionné
 - **Butins égaux** : si les deux voleurs sortent avec des butins de même valeur, la partie se solde
   par une égalité (cas non prévu par le GDD).
 - **Sortie** : le point d'extraction est aussi le point de départ ; un voleur doit d'abord quitter
-  la zone de sortie pour que son retour compte comme une sortie.
+  la zone de sortie (marquée en vert) avant de pouvoir sortir. De retour dans la zone, il doit
+  confirmer avec l'action `confirmer_sortie` (F), ajoutée aux commandes, pour ne pas quitter le
+  musée par accident.
 
 ## Utilisation de l'intelligence artificielle
 
