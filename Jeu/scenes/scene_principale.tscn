@@ -142,8 +142,9 @@ rotation = Vector3(0, 1.5707964, 0)
 position = Vector3(-11.3, 3.8, -13)
 rotation = Vector3(0, -1.5707964, 0)
 
-[node name="CaptureSouris" type="Node" parent="." unique_id=1230026203]
+[node name="CaptureSouris" type="Node" parent="." unique_id=1230026203 node_paths=PackedStringArray("Joueurs")]
 script = ExtResource("2_capture")
+Joueurs = NodePath("../Joueurs")
 
 [node name="InviteSortie" type="CanvasLayer" parent="." node_paths=PackedStringArray("Sortie", "Partie", "Racine", "Texte")]
 script = ExtResource("16_invite_sortie")

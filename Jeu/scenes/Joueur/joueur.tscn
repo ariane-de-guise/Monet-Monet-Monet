@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://scripts/Joueur/Immobilisation.cs" id="3_immobilisation"]
 [ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/clovis.tscn" id="4_voleur"]
 [ext_resource type="Script" path="res://scripts/Camera/CameraTroisiemePersonne.cs" id="5_camera"]
+[ext_resource type="Script" path="res://scripts/Inventaire/Inventaire.cs" id="8_inventaire"]
+[ext_resource type="PackedScene" path="res://scenes/Interface/interface_inventaire.tscn" id="9_interface_inventaire"]
 [ext_resource type="Script" path="res://scripts/Joueur/Interaction.cs" id="6_interaction"]
 [ext_resource type="Script" path="res://scripts/Reseau/PositionValidee.cs" id="7_position_validee"]
 
@@ -33,7 +35,7 @@ properties/3/path = NodePath("Modele/Voleur/ArbreAnimation:NumeroCoup")
 properties/3/spawn = true
 properties/3/replication_mode = 2
 
-[node name="Joueur" type="CharacterBody3D" node_paths=PackedStringArray("Entrees", "Immobilisation", "Modele", "PositionValidee", "ReferenceOrientation")]
+[node name="Joueur" type="CharacterBody3D" node_paths=PackedStringArray("Entrees", "Immobilisation", "Modele", "PositionValidee", "Inventaire", "ReferenceOrientation")]
 collision_layer = 2
 collision_mask = 7
 script = ExtResource("1_joueur")
@@ -41,6 +43,7 @@ Entrees = NodePath("EntreesJoueur")
 Immobilisation = NodePath("Immobilisation")
 Modele = NodePath("Modele")
 PositionValidee = NodePath("PositionValidee")
+Inventaire = NodePath("Inventaire")
 ReferenceOrientation = NodePath("CameraJoueur")
 
 [node name="CollisionCorps" type="CollisionShape3D" parent="."]
@@ -69,6 +72,16 @@ Minuterie = NodePath("MinuterieImmobilisation")
 
 [node name="MinuterieImmobilisation" type="Timer" parent="Immobilisation"]
 one_shot = true
+
+[node name="Inventaire" type="Node" parent="." node_paths=PackedStringArray("Joueur", "Entrees")]
+script = ExtResource("8_inventaire")
+Joueur = NodePath("..")
+Entrees = NodePath("../EntreesJoueur")
+
+[node name="InterfaceInventaire" parent="." node_paths=PackedStringArray("Inventaire", "Entrees", "Interaction") instance=ExtResource("9_interface_inventaire")]
+Inventaire = NodePath("../Inventaire")
+Entrees = NodePath("../EntreesJoueur")
+Interaction = NodePath("../Interaction")
 
 [node name="CameraJoueur" type="Node3D" parent="." node_paths=PackedStringArray("Cible", "Entrees", "PivotVertical", "Bras", "Camera")]
 top_level = true

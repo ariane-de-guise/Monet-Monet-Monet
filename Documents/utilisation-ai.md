@@ -875,3 +875,125 @@ Au total : 241 lignes ajoutées et 563 retirées dans les scripts et les scènes
 - **Cause :** dans `ApparitionJoueurs.CreerJoueur`, l'autorité réseau était donnée au voleur avant le remplacement de son modèle (Clovis ou Agnès). `SetMultiplayerAuthority` ne s'applique qu'aux enfants déjà présents : l'AnimationTree du nouveau modèle gardait l'autorité de l'hôte, donc le client ne changeait jamais son animation (ni le coup de poing).
 - **Fichiers modifiés :** `Jeu/scripts/Reseau/ApparitionJoueurs.cs` (le modèle est remplacé avant de donner l'autorité, avec un commentaire qui l'explique) et `Documents/utilisation-ai.md` (cette entrée).
 - **Vérification :** `dotnet build` réussit sans avertissement. Test temporaire à deux instances sans interface (retiré ensuite) : quand les deux voleurs avancent, l'AnimationTree joue « Marche » pour chacun, chez l'hôte comme chez le client. Avant la correction, le voleur du client restait sur « Repos ».
+
+---
+
+## 2026-11-23 — Structure du système d'inventaire (issue #28)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Eva Beaulieu (Eva-afk).
+- **Tâche et branche :** structure de base de l'inventaire (issue #28), sans programmer les œuvres
+  (issue #27, faite par une autre membre) ; travail laissé non commité sur `feature/camera-surveillance`.
+- **Nature de l'aide :** code généré (scripts C# et scènes), d'après le README, le GDD (p. 7, 9, 11, 12) et l'issue.
+
+### Fichiers créés ou modifiés
+
+- **`Jeu/scripts/Inventaire/DonneesOeuvre.cs`** (+ `.uid`) : ressource (nom, poids, valeur) qui sert de point de branchement avec les œuvres.
+- **`Jeu/scripts/Inventaire/Inventaire.cs`** (+ `.uid`) : contenu limité à 50 lbs, ajout refusé si trop lourd, retrait de l'œuvre sélectionnée au clic droit (inventaire ouvert), ouverture avec E et signaux `ContenuChange`, `OeuvreAjoutee`, `OeuvreRetiree`, `AjoutRefuse`, `SelectionChange`, `OuvertureChange`.
+- **`Jeu/scripts/Inventaire/InterfaceInventaire.cs`** (+ `.uid`) : affichage des œuvres, de l'espace restant et du butin ; l'œuvre survolée devient la sélection ; visible seulement pour le joueur local.
+- **`Jeu/scripts/Inventaire/AvisInventairePlein.cs`** (+ `.uid`) : message « Inventaire plein » affiché pendant une durée exportée.
+- **`Jeu/scenes/Interface/interface_inventaire.tscn`** : scène de l'interface de l'inventaire et de l'avis.
+- **`Jeu/scenes/Joueur/joueur.tscn`** : ajout des nœuds `Inventaire` et `InterfaceInventaire`.
+- **`Jeu/scenes/scene_principale.tscn`** : connexion du signal `OuvertureChange` de l'inventaire à `CaptureSouris`.
+- **`Jeu/scripts/Entrees/CaptureSouris.cs`** : le curseur est libéré pendant que l'inventaire est ouvert et un clic ne le recapture pas.
+- **`Documents/utilisation-ai.md`** : journalisation de cette intervention.
+
+### Vérification
+
+`dotnet build` réussit sans avertissement ni erreur. Godot 4.7.2 en mode headless importe le projet et lance la scène principale sans erreur. Un script de test temporaire (supprimé ensuite) a vérifié : refus d'une œuvre trop lourde avec `AjoutRefuse` et affichage de l'avis, clic droit ignoré inventaire fermé, retrait de l'œuvre sélectionnée inventaire ouvert, émission de `ContenuChange`, mise à jour de l'interface (« Espace restant : 5 / 50 lbs »). Aucun test manuel à la souris dans l'éditeur.
+
+### À faire ou à valider par l'équipe
+
+- Tester dans Godot à la souris : ouverture avec E, survol pour sélectionner, clic droit pour retirer.
+- Issue #27/#29 : chaque œuvre porte une `DonneesOeuvre` et le clic gauche appelle `Inventaire.Ajouter` ; l'œuvre reste en place si la méthode renvoie faux. Écouter `OeuvreRetiree` pour replacer l'œuvre dans le musée.
+- Le clic gauche (`interagir`) reste actif pendant que l'inventaire est ouvert : à décider dans l'issue #29.
+- Multijoueur (issue #34) : l'hôte devra valider les ajouts ; HUD (#37) et fin de partie (#33) peuvent lire `EspaceRestant`, `ValeurTotale` et appeler `Vider`.
+- Déplacer ce travail sur une branche `feature/inventaire` avant de commiter.
+
+---
+
+## 2026-11-24 — Agrandissement du panneau d'inventaire (issue #28)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Eva Beaulieu (Eva-afk).
+- **Tâche et branche :** agrandir le panneau de l'inventaire à environ 50 % de l'écran, toujours centré ; travail non commité sur `feature/camera-surveillance`.
+- **Nature de l'aide :** modification du code et de la scène générés à l'intervention précédente.
+
+### Fichiers modifiés
+
+- **`Jeu/scenes/Interface/interface_inventaire.tscn`** : le cadre est ancré de 15 % à 85 % de l'écran (70 % × 70 %, environ la moitié de la surface) et reste centré ; polices agrandies ; liste placée dans un `ScrollContainer` qui défile à la molette.
+- **`Jeu/scripts/Inventaire/InterfaceInventaire.cs`** : police et marges des lignes agrandies ; le survol ne sélectionne que les lignes visibles de la liste.
+- **`Documents/utilisation-ai.md`** : journalisation de cette intervention.
+
+### Vérification
+
+`dotnet build` réussit sans avertissement ni erreur. Une exécution fenêtrée temporaire de Godot 4.7.2 (script supprimé ensuite) a capturé le panneau ouvert, d'une taille de 806 × 454 dans une fenêtre de 1152 × 648, et des événements de souris simulés ont confirmé : le survol sélectionne la ligne, le clic droit sur une ligne retire l'œuvre et la molette fait défiler la liste.
+
+### À faire ou à valider par l'équipe
+
+- Vérifier le rendu en plein écran (1920 × 1080) et ajuster les tailles de police au besoin.
+
+---
+
+## 2026-11-24 — Fusion de develop dans feature/inventaire et adaptation de l'inventaire (issue #28)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Eva Beaulieu (Eva-afk).
+- **Tâche et branche :** résoudre les conflits de la fusion de `develop` dans `feature/inventaire` ; fusion laissée non commitée.
+- **Nature de l'aide :** résolution de conflits et adaptation du code de l'inventaire aux contrats ajoutés dans `develop` (`IInventaire`, `IOeuvreVolable`, `Interaction`, apparition des joueurs en réseau).
+
+### Fichiers modifiés
+
+- **`Documents/utilisation-ai.md`** : entrées de `develop` conservées, entrées de l'inventaire placées après, puis cette entrée.
+- **`Jeu/scenes/scene_principale.tscn`** : version de `develop` (le voleur n'est plus dans la scène) ; la connexion statique vers `Joueur/Inventaire` est retirée et `CaptureSouris` reçoit le nœud `Joueurs`.
+- **`Jeu/scenes/Joueur/joueur.tscn`** : nœuds des deux branches ; la propriété `Inventaire` du joueur pointe vers le nœud `Inventaire` ; l'interface reçoit le nœud `Interaction`.
+- **`Jeu/scripts/Entrees/CaptureSouris.cs`** : méthodes des deux branches ; se branche à l'inventaire de chaque voleur qui apparaît (`ChildEnteredTree` du nœud `Joueurs`).
+- **`Jeu/scripts/Inventaire/Inventaire.cs`** : implémente `IInventaire` ; contient des `IOeuvreVolable` (poids et valeur entiers) ; le retrait au clic droit est appliqué chez tous les peers par un RPC du joueur qui contrôle le voleur ; le signal `AjoutRefuse` est retiré, car l'hôte refuse le vol avant l'ajout.
+- **`Jeu/scripts/Inventaire/AvisVol.cs`** (renommé depuis `AvisInventairePlein.cs`) : affiche le message du signal `Interaction.VolRefuse` (« Inventaire plein » ou « Cette œuvre a déjà été volée »).
+- **`Jeu/scripts/Inventaire/InterfaceInventaire.cs`** et **`Jeu/scenes/Interface/interface_inventaire.tscn`** : affichage des `IOeuvreVolable` et branchement de l'avis à `Interaction.VolRefuse`.
+- **`Jeu/scripts/Inventaire/DonneesOeuvre.cs`** (+ `.uid`) : supprimé, remplacé par `IOeuvreVolable` de `develop`.
+
+### Vérification
+
+`dotnet build` réussit sans avertissement ni erreur ; Godot 4.7.2 importe le projet et lance la scène principale sans erreur. Tests temporaires (supprimés ensuite) : test sans interface d'un voleur (capacité, avis « Inventaire plein », clic droit ignoré inventaire fermé, retrait inventaire ouvert, affichage) ; test réseau à deux instances sans interface (hôte et client sur `127.0.0.1`) : le retrait fait au clic droit par le client est appliqué chez les deux joueurs, et une demande de retrait de l'hôte sur le voleur du client est ignorée.
+
+### À faire ou à valider par l'équipe
+
+- Tester à la souris dans deux fenêtres : ouverture avec E, survol, clic droit, avis lors d'un vol refusé.
+- #27 : les œuvres implémentent `IOeuvreVolable` ; le nom affiché est le nom du nœud de l'œuvre (ajouter un `Nom` à l'interface si un autre texte est voulu) ; écouter `Inventaire.OeuvreRetiree` pour replacer l'œuvre retirée dans le musée.
+- L'inventaire reste ouvert si le joueur sort ou si la partie se termine pendant qu'il est ouvert ; à fermer au besoin avec `Inventaire.Fermer`.
+
+---
+
+## 2026-11-24 — Retrait de l'inventaire validé par l'hôte (issue #28)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Eva Beaulieu (Eva-afk).
+- **Tâche et branche :** faire suivre à l'inventaire les mêmes règles réseau que les autres actions du voleur (`Interaction`, `Partie`, `Immobilisation`) ; `feature/inventaire`, fusion de `develop` toujours non commitée.
+- **Nature de l'aide :** correction du code réseau de l'inventaire.
+
+### Fichiers modifiés
+
+- **`Jeu/scripts/Inventaire/Inventaire.cs`** : le clic droit n'envoie plus le retrait directement à tous les peers. Comme pour le vol et la poussée, le joueur local envoie `DemanderRetrait` à l'hôte ; l'hôte vérifie que la demande vient du joueur qui contrôle ce voleur, que le voleur est en jeu et non immobilisé et que l'œuvre est dans l'inventaire, puis envoie `ConfirmerRetrait` à tous les peers, qui l'acceptent seulement s'il vient de l'hôte. Ajout de la référence exportée `Joueur`.
+- **`Jeu/scenes/Joueur/joueur.tscn`** : assignation de la propriété `Joueur` du nœud `Inventaire`.
+- **`Documents/utilisation-ai.md`** : journalisation de cette intervention.
+
+### Vérification
+
+`dotnet build` réussit sans avertissement ni erreur. Test réseau temporaire à deux instances sans interface (hôte et client sur `127.0.0.1`, supprimé ensuite) : retrait du client accepté chez les deux joueurs ; retrait de l'hôte sur son propre voleur accepté ; demande de l'hôte sur le voleur du client refusée ; fausse confirmation envoyée par le client ignorée ; demande envoyée par un client immobilisé refusée par l'hôte.
+
+### À valider par l'équipe
+
+- L'ouverture de l'inventaire reste locale (aucune décision de jeu) : l'hôte ne vérifie donc pas que l'inventaire est ouvert lors d'un retrait.
+
+---
+
+## 2026-11-24 — Demande de fusion de feature/inventaire vers develop (issue #28)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Git et GitHub CLI.
+- **Demandé par :** Eva Beaulieu (Eva-afk).
+- **Tâche et branche :** ouvrir une demande de fusion de `feature/inventaire` vers `develop`.
+- **Nature de l'aide :** rédaction de la description de la demande de fusion et publication ; aucun code généré.
+- **Fichiers modifiés :** `Documents/utilisation-ai.md` (cette entrée).
+- **Vérification :** la branche contient la fusion de `develop` (`22d57fc`) ; `dotnet build` réussit sans avertissement ni erreur avant l'ouverture de la demande.
+- **À valider par l'équipe :** révision de la demande par un autre membre et test à la souris dans deux fenêtres avant la fusion.

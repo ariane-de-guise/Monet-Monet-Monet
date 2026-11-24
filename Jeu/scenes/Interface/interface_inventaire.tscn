@@ -1,0 +1,126 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Inventaire/InterfaceInventaire.cs" id="1_interface"]
+[ext_resource type="Script" path="res://scripts/Inventaire/AvisVol.cs" id="2_avis"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panneau"]
+bg_color = Color(0.035, 0.045, 0.04, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.78, 0.63, 0.31, 1)
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+
+[node name="InterfaceInventaire" type="CanvasLayer" node_paths=PackedStringArray("Panneau", "ListeOeuvres", "EtiquetteVide", "EtiquetteEspace", "EtiquetteValeur", "AvisVol")]
+script = ExtResource("1_interface")
+Panneau = NodePath("Panneau")
+ListeOeuvres = NodePath("Panneau/Cadre/Contenu/Defilement/ListeOeuvres")
+EtiquetteVide = NodePath("Panneau/Cadre/Contenu/EtiquetteVide")
+EtiquetteEspace = NodePath("Panneau/Cadre/Contenu/EtiquetteEspace")
+EtiquetteValeur = NodePath("Panneau/Cadre/Contenu/EtiquetteValeur")
+AvisVol = NodePath("AvisVol")
+
+[node name="Panneau" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Cadre" type="PanelContainer" parent="Panneau"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.15
+anchor_top = 0.15
+anchor_right = 0.85
+anchor_bottom = 0.85
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panneau")
+
+[node name="Contenu" type="VBoxContainer" parent="Panneau/Cadre"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Titre" type="Label" parent="Panneau/Cadre/Contenu"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.75, 0.39, 1)
+theme_override_font_sizes/font_size = 48
+text = "INVENTAIRE"
+horizontal_alignment = 1
+
+[node name="Defilement" type="ScrollContainer" parent="Panneau/Cadre/Contenu"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 1
+horizontal_scroll_mode = 0
+
+[node name="ListeOeuvres" type="VBoxContainer" parent="Panneau/Cadre/Contenu/Defilement"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="EtiquetteVide" type="Label" parent="Panneau/Cadre/Contenu"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.75, 0.7, 1)
+theme_override_font_sizes/font_size = 26
+text = "Aucune œuvre volée."
+horizontal_alignment = 1
+
+[node name="Separateur" type="HSeparator" parent="Panneau/Cadre/Contenu"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="EtiquetteEspace" type="Label" parent="Panneau/Cadre/Contenu"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.91, 0.81, 1)
+theme_override_font_sizes/font_size = 28
+
+[node name="EtiquetteValeur" type="Label" parent="Panneau/Cadre/Contenu"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.91, 0.81, 1)
+theme_override_font_sizes/font_size = 28
+
+[node name="Aide" type="Label" parent="Panneau/Cadre/Contenu"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.75, 0.7, 1)
+theme_override_font_sizes/font_size = 20
+text = "Survoler une œuvre pour la sélectionner · Clic droit : la retirer · E : fermer"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="AvisVol" type="Label" parent="." node_paths=PackedStringArray("Minuterie")]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -160.0
+offset_right = 360.0
+offset_bottom = -100.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.35, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_avis")
+Minuterie = NodePath("MinuterieAvis")
+
+[node name="MinuterieAvis" type="Timer" parent="AvisVol"]
+one_shot = true
