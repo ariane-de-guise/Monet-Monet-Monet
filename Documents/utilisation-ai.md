@@ -684,3 +684,26 @@ Les sept fichiers de la fonctionnalité sont restaurés et staged sur `feature/c
 - Le clic gauche (`interagir`) reste actif pendant que l'inventaire est ouvert : à décider dans l'issue #29.
 - Multijoueur (issue #34) : l'hôte devra valider les ajouts ; HUD (#37) et fin de partie (#33) peuvent lire `EspaceRestant`, `ValeurTotale` et appeler `Vider`.
 - Déplacer ce travail sur une branche `feature/inventaire` avant de commiter.
+
+---
+
+## 2026-11-24 — Agrandissement du panneau d'inventaire (issue #28)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Eva Beaulieu (Eva-afk).
+- **Tâche et branche :** agrandir le panneau de l'inventaire à environ 50 % de l'écran, toujours centré ; travail non commité sur `feature/camera-surveillance`.
+- **Nature de l'aide :** modification du code et de la scène générés à l'intervention précédente.
+
+### Fichiers modifiés
+
+- **`Jeu/scenes/Interface/interface_inventaire.tscn`** : le cadre est ancré de 15 % à 85 % de l'écran (70 % × 70 %, environ la moitié de la surface) et reste centré ; polices agrandies ; liste placée dans un `ScrollContainer` qui défile à la molette.
+- **`Jeu/scripts/Inventaire/InterfaceInventaire.cs`** : police et marges des lignes agrandies ; le survol ne sélectionne que les lignes visibles de la liste.
+- **`Documents/utilisation-ai.md`** : journalisation de cette intervention.
+
+### Vérification
+
+`dotnet build` réussit sans avertissement ni erreur. Une exécution fenêtrée temporaire de Godot 4.7.2 (script supprimé ensuite) a capturé le panneau ouvert, d'une taille de 806 × 454 dans une fenêtre de 1152 × 648, et des événements de souris simulés ont confirmé : le survol sélectionne la ligne, le clic droit sur une ligne retire l'œuvre et la molette fait défiler la liste.
+
+### À faire ou à valider par l'équipe
+
+- Vérifier le rendu en plein écran (1920 × 1080) et ajuster les tailles de police au besoin.

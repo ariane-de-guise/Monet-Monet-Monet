@@ -5,8 +5,9 @@ using Godot;
 /// l'espace restant et la valeur du butin. Ne modifie l'inventaire que pour la sélection :
 /// l'œuvre sous le curseur devient l'œuvre sélectionnée, que le clic droit retire.
 /// <para>
-/// Toutes les commandes de l'interface ignorent la souris (<c>mouse_filter = Ignore</c>) : le clic
-/// droit n'est jamais consommé par l'interface et atteint <see cref="EntreesJoueur"/> par l'InputMap.
+/// Les commandes de l'interface ignorent la souris (<c>mouse_filter = Ignore</c>), sauf la zone de
+/// défilement (<c>Pass</c>) pour la molette : le clic droit n'est jamais consommé par l'interface et
+/// atteint <see cref="EntreesJoueur"/> par l'InputMap.
 /// </para>
 /// N'est visible que pour le joueur local.
 /// </summary>
@@ -14,7 +15,8 @@ public partial class InterfaceInventaire : CanvasLayer
 {
 	private static readonly Color CouleurLigne = new(0.15f, 0.17f, 0.14f, 0.9f);
 	private static readonly Color CouleurLigneSelectionnee = new(0.42f, 0.31f, 0.13f, 0.95f);
-	private const int MargeLigne = 8;
+	private const int MargeLigne = 12;
+	private const int TaillePoliceLigne = 26;
 
 	[ExportGroup("Composants")]
 	[Export] public Inventaire Inventaire { get; set; } = null!;
@@ -65,6 +67,10 @@ public partial class InterfaceInventaire : CanvasLayer
 
 	private int IndexLigneSous(Vector2 position)
 	{
+		// Les lignes défilées hors de la zone visible de la liste ne doivent pas être sélectionnées.
+		if (ListeOeuvres.GetParent() is Control zoneVisible && !zoneVisible.GetGlobalRect().HasPoint(position))
+			return Inventaire.AucuneSelection;
+
 		for (int i = 0; i < ListeOeuvres.GetChildCount(); i++)
 		{
 			if (ListeOeuvres.GetChild<Control>(i).GetGlobalRect().HasPoint(position))
@@ -96,18 +102,23 @@ public partial class InterfaceInventaire : CanvasLayer
 		ligne.AddThemeStyleboxOverride("panel", selectionnee ? _styleLigneSelectionnee : _styleLigne);
 
 		HBoxContainer colonnes = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
-		colonnes.AddThemeConstantOverride("separation", 24);
+		colonnes.AddThemeConstantOverride("separation", 32);
 		ligne.AddChild(colonnes);
 
-		colonnes.AddChild(new Label
-		{
-			Text = oeuvre.Nom,
-			SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-			TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
-		});
-		colonnes.AddChild(new Label { Text = $"{FormaterPoids(oeuvre.Poids)} lbs" });
-		colonnes.AddChild(new Label { Text = FormaterValeur(oeuvre.Valeur) });
+		Label nom = CreerEtiquetteLigne(oeuvre.Nom);
+		nom.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+		nom.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+		colonnes.AddChild(nom);
+		colonnes.AddChild(CreerEtiquetteLigne($"{FormaterPoids(oeuvre.Poids)} lbs"));
+		colonnes.AddChild(CreerEtiquetteLigne(FormaterValeur(oeuvre.Valeur)));
 		return ligne;
+	}
+
+	private static Label CreerEtiquetteLigne(string texte)
+	{
+		Label etiquette = new() { Text = texte };
+		etiquette.AddThemeFontSizeOverride("font_size", TaillePoliceLigne);
+		return etiquette;
 	}
 
 	private void SurSelectionChange(int index)

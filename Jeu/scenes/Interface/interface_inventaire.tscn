@@ -18,14 +18,15 @@ content_margin_bottom = 20.0
 [node name="InterfaceInventaire" type="CanvasLayer" node_paths=PackedStringArray("Panneau", "ListeOeuvres", "EtiquetteVide", "EtiquetteEspace", "EtiquetteValeur", "AvisPlein")]
 script = ExtResource("1_interface")
 Panneau = NodePath("Panneau")
-ListeOeuvres = NodePath("Panneau/Cadre/Contenu/ListeOeuvres")
+ListeOeuvres = NodePath("Panneau/Cadre/Contenu/Defilement/ListeOeuvres")
 EtiquetteVide = NodePath("Panneau/Cadre/Contenu/EtiquetteVide")
 EtiquetteEspace = NodePath("Panneau/Cadre/Contenu/EtiquetteEspace")
 EtiquetteValeur = NodePath("Panneau/Cadre/Contenu/EtiquetteValeur")
 AvisPlein = NodePath("AvisPlein")
 
-[node name="Panneau" type="CenterContainer" parent="."]
+[node name="Panneau" type="Control" parent="."]
 visible = false
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -34,31 +35,45 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Cadre" type="PanelContainer" parent="Panneau"]
-custom_minimum_size = Vector2(560, 0)
-layout_mode = 2
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.15
+anchor_top = 0.15
+anchor_right = 0.85
+anchor_bottom = 0.85
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panneau")
 
 [node name="Contenu" type="VBoxContainer" parent="Panneau/Cadre"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 16
 
 [node name="Titre" type="Label" parent="Panneau/Cadre/Contenu"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.91, 0.75, 0.39, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 48
 text = "INVENTAIRE"
 horizontal_alignment = 1
 
-[node name="ListeOeuvres" type="VBoxContainer" parent="Panneau/Cadre/Contenu"]
+[node name="Defilement" type="ScrollContainer" parent="Panneau/Cadre/Contenu"]
 layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 1
+horizontal_scroll_mode = 0
+
+[node name="ListeOeuvres" type="VBoxContainer" parent="Panneau/Cadre/Contenu/Defilement"]
+layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 
 [node name="EtiquetteVide" type="Label" parent="Panneau/Cadre/Contenu"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.75, 0.7, 1)
+theme_override_font_sizes/font_size = 26
 text = "Aucune œuvre volée."
 horizontal_alignment = 1
 
@@ -69,15 +84,17 @@ mouse_filter = 2
 [node name="EtiquetteEspace" type="Label" parent="Panneau/Cadre/Contenu"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.91, 0.81, 1)
+theme_override_font_sizes/font_size = 28
 
 [node name="EtiquetteValeur" type="Label" parent="Panneau/Cadre/Contenu"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.91, 0.81, 1)
+theme_override_font_sizes/font_size = 28
 
 [node name="Aide" type="Label" parent="Panneau/Cadre/Contenu"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.75, 0.7, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 20
 text = "Survoler une œuvre pour la sélectionner · Clic droit : la retirer · E : fermer"
 horizontal_alignment = 1
 autowrap_mode = 3
