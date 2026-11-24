@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://scripts/Joueur/Immobilisation.cs" id="3_immobilisation"]
 [ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/clovis.tscn" id="4_voleur"]
 [ext_resource type="Script" path="res://scripts/Camera/CameraTroisiemePersonne.cs" id="5_camera"]
+[ext_resource type="Script" path="res://scripts/Inventaire/Inventaire.cs" id="6_inventaire"]
+[ext_resource type="PackedScene" path="res://scenes/Interface/interface_inventaire.tscn" id="7_interface_inventaire"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corps"]
 radius = 0.35
@@ -47,6 +49,14 @@ Minuterie = NodePath("MinuterieImmobilisation")
 
 [node name="MinuterieImmobilisation" type="Timer" parent="Immobilisation"]
 one_shot = true
+
+[node name="Inventaire" type="Node" parent="." node_paths=PackedStringArray("Entrees")]
+script = ExtResource("6_inventaire")
+Entrees = NodePath("../EntreesJoueur")
+
+[node name="InterfaceInventaire" parent="." node_paths=PackedStringArray("Inventaire", "Entrees") instance=ExtResource("7_interface_inventaire")]
+Inventaire = NodePath("../Inventaire")
+Entrees = NodePath("../EntreesJoueur")
 
 [node name="CameraJoueur" type="Node3D" parent="." node_paths=PackedStringArray("Cible", "Entrees", "PivotVertical", "Bras", "Camera")]
 top_level = true

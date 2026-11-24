@@ -650,3 +650,37 @@ Les sept fichiers de la fonctionnalité sont restaurés et staged sur `feature/c
 ### À valider par l'équipe
 
 - Vérifier visuellement les caméras et l'animation de coup dans Godot 4.7 avant la fusion de la PR.
+
+---
+
+## 2026-11-23 — Structure du système d'inventaire (issue #28)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Eva Beaulieu (Eva-afk).
+- **Tâche et branche :** structure de base de l'inventaire (issue #28), sans programmer les œuvres
+  (issue #27, faite par une autre membre) ; travail laissé non commité sur `feature/camera-surveillance`.
+- **Nature de l'aide :** code généré (scripts C# et scènes), d'après le README, le GDD (p. 7, 9, 11, 12) et l'issue.
+
+### Fichiers créés ou modifiés
+
+- **`Jeu/scripts/Inventaire/DonneesOeuvre.cs`** (+ `.uid`) : ressource (nom, poids, valeur) qui sert de point de branchement avec les œuvres.
+- **`Jeu/scripts/Inventaire/Inventaire.cs`** (+ `.uid`) : contenu limité à 50 lbs, ajout refusé si trop lourd, retrait de l'œuvre sélectionnée au clic droit (inventaire ouvert), ouverture avec E et signaux `ContenuChange`, `OeuvreAjoutee`, `OeuvreRetiree`, `AjoutRefuse`, `SelectionChange`, `OuvertureChange`.
+- **`Jeu/scripts/Inventaire/InterfaceInventaire.cs`** (+ `.uid`) : affichage des œuvres, de l'espace restant et du butin ; l'œuvre survolée devient la sélection ; visible seulement pour le joueur local.
+- **`Jeu/scripts/Inventaire/AvisInventairePlein.cs`** (+ `.uid`) : message « Inventaire plein » affiché pendant une durée exportée.
+- **`Jeu/scenes/Interface/interface_inventaire.tscn`** : scène de l'interface de l'inventaire et de l'avis.
+- **`Jeu/scenes/Joueur/joueur.tscn`** : ajout des nœuds `Inventaire` et `InterfaceInventaire`.
+- **`Jeu/scenes/scene_principale.tscn`** : connexion du signal `OuvertureChange` de l'inventaire à `CaptureSouris`.
+- **`Jeu/scripts/Entrees/CaptureSouris.cs`** : le curseur est libéré pendant que l'inventaire est ouvert et un clic ne le recapture pas.
+- **`Documents/utilisation-ai.md`** : journalisation de cette intervention.
+
+### Vérification
+
+`dotnet build` réussit sans avertissement ni erreur. Godot 4.7.2 en mode headless importe le projet et lance la scène principale sans erreur. Un script de test temporaire (supprimé ensuite) a vérifié : refus d'une œuvre trop lourde avec `AjoutRefuse` et affichage de l'avis, clic droit ignoré inventaire fermé, retrait de l'œuvre sélectionnée inventaire ouvert, émission de `ContenuChange`, mise à jour de l'interface (« Espace restant : 5 / 50 lbs »). Aucun test manuel à la souris dans l'éditeur.
+
+### À faire ou à valider par l'équipe
+
+- Tester dans Godot à la souris : ouverture avec E, survol pour sélectionner, clic droit pour retirer.
+- Issue #27/#29 : chaque œuvre porte une `DonneesOeuvre` et le clic gauche appelle `Inventaire.Ajouter` ; l'œuvre reste en place si la méthode renvoie faux. Écouter `OeuvreRetiree` pour replacer l'œuvre dans le musée.
+- Le clic gauche (`interagir`) reste actif pendant que l'inventaire est ouvert : à décider dans l'issue #29.
+- Multijoueur (issue #34) : l'hôte devra valider les ajouts ; HUD (#37) et fin de partie (#33) peuvent lire `EspaceRestant`, `ValeurTotale` et appeler `Vider`.
+- Déplacer ce travail sur une branche `feature/inventaire` avant de commiter.

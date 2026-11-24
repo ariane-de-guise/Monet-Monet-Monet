@@ -63,4 +63,6 @@ rotation = Vector3(0, -1.5707964, 0)
 [node name="CaptureSouris" type="Node" parent="." unique_id=1230026203]
 script = ExtResource("2_capture")
 
+[connection signal="OuvertureChange" from="Joueur/Inventaire" to="CaptureSouris" method="SurOuvertureInventaireChange"]
+
 [editable path="Musee"]
