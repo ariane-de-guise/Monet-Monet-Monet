@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/Joueur/Immobilisation.cs" id="3_immobilisation"]
 [ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/clovis.tscn" id="4_voleur"]
 [ext_resource type="Script" path="res://scripts/Camera/CameraTroisiemePersonne.cs" id="5_camera"]
+[ext_resource type="Script" path="res://scripts/Joueur/Interaction.cs" id="6_interaction"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corps"]
 radius = 0.35
@@ -13,13 +14,22 @@ height = 1.3
 [sub_resource type="SphereShape3D" id="SphereShape3D_bras"]
 radius = 0.2
 
-[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_animations"]
-properties/0/path = NodePath("Modele/Voleur/ArbreAnimation:EtatAffiche")
+[sub_resource type="SphereShape3D" id="SphereShape3D_portee"]
+radius = 0.8
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_joueur"]
+properties/0/path = NodePath(".:position")
 properties/0/spawn = true
-properties/0/replication_mode = 2
-properties/1/path = NodePath("Modele/Voleur/ArbreAnimation:NumeroCoup")
+properties/0/replication_mode = 1
+properties/1/path = NodePath("Modele:rotation")
 properties/1/spawn = true
-properties/1/replication_mode = 2
+properties/1/replication_mode = 1
+properties/2/path = NodePath("Modele/Voleur/ArbreAnimation:EtatAffiche")
+properties/2/spawn = true
+properties/2/replication_mode = 2
+properties/3/path = NodePath("Modele/Voleur/ArbreAnimation:NumeroCoup")
+properties/3/spawn = true
+properties/3/replication_mode = 2
 
 [node name="Joueur" type="CharacterBody3D" node_paths=PackedStringArray("Entrees", "Immobilisation", "Modele", "ReferenceOrientation")]
 collision_layer = 2
@@ -37,6 +47,14 @@ shape = SubResource("CapsuleShape3D_corps")
 [node name="Modele" type="Node3D" parent="."]
 
 [node name="Voleur" parent="Modele" instance=ExtResource("4_voleur")]
+
+[node name="ZonePortee" type="Area3D" parent="Modele"]
+collision_layer = 0
+collision_mask = 10
+
+[node name="FormePortee" type="CollisionShape3D" parent="Modele/ZonePortee"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.7)
+shape = SubResource("SphereShape3D_portee")
 
 [node name="EntreesJoueur" type="Node" parent="."]
 script = ExtResource("2_entrees")
@@ -67,7 +85,11 @@ margin = 0.05
 
 [node name="Camera" type="Camera3D" parent="CameraJoueur/PivotVertical/BrasCamera"]
 
-[node name="SynchroAnimations" type="MultiplayerSynchronizer" parent="."]
-replication_config = SubResource("SceneReplicationConfig_animations")
+[node name="Interaction" type="Node" parent="." node_paths=PackedStringArray("Joueur", "Entrees", "ZonePortee")]
+script = ExtResource("6_interaction")
+Joueur = NodePath("..")
+Entrees = NodePath("../EntreesJoueur")
+ZonePortee = NodePath("../Modele/ZonePortee")
 
-[connection signal="EtatChange" from="." to="Modele/Voleur/ArbreAnimation" method="SurEtatChange"]
+[node name="SynchroJoueur" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_joueur")

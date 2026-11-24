@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ParametresDifficulte" format=3]
+
+[ext_resource type="Script" path="res://scripts/Partie/ParametresDifficulte.cs" id="1_parametres"]
+
+[resource]
+script = ExtResource("1_parametres")
+Niveau = 3
+Nom = "Xtreme"
+DureePartie = 120.0
+ModeCameras = 2
+NombreGardes = 3
+MultiplicateurVitesseGardes = 1.0

@@ -4,6 +4,10 @@ using Godot;
 /// Déplacement du voleur à la troisième personne : marcher, courir et sauter dans toutes
 /// les directions, relativement à l'orientation de la caméra. Les entrées viennent de
 /// <see cref="EntreesJoueur"/> et l'immobilisation de <see cref="Immobilisation"/>.
+/// <para>
+/// En réseau, chaque joueur a l'autorité sur son propre voleur : seule cette instance calcule le
+/// déplacement, que le MultiplayerSynchronizer « SynchroJoueur » transmet à la copie de l'autre joueur.
+/// </para>
 /// </summary>
 public partial class Joueur : CharacterBody3D
 {
@@ -23,13 +27,34 @@ public partial class Joueur : CharacterBody3D
 	[Export] public Immobilisation Immobilisation { get; set; } = null!;
 	[Export] public Node3D Modele { get; set; } = null!;
 
+	/// <summary> Inventaire du joueur (issue #28) ; doit implémenter <see cref="IInventaire"/>. </summary>
+	[Export] public Node? Inventaire { get; set; }
+
 	/// <summary> Nœud dont l'orientation définit « l'avant » (la caméra). Sans référence : axes du monde. </summary>
 	[Export] public Node3D? ReferenceOrientation { get; set; }
 
+	/// <summary> Chemin de l'AnimationTree dans le modèle, le même pour chaque voleur. </summary>
+	private static readonly NodePath CheminAnimations = "Voleur/ArbreAnimation";
+
 	public EtatJoueur Etat { get; private set; } = EtatJoueur.AuRepos;
+
+	/// <summary> Identifiant réseau du joueur qui contrôle ce voleur. </summary>
+	public long IdentifiantReseau => GetMultiplayerAuthority();
+
+	/// <summary> Faux avant le départ, après la sortie du musée et à la fin de la partie. Modifié par <see cref="Partie"/>. </summary>
+	public bool EstEnJeu { get; set; }
+
+	public AnimationsVoleur Animations { get; private set; } = null!;
+
+	public IInventaire? InventaireJoueur => Inventaire as IInventaire;
 
 	public override void _Ready()
 	{
+		// Le modèle peut être remplacé avant l'entrée dans l'arbre (Clovis ou Agnès) :
+		// l'AnimationTree est donc trouvé ici plutôt que par une connexion dans la scène.
+		Animations = Modele.GetNode<AnimationsVoleur>(CheminAnimations);
+		EtatChange += Animations.SurEtatChange;
+
 		Entrees.SautDemande += Sauter;
 		Immobilisation.Debutee += SurImmobilisationDebutee;
 		Immobilisation.Terminee += SurImmobilisationTerminee;
@@ -37,6 +62,8 @@ public partial class Joueur : CharacterBody3D
 
 	public override void _PhysicsProcess(double delta)
 	{
+		if (!IsMultiplayerAuthority()) return;
+
 		float dt = (float)delta;
 		Vector3 direction = CalculerDirection();
 

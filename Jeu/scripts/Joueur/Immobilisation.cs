@@ -23,6 +23,28 @@ public partial class Immobilisation : Node
 		Minuterie.Timeout += () => EmitSignal(SignalName.Terminee);
 	}
 
+	/// <summary>
+	/// Hôte seulement : immobilise le joueur chez les deux joueurs. C'est ainsi que l'hôte applique
+	/// une poussée, une détection par caméra ou une capture par un garde qu'il a validée.
+	/// </summary>
+	/// <returns> Faux si le joueur était déjà immobilisé ou si l'appel ne vient pas de l'hôte. </returns>
+	public bool ImmobiliserPourTous(double duree)
+	{
+		if (!Multiplayer.IsServer() || EstActive || duree <= 0.0) return false;
+
+		Rpc(MethodName.RecevoirImmobilisation, duree);
+		return true;
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	private void RecevoirImmobilisation(double duree)
+	{
+		// Seul l'hôte peut immobiliser un joueur.
+		if (Multiplayer.GetRemoteSenderId() != GestionnaireReseau.IdentifiantHote) return;
+
+		Immobiliser(duree);
+	}
+
 	/// <returns> Faux si le joueur était déjà immobilisé ou si la durée n'est pas positive. </returns>
 	public bool Immobiliser(double duree)
 	{

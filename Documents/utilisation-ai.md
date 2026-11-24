@@ -650,3 +650,51 @@ Les sept fichiers de la fonctionnalité sont restaurés et staged sur `feature/c
 ### À valider par l'équipe
 
 - Vérifier visuellement les caméras et l'animation de coup dans Godot 4.7 avant la fusion de la PR.
+
+---
+
+## 2026-11-23 — Multijoueur, clic gauche, difficultés, minuterie et fin de partie (issues #34, #29, #32, #33)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** programmer le multijoueur en réseau (#34), le clic gauche (#29), les niveaux de difficulté (#32) ainsi que la minuterie, la sortie et la fin de partie (#33), sur `feature/multijoueur-fin-de-partie`, créée à partir de `develop`.
+- **Nature de l'aide :** code et scènes générés, refactorisation du menu principal, documentation.
+
+### Fichiers créés
+
+- **`Jeu/scripts/Reseau/GestionnaireReseau.cs`** : connexion ENet (héberger, rejoindre, fermer) et signaux de connexion et de déconnexion, sans règle de jeu.
+- **`Jeu/scripts/Reseau/ApparitionJoueurs.cs`** : MultiplayerSpawner qui fait apparaître chaque voleur (Clovis pour l'hôte, Agnès pour le client) à son point d'apparition, avec l'autorité de son joueur.
+- **`Jeu/scripts/Partie/Partie.cs`** : machine à états de la partie ; départ quand deux joueurs sont connectés, minuterie selon la difficulté de l'hôte, sorties et résultat validés par l'hôte, victoire de celui qui reste lorsqu'un joueur se déconnecte.
+- **`Jeu/scripts/Partie/Sortie.cs`** : zone d'extraction ; signale à l'hôte le retour d'un voleur qui l'avait quittée.
+- **`Jeu/scripts/Partie/ParametresDifficulte.cs`** et **`Jeu/ressources/difficultes/*.tres`** : paramètres de chaque niveau (durée, mode des caméras, nombre et vitesse des gardes).
+- **`Jeu/scripts/Partie/NiveauDifficulte.cs`**, **`ModeCameras.cs`**, **`EtatPartie.cs`**, **`ResultatPartie.cs`** : énumérations (l'énumération des niveaux est déplacée du menu et `Facile` devient `Debutant`, comme dans le GDD).
+- **`Jeu/scripts/Joueur/Interaction.cs`** : clic gauche ; pousse le joueur à portée, sinon vole l'œuvre à portée ; l'hôte valide la demande et l'applique chez les deux joueurs.
+- **`Jeu/scripts/Oeuvres/IOeuvreVolable.cs`** et **`Jeu/scripts/Joueur/IInventaire.cs`** : contrats que les œuvres (#27) et l'inventaire (#28) doivent implémenter.
+- **`Jeu/scripts/Interface/EcranFin.cs`** : écran de sortie et de fin de partie, en attendant les cinématiques (#39).
+
+### Fichiers modifiés
+
+- **`Jeu/scenes/scene_principale.tscn`** : nœuds réseau, partie, spawner, points d'apparition, zone de sortie et écran de fin ; le voleur n'est plus placé dans la scène.
+- **`Jeu/scenes/Joueur/joueur.tscn`** : synchronisation de la position et de l'orientation, nœud `Interaction` et zone de portée.
+- **`Jeu/scripts/Joueur/Joueur.cs`** : déplacement calculé seulement par l'instance qui a l'autorité, état `EstEnJeu`, inventaire optionnel, AnimationTree connecté par le code.
+- **`Jeu/scripts/Joueur/Immobilisation.cs`** : `ImmobiliserPourTous`, une immobilisation décidée par l'hôte et appliquée chez les deux joueurs.
+- **`Jeu/scripts/Camera/CameraSurveillance.cs`** : mode des caméras lu dans la ressource de difficulté, détection validée par l'hôte, même graine aléatoire chez les deux joueurs.
+- **`Jeu/scripts/Entrees/CaptureSouris.cs`** : écoute les signaux de `Partie` et rend le curseur à la sortie et à la fin.
+- **`Jeu/scripts/Menu/MenuPrincipal.cs`** : délègue la connexion à `GestionnaireReseau` et le départ à `Partie`, affiche l'adresse IP de l'hôte et un bouton Annuler pendant l'attente ; les noms des niveaux viennent des ressources.
+- **`Jeu/project.godot`** : couche de collision `oeuvres` et réglage Jolt `areas_detect_static_bodies`.
+- **`README.md`** : instructions pour héberger et rejoindre une partie, organisation, couches et écarts par rapport au GDD.
+- **`Documents/utilisation-ai.md`** : journalisation de cette intervention.
+
+### Vérification
+
+- `dotnet build` réussit sans erreur ni avertissement ; l'éditeur Godot 4.7.2 ouvre le projet sans erreur.
+- Test automatisé temporaire (retiré avant le commit) : deux instances de Godot sans interface, un hôte et un client sur `127.0.0.1`. Vérifié : départ commun avec la difficulté de l'hôte (Xtreme : 120 s, caméras aléatoires), modèles et autorités des voleurs, poussée (3 s d'immobilisation chez les deux joueurs, deuxième poussée refusée), vol d'une œuvre de test (disparaît chez les deux joueurs), deux demandes de vol de la même œuvre (seule la première est acceptée, l'autre reçoit « Cette œuvre a déjà été volée »), sortie du client, fin de la minuterie (le seul voleur sorti gagne), victoire de l'hôte quand le client se déconnecte et du client quand l'hôte se déconnecte.
+- Non vérifié : la partie jouée à la souris et au clavier dans deux fenêtres, l'emplacement visuel de la sortie et des points d'apparition, et le comportement sur deux ordinateurs différents.
+
+### À faire ou à valider par l'équipe
+
+- Placer la zone de sortie et les points d'apparition aux portes d'entrée réelles du musée (actuellement vers `z = 5` dans la salle principale).
+- #27 : faire implémenter `IOeuvreVolable` par les œuvres, sur la couche de collision `oeuvres`.
+- #28 : faire implémenter `IInventaire` par l'inventaire, l'assigner à la propriété `Inventaire` du joueur et appliquer aussi le retrait d'une œuvre chez les deux joueurs ; afficher le message du signal `VolRefuse`.
+- #31 : immobiliser avec `Immobilisation.ImmobiliserPourTous` sur l'hôte et lire `Partie.Parametres` (nombre et vitesse des gardes).
+- #36, #37, #39 : écouter les signaux de `Partie` ; `Partie.TempsRestant` pour la minuterie du HUD.

@@ -17,7 +17,8 @@ public partial class CameraSurveillance : Node3D
 	public float VitesseBalayage { get; set; } = 35.0f;
 
 	private readonly RandomNumberGenerator _generateurAleatoire = new();
-	private NiveauDifficulte _difficulte;
+	private Partie _partie = null!;
+	private ModeCameras _mode;
 	private bool _partieCommencee;
 	private float _directionBalayage = 1.0f;
 	private float _angleAleatoireCible;
@@ -27,8 +28,8 @@ public partial class CameraSurveillance : Node3D
 		ZoneDetection.BodyEntered += SurCorpsEntre;
 		MinuterieAleatoire.Timeout += ChoisirNouvelAngleAleatoire;
 
-		MenuPrincipal menu = GetParent<MenuPrincipal>();
-		menu.PartieDemarree += SurPartieDemarree;
+		_partie = GetNode<Partie>("%Partie");
+		_partie.PartieDemarree += SurPartieDemarree;
 	}
 
 	public override void _ExitTree()
@@ -36,9 +37,7 @@ public partial class CameraSurveillance : Node3D
 		ZoneDetection.BodyEntered -= SurCorpsEntre;
 		MinuterieAleatoire.Timeout -= ChoisirNouvelAngleAleatoire;
 
-		MenuPrincipal menu = GetParentOrNull<MenuPrincipal>();
-		if (menu != null)
-			menu.PartieDemarree -= SurPartieDemarree;
+		_partie.PartieDemarree -= SurPartieDemarree;
 	}
 
 	public override void _Process(double delta)
@@ -47,30 +46,33 @@ public partial class CameraSurveillance : Node3D
 			return;
 
 		float dt = (float)delta;
-		if (_difficulte == NiveauDifficulte.Difficile)
+		if (_mode == ModeCameras.Balayage)
 			Balayer(dt);
-		else if (_difficulte == NiveauDifficulte.Xtreme)
+		else if (_mode == ModeCameras.Aleatoires)
 			AllerVersAngleAleatoire(dt);
 	}
 
-	private void SurPartieDemarree(int niveauDifficulte, bool estHote)
+	private void SurPartieDemarree(ParametresDifficulte parametres)
 	{
-		_difficulte = (NiveauDifficulte)niveauDifficulte;
+		_mode = parametres.ModeCameras;
 		_partieCommencee = true;
 		ZoneDetection.Monitoring = true;
 		RayonRouge.Show();
 
-		if (_difficulte == NiveauDifficulte.Xtreme)
+		if (_mode == ModeCameras.Aleatoires)
 		{
-			_generateurAleatoire.Randomize();
+			// Même graine chez les deux joueurs : les caméras visent les mêmes angles que chez l'hôte,
+			// qui valide les détections.
+			_generateurAleatoire.Seed = _partie.GraineAleatoire + (ulong)GetIndex();
 			ChoisirNouvelAngleAleatoire();
 		}
 	}
 
 	private void SurCorpsEntre(Node3D corps)
 	{
-		if (corps is Joueur joueur)
-			joueur.Immobilisation.Immobiliser(DureeImmobilisation);
+		// L'hôte valide la détection et l'applique chez les deux joueurs.
+		if (corps is Joueur { EstEnJeu: true } joueur && Multiplayer.IsServer())
+			joueur.Immobilisation.ImmobiliserPourTous(DureeImmobilisation);
 	}
 
 	private void Balayer(float delta)
