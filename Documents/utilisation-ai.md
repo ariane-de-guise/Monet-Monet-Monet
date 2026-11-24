@@ -1074,3 +1074,15 @@ Les projecteurs muraux ont été placés par un script Godot temporaire (supprim
 
 - Vérifier la fluidité sur les ordinateurs de la démonstration (96 lumières, dont 5 avec ombres) ; au besoin, retirer des projecteurs ou les ombres des verrières.
 - Quand les œuvres (#27) seront placées, orienter au besoin certains projecteurs vers elles.
+
+---
+
+## 2026-11-24 — Demande de fusion de feature/hud-cinematiques vers develop (issues #37 et #39)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Git et GitHub CLI.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** pousser `feature/hud-cinematiques` et ouvrir la demande de fusion #57 vers `develop` (HUD, cinématiques et éclairage du musée).
+- **Nature de l'aide :** rédaction de la description de la demande de fusion et publication ; aucun code généré.
+- **Fichiers modifiés :** `Documents/utilisation-ai.md` (cette entrée).
+- **Vérification :** la branche contient `develop` à jour ; `dotnet build` réussit sans avertissement ni erreur avant l'ouverture de la demande.
+- **À valider par l'équipe :** révision par un autre membre ; test en réseau avec deux fenêtres et test de fluidité de l'éclairage avant la fusion.
