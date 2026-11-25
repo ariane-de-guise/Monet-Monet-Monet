@@ -1155,3 +1155,124 @@ Les projecteurs muraux ont été placés par un script Godot temporaire (supprim
 - **Fichiers modifiés :** `Documents/utilisation-ai.md` (l'entrée du test et cette entrée).
 - **Vérification :** la branche contient `develop` à jour ; `dotnet build` réussit sans avertissement ni erreur ; test de la sauvegarde : 39 vérifications réussies.
 - **À valider par l'équipe :** révision par un autre membre et test d'une vraie partie à deux fenêtres avant la fusion.
+
+---
+
+## 2026-11-25 — Œuvres volables : butin, position, vol et retrait de l'inventaire (issue #27)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Godot 4.7.2 sans interface.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** ajouter aux œuvres importées par Laurianne les fonctionnalités du GDD (valeur, poids, vol, retrait de l'inventaire), en suivant les notes de cours (cours 4 : objet à collectionner en Area3D, groupes, propriétés exportées) et le code le plus simple possible ; branche `feature/ajout-oeuvres`.
+- **Nature de l'aide :** code généré et documentation.
+
+### Fichiers créés ou modifiés
+
+- **`Jeu/scripts/Oeuvres/Oeuvre.cs`** (nouveau) : une œuvre est un `Area3D` avec `Nom`, `Valeur` et `Poids` exportés, comme la clé du cours 4 ; elle est disponible tant qu'elle est visible, cachée quand elle est volée et montrée de nouveau quand elle est replacée.
+- **`Jeu/scenes/Oeuvres/oeuvre.tscn`** (nouveau) : scène réutilisable (couche 4 « oeuvres », groupe `oeuvres` pour la future mini-carte, sphère de 0,75 m).
+- **`Jeu/scripts/Oeuvres/IOeuvreVolable.cs`** : ajout de `Nom` et de `Replacer()`.
+- **`Jeu/scripts/Inventaire/Inventaire.cs`** : le nom affiché vient de `Nom` ; une œuvre retirée de l'inventaire est replacée dans le musée chez tous les peers.
+- **`Jeu/scenes/scene_principale.tscn`** : les 25 œuvres deviennent des instances de `oeuvre.tscn` à la même position, avec le modèle `.glb` en enfant `Modele` (même échelle et même rotation qu'avant). Le socle vide reste un décor.
+- **`README.md`** et **`Documents/utilisation-ai.md`** : documentation et cette entrée.
+
+### Valeurs et poids
+
+Le GDD ne les donne pas : ils ont été choisis pour que l'inventaire de 50 lbs force des choix (poids total des 25 œuvres : 368 lbs). Les œuvres réelles valent le plus (La Joconde : 900 000 $, 20 lbs ; Code de Hammurabi : 750 000 $, 40 lbs), les petits objets précieux sont légers (Diamant de Minuit : 500 000 $, 2 lbs) et les fossiles valent peu. Tout se modifie dans l'inspecteur.
+
+### Vérification
+
+`dotnet build` : 0 avertissement, 0 erreur ; import Godot sans erreur. Tests temporaires sans interface (retirés ensuite) avec la vraie scène principale :
+- 25 œuvres dans le groupe `oeuvres`, chacune avec un nom, un modèle et la couche 4 ;
+- chaque œuvre est détectée par la zone de portée d'un joueur placé à 1,2 m devant elle ;
+- avec un hôte ENet : vol du Diamant de Minuit (œuvre cachée, butin 500 000 $, espace 48/50), retrait par le clic droit (œuvre de retour dans le musée, inventaire vide), puis La Joconde volée et le Code de Hammurabi refusé avec « Inventaire plein ».
+
+### À valider par l'équipe
+
+- Les valeurs et les poids, et les noms affichés des deux statues de Vol-au-Vent, du Poisson volant et de Noir profond (absents de la liste du GDD).
+- Tester à deux fenêtres que l'œuvre disparaît et réapparaît chez les deux joueurs.
+- Les modèles n'ont pas de collision : le joueur peut traverser les statues.
+
+---
+
+## 2026-11-25 — Dépôt du butin dans la zone de sortie et valeurs aléatoires des œuvres
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Godot 4.7.2 sans interface.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** pouvoir rapporter les œuvres dans la zone verte de sortie pour les retirer de l'inventaire tout en les gardant dans le butin ; tirer la valeur de chaque œuvre au hasard à chaque partie, avec un poids fixe ; branche `feature/ajout-oeuvres`.
+- **Nature de l'aide :** code généré et documentation.
+
+### Fichiers modifiés
+
+- **`Jeu/scripts/Oeuvres/Oeuvre.cs`** : `Valeur` est remplacée par `ValeurMin` et `ValeurMax` ; au signal `PartieDemarree`, la valeur est tirée (arrondie au millier) avec la graine de la partie plus l'index de l'œuvre, le même patron que `CameraSurveillance`, pour que les deux joueurs aient les mêmes valeurs.
+- **`Jeu/scripts/Joueur/IInventaire.cs`** et **`Jeu/scripts/Inventaire/Inventaire.cs`** : liste des œuvres déposées, `Deposer()`, `Butin` (œuvres déposées et transportées) ; `ValeurTotale` compte tout le butin, `PoidsTotal` seulement les œuvres transportées.
+- **`Jeu/scripts/Partie/Sortie.cs`** : signal `VoleurLocalEntre` ; `Contient` devient public pour la validation par l'hôte.
+- **`Jeu/scripts/Partie/Partie.cs`** : le voleur local qui entre dans la zone avec des œuvres envoie `DemanderDepot` ; l'hôte vérifie la position validée dans la zone, puis `ConfirmerDepot` dépose les œuvres chez tous les peers.
+- **`Jeu/scripts/Cinematiques/ControleurCinematiques.cs`** : le tableau de fin affiche tout le butin, y compris les œuvres déposées.
+- **`Jeu/scenes/scene_principale.tscn`** : chaque œuvre reçoit une plage de la moitié à une fois et demie de son ancienne valeur (ex. Diamant de Minuit : 250 000 $ à 750 000 $).
+- **`README.md`** et **`Documents/utilisation-ai.md`** : documentation et cette entrée.
+
+### Choix
+
+Le butin déposé n'est pas acquis : comme le prévoit le GDD (p. 6 et 8), il ne compte que si le voleur sort du musée avant la fin de la minuterie. Le dépôt sert à libérer de la place pour faire plusieurs allers-retours.
+
+### Vérification
+
+`dotnet build` : 0 avertissement, 0 erreur. Test temporaire sans interface avec un hôte ENet et la vraie scène principale (retiré ensuite) :
+- avec la graine 42, les 25 valeurs sont dans leur plage et égales à celles calculées séparément avec la même graine (donc les mêmes chez l'autre joueur) ;
+- Diamant de Minuit volé : poids 2, butin 731 000 $ ; en entrant à pied dans la zone de sortie, le poids revient à 0 (espace 50/50), le butin reste 731 000 $ et le diamant reste volé.
+
+### À valider par l'équipe
+
+- Les plages de valeur des œuvres.
+- Tester à deux fenêtres le dépôt du client (sa position validée par l'hôte a un léger retard, couvert par la marge de la zone).
+- Aucun message n'annonce encore le dépôt : seuls l'espace de l'inventaire et le HUD changent.
+
+---
+
+## 2026-11-25 — Poids affiché à l'approche d'une œuvre et collision des œuvres
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Godot 4.7.2 sans interface.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** afficher le poids d'une œuvre quand on s'en approche et empêcher de la traverser ; branche `feature/ajout-oeuvres`.
+- **Nature de l'aide :** code généré et documentation.
+
+### Fichiers modifiés
+
+- **`Jeu/scenes/Oeuvres/oeuvre.tscn`** : ajout d'un `StaticBody3D` « Corps » (couche `decor`, boîte propre à chaque instance), d'une zone « Proximite » (sphère de 2,5 m qui détecte la couche `joueurs`) et d'une étiquette `Label3D` cachée, toujours tournée vers la caméra et visible à travers le décor.
+- **`Jeu/scripts/Oeuvres/Oeuvre.cs`** : au démarrage, la boîte englobante des maillages du modèle donne la taille de la collision, le centre de la zone d'interaction et la hauteur de l'étiquette (nom et poids). L'étiquette s'affiche quand le voleur local entre dans la zone de proximité et se cache quand il en sort. Une œuvre volée désactive sa collision, réactivée quand elle est replacée.
+- **`README.md`** et **`Documents/utilisation-ai.md`** : documentation et cette entrée.
+
+### Vérification
+
+`dotnet build` : 0 avertissement, 0 erreur. Tests temporaires sans interface avec la vraie scène principale (retirés ensuite) :
+- les 25 boîtes ont des tailles cohérentes avec les modèles (ex. Vase du Dragon 1,4 × 1,6 × 1,3 m, Joconde 1,5 × 2,2 × 0,45 m) ;
+- l'étiquette « Le Vase du Dragon | 14 lbs » est cachée à 6 m, visible à 1,5 m, puis cachée de nouveau en s'éloignant ;
+- un corps capsule qui avance vers l'œuvre s'arrête au bord de sa boîte, et la traverse une fois l'œuvre volée ;
+- placé au bord de la boîte de chaque œuvre, le joueur l'a toujours à portée (la Grande statue de Vol-au-Vent ne l'était pas avant de centrer la zone d'interaction sur la boîte).
+
+### À valider par l'équipe
+
+- La taille et la position de l'étiquette en jeu (rien n'a été vu à l'écran, seulement testé sans interface).
+- Les boîtes sont alignées sur les axes : une statue tournée à 45° a une boîte un peu plus grande qu'elle.
+
+---
+
+## 2026-11-25 — Documentation des œuvres, de l'inventaire et du dépôt du butin
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** compléter la documentation des fonctionnalités des œuvres, puis commiter ; branche `feature/ajout-oeuvres`.
+- **Nature de l'aide :** documentation ; aucun comportement du jeu modifié.
+
+### Fichiers modifiés
+
+- **`README.md`** : tâches d'Ariane ; effet du clic droit ; lignes `Jeu/scripts/Inventaire/` (absente jusqu'ici) et `Jeu/scenes/Oeuvres/` ; dépôt dans la ligne de `Partie` ; couche `decor` qui comprend les corps des œuvres et paragraphe des couches corrigé (les œuvres bloquent maintenant le joueur) ; retrait et dépôt ajoutés aux actions validées par l'hôte, et valeurs tirées avec la graine commune ; écarts par rapport au GDD (valeurs, poids et étiquette des œuvres, retour à leur place, dépôt du butin).
+- **`Jeu/scripts/Partie/Partie.cs`** et **`Jeu/scripts/Inventaire/InterfaceInventaire.cs`** : commentaires de classe mis à jour (dépôts du butin ; œuvres transportées et butin avec les œuvres déposées).
+- **`Documents/utilisation-ai.md`** : cette entrée.
+
+### Vérification
+
+Relecture du README et des commentaires des scripts touchés par les œuvres ; `dotnet build` : 0 avertissement, 0 erreur.
+
+### À valider par l'équipe
+
+- La première entrée du 2026-11-25 décrit des valeurs fixes : elles sont remplacées par des plages dans l'entrée suivante (dépôt du butin et valeurs aléatoires).

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 /// <summary>
@@ -11,7 +12,9 @@ using Godot;
 /// <item>Le clic droit (<c>retirer_oeuvre</c>) retire l'œuvre sélectionnée, seulement inventaire ouvert.
 /// Comme les autres actions du voleur (<see cref="Interaction"/>), le joueur local envoie une demande ;
 /// l'hôte la valide puis applique le retrait chez tous les peers.</item>
-/// <item><see cref="SignalName.ContenuChange"/> est émis à chaque ajout ou retrait (HUD, issue #37).</item>
+/// <item>Dans la zone de sortie, les œuvres transportées sont déposées : elles restent dans le butin
+/// (<see cref="ValeurTotale"/>) mais libèrent l'espace de l'inventaire.</item>
+/// <item><see cref="SignalName.ContenuChange"/> est émis à chaque ajout, retrait ou dépôt (HUD, issue #37).</item>
 /// </list>
 /// </summary>
 public partial class Inventaire : Node, IInventaire
@@ -22,7 +25,7 @@ public partial class Inventaire : Node, IInventaire
 	/// <param name="oeuvre"> Nœud de l'œuvre, qui implémente <see cref="IOeuvreVolable"/>. </param>
 	[Signal] public delegate void OeuvreAjouteeEventHandler(Node oeuvre);
 
-	/// <summary> Émis chez tous les peers : l'œuvre peut être replacée dans le musée par celui qui l'écoute (issue #27). </summary>
+	/// <summary> Émis chez tous les peers, une fois l'œuvre replacée dans le musée. </summary>
 	[Signal] public delegate void OeuvreRetireeEventHandler(Node oeuvre);
 
 	/// <param name="index"> Index dans <see cref="Oeuvres"/>, ou <see cref="AucuneSelection"/>. </param>
@@ -40,31 +43,18 @@ public partial class Inventaire : Node, IInventaire
 
 	private readonly List<IOeuvreVolable> _oeuvres = new();
 
+	/// <summary> Œuvres mises à l'abri dans la zone de sortie : elles comptent dans le butin, pas dans le poids. </summary>
+	private readonly List<IOeuvreVolable> _oeuvresDeposees = new();
+
 	public IReadOnlyList<IOeuvreVolable> Oeuvres => _oeuvres;
 
-	public int PoidsTotal
-	{
-		get
-		{
-			int total = 0;
-			foreach (IOeuvreVolable oeuvre in _oeuvres)
-				total += oeuvre.Poids;
-			return total;
-		}
-	}
+	public int PoidsTotal => _oeuvres.Sum(oeuvre => oeuvre.Poids);
 
 	public int EspaceRestant => Mathf.Max(0, CapaciteMaximale - PoidsTotal);
 
-	public int ValeurTotale
-	{
-		get
-		{
-			int total = 0;
-			foreach (IOeuvreVolable oeuvre in _oeuvres)
-				total += oeuvre.Valeur;
-			return total;
-		}
-	}
+	public IEnumerable<IOeuvreVolable> Butin => _oeuvresDeposees.Concat(_oeuvres);
+
+	public int ValeurTotale => Butin.Sum(oeuvre => oeuvre.Valeur);
 
 	public int IndexSelectionne { get; private set; } = AucuneSelection;
 
@@ -109,6 +99,13 @@ public partial class Inventaire : Node, IInventaire
 		RpcId(GestionnaireReseau.IdentifiantHote, MethodName.DemanderRetrait, ((Node)_oeuvres[index]).GetPath());
 	}
 
+	/// <summary> Appelé chez tous les peers une fois le dépôt validé par l'hôte (<see cref="Partie"/>). </summary>
+	public void Deposer()
+	{
+		_oeuvresDeposees.AddRange(_oeuvres);
+		Vider();
+	}
+
 	public void Vider()
 	{
 		if (_oeuvres.Count == 0) return;
@@ -128,7 +125,7 @@ public partial class Inventaire : Node, IInventaire
 
 	public void Fermer() => ChangerOuverture(false);
 
-	public static string NomOeuvre(IOeuvreVolable oeuvre) => ((Node)oeuvre).Name;
+	public static string NomOeuvre(IOeuvreVolable oeuvre) => oeuvre.Nom;
 
 	// ----- Validation par l'hôte -----
 
@@ -159,6 +156,7 @@ public partial class Inventaire : Node, IInventaire
 		IOeuvreVolable retiree = _oeuvres[index];
 		_oeuvres.RemoveAt(index);
 		AjusterSelectionApresRetrait(index);
+		retiree.Replacer();
 
 		EmitSignal(SignalName.OeuvreRetiree, (Node)retiree);
 		EmitSignal(SignalName.ContenuChange);
