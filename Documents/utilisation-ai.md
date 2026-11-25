@@ -1190,3 +1190,38 @@ Le GDD ne les donne pas : ils ont été choisis pour que l'inventaire de 50 lbs 
 - Les valeurs et les poids, et les noms affichés des deux statues de Vol-au-Vent, du Poisson volant et de Noir profond (absents de la liste du GDD).
 - Tester à deux fenêtres que l'œuvre disparaît et réapparaît chez les deux joueurs.
 - Les modèles n'ont pas de collision : le joueur peut traverser les statues.
+
+---
+
+## 2026-11-25 — Dépôt du butin dans la zone de sortie et valeurs aléatoires des œuvres
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Godot 4.7.2 sans interface.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** pouvoir rapporter les œuvres dans la zone verte de sortie pour les retirer de l'inventaire tout en les gardant dans le butin ; tirer la valeur de chaque œuvre au hasard à chaque partie, avec un poids fixe ; branche `feature/ajout-oeuvres`.
+- **Nature de l'aide :** code généré et documentation.
+
+### Fichiers modifiés
+
+- **`Jeu/scripts/Oeuvres/Oeuvre.cs`** : `Valeur` est remplacée par `ValeurMin` et `ValeurMax` ; au signal `PartieDemarree`, la valeur est tirée (arrondie au millier) avec la graine de la partie plus l'index de l'œuvre, le même patron que `CameraSurveillance`, pour que les deux joueurs aient les mêmes valeurs.
+- **`Jeu/scripts/Joueur/IInventaire.cs`** et **`Jeu/scripts/Inventaire/Inventaire.cs`** : liste des œuvres déposées, `Deposer()`, `Butin` (œuvres déposées et transportées) ; `ValeurTotale` compte tout le butin, `PoidsTotal` seulement les œuvres transportées.
+- **`Jeu/scripts/Partie/Sortie.cs`** : signal `VoleurLocalEntre` ; `Contient` devient public pour la validation par l'hôte.
+- **`Jeu/scripts/Partie/Partie.cs`** : le voleur local qui entre dans la zone avec des œuvres envoie `DemanderDepot` ; l'hôte vérifie la position validée dans la zone, puis `ConfirmerDepot` dépose les œuvres chez tous les peers.
+- **`Jeu/scripts/Cinematiques/ControleurCinematiques.cs`** : le tableau de fin affiche tout le butin, y compris les œuvres déposées.
+- **`Jeu/scenes/scene_principale.tscn`** : chaque œuvre reçoit une plage de la moitié à une fois et demie de son ancienne valeur (ex. Diamant de Minuit : 250 000 $ à 750 000 $).
+- **`README.md`** et **`Documents/utilisation-ai.md`** : documentation et cette entrée.
+
+### Choix
+
+Le butin déposé n'est pas acquis : comme le prévoit le GDD (p. 6 et 8), il ne compte que si le voleur sort du musée avant la fin de la minuterie. Le dépôt sert à libérer de la place pour faire plusieurs allers-retours.
+
+### Vérification
+
+`dotnet build` : 0 avertissement, 0 erreur. Test temporaire sans interface avec un hôte ENet et la vraie scène principale (retiré ensuite) :
+- avec la graine 42, les 25 valeurs sont dans leur plage et égales à celles calculées séparément avec la même graine (donc les mêmes chez l'autre joueur) ;
+- Diamant de Minuit volé : poids 2, butin 731 000 $ ; en entrant à pied dans la zone de sortie, le poids revient à 0 (espace 50/50), le butin reste 731 000 $ et le diamant reste volé.
+
+### À valider par l'équipe
+
+- Les plages de valeur des œuvres.
+- Tester à deux fenêtres le dépôt du client (sa position validée par l'hôte a un léger retard, couvert par la marge de la zone).
+- Aucun message n'annonce encore le dépôt : seuls l'espace de l'inventaire et le HUD changent.

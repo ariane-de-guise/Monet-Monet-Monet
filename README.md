@@ -90,9 +90,17 @@ aussi détecter un StaticBody3D ; avec Jolt, une telle zone doit rester `monitor
 
 Chaque œuvre de `scene_principale.tscn` est une instance de `oeuvre.tscn` placée à son
 emplacement, avec le modèle `.glb` en enfant (`Modele`, qui porte l'échelle et la rotation). Son
-nom affiché, sa valeur et son poids sont des propriétés exportées, modifiables dans l'inspecteur.
-Volée, l'œuvre est cachée ; retirée de l'inventaire (clic droit), elle revient à sa place, chez
-tous les peers. Le socle vide (`24_socle_vide`) est un décor et ne se vole pas.
+nom affiché, sa plage de valeur (`ValeurMin`, `ValeurMax`) et son poids sont des propriétés
+exportées, modifiables dans l'inspecteur. Au départ de chaque partie, la valeur est tirée dans sa
+plage avec la graine de la partie, comme les caméras aléatoires : les deux joueurs voient donc la
+même valeur. Le poids ne change pas. Volée, l'œuvre est cachée ; retirée de l'inventaire (clic
+droit), elle revient à sa place, chez tous les peers. Le socle vide (`24_socle_vide`) est un décor
+et ne se vole pas.
+
+En revenant dans la zone de sortie (le rectangle vert), le voleur dépose les œuvres qu'il
+transporte : elles restent dans son butin, mais ne pèsent plus dans son inventaire. Il peut ainsi
+repartir voler d'autres œuvres. L'hôte valide le dépôt (`Partie.DemanderDepot`). Comme le veut le
+GDD, le butin, déposé ou non, ne compte que si le voleur sort du musée avant la fin de la minuterie.
 
 ### Affichage
 

@@ -105,7 +105,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 [node name="17_le_vase_du_dragon" parent="Oeuvres" unique_id=167825208 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.26964, 0, -6.956419)
 Nom = "Le Vase du Dragon"
-Valeur = 220000
+ValeurMin = 110000
+ValeurMax = 330000
 Poids = 14
 
 [node name="Modele" parent="Oeuvres/17_le_vase_du_dragon" instance=ExtResource("2_s2v6q")]
@@ -114,7 +115,8 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
 [node name="10_danse_des_etoiles" parent="Oeuvres" unique_id=363213121 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8950586, 2.136661, -7.5242367)
 Nom = "Danse des étoiles"
-Valeur = 180000
+ValeurMin = 90000
+ValeurMax = 270000
 Poids = 12
 
 [node name="Modele" parent="Oeuvres/10_danse_des_etoiles" instance=ExtResource("3_b4dhn")]
@@ -123,7 +125,8 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0
 [node name="07_le_grand_chien_dor" parent="Oeuvres" unique_id=1922674168 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.929488, 0, 6.6880274)
 Nom = "Le Grand Chien d'Or"
-Valeur = 200000
+ValeurMin = 100000
+ValeurMax = 300000
 Poids = 18
 
 [node name="Modele" parent="Oeuvres/07_le_grand_chien_dor" instance=ExtResource("4_xncx1")]
@@ -132,7 +135,8 @@ transform = Transform3D(-2, 0, -1.7484555e-07, 0, 2, 0, 1.7484555e-07, 0, -2, 0,
 [node name="06_statue_du_chat_dor" parent="Oeuvres" unique_id=1950346042 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.237465, 0, -3.078929)
 Nom = "Statue du Chat d'Or"
-Valeur = 150000
+ValeurMin = 75000
+ValeurMax = 225000
 Poids = 10
 
 [node name="Modele" parent="Oeuvres/06_statue_du_chat_dor" instance=ExtResource("5_yjooo")]
@@ -141,7 +145,8 @@ transform = Transform3D(-1.09278474e-07, 0, -2.5, 0, 2.5, 0, 2.5, 0, -1.09278474
 [node name="03_le_code_de_hammurabi" parent="Oeuvres" unique_id=1391721279 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25239903, -0.036262512, -18.358824)
 Nom = "Le Code de Hammurabi"
-Valeur = 750000
+ValeurMin = 375000
+ValeurMax = 1125000
 Poids = 40
 
 [node name="Modele" parent="Oeuvres/03_le_code_de_hammurabi" instance=ExtResource("6_funb5")]
@@ -150,7 +155,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 [node name="01_la_joconde" parent="Oeuvres" unique_id=1169015892 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.604273, 1.9266192, -16.641766)
 Nom = "La Joconde"
-Valeur = 900000
+ValeurMin = 450000
+ValeurMax = 1350000
 Poids = 20
 
 [node name="Modele" parent="Oeuvres/01_la_joconde" instance=ExtResource("7_ebk1q")]
@@ -159,7 +165,8 @@ transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
 [node name="01_statue_de_vol_au_vent" parent="Oeuvres" unique_id=8726303 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.090264, 0, -0.9214437)
 Nom = "Grande statue de Vol-au-Vent"
-Valeur = 400000
+ValeurMin = 200000
+ValeurMax = 600000
 Poids = 35
 
 [node name="Modele" parent="Oeuvres/01_statue_de_vol_au_vent" instance=ExtResource("8_tssxy")]
@@ -168,7 +175,8 @@ transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0)
 [node name="04_statue_de_vol_vent" parent="Oeuvres" unique_id=1824751488 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4865327, 0, -3.62327)
 Nom = "Statue de Vol-au-Vent"
-Valeur = 250000
+ValeurMin = 125000
+ValeurMax = 375000
 Poids = 20
 
 [node name="Modele" parent="Oeuvres/04_statue_de_vol_vent" instance=ExtResource("9_v2j4k")]
@@ -177,7 +185,8 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
 [node name="05_le_petit_cheval_dor" parent="Oeuvres" unique_id=1454998415 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.3293, 0, -3.3571997)
 Nom = "Le Petit Cheval d'Or"
-Valeur = 120000
+ValeurMin = 60000
+ValeurMax = 180000
 Poids = 8
 
 [node name="Modele" parent="Oeuvres/05_le_petit_cheval_dor" instance=ExtResource("10_2oebd")]
@@ -186,7 +195,8 @@ transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0)
 [node name="08_la_sourie_dor" parent="Oeuvres" unique_id=905870851 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.209595, 0, 1.5253264)
 Nom = "La Sourie d'Or"
-Valeur = 80000
+ValeurMin = 40000
+ValeurMax = 120000
 Poids = 4
 
 [node name="Modele" parent="Oeuvres/08_la_sourie_dor" instance=ExtResource("11_60f6v")]
@@ -195,7 +205,8 @@ transform = Transform3D(-3.059797e-07, 0, -7, 0, 7, 0, 7, 0, -3.059797e-07, 0, 0
 [node name="09_le_serpent_dor" parent="Oeuvres" unique_id=707959891 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.877832, 0, 6.463087)
 Nom = "Le Serpent d'Or"
-Valeur = 110000
+ValeurMin = 55000
+ValeurMax = 165000
 Poids = 6
 
 [node name="Modele" parent="Oeuvres/09_le_serpent_dor" instance=ExtResource("12_woptd")]
@@ -204,7 +215,8 @@ transform = Transform3D(-1.6069691, 0, -1.9151111, 0, 2.5, 0, 1.9151111, 0, -1.6
 [node name="11_la_chambre_oubliee" parent="Oeuvres" unique_id=1636478888 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8639507, 1.5131226, -16.631565)
 Nom = "La Chambre oubliée"
-Valeur = 140000
+ValeurMin = 70000
+ValeurMax = 210000
 Poids = 12
 
 [node name="Modele" parent="Oeuvres/11_la_chambre_oubliee" instance=ExtResource("13_cn4ug")]
@@ -213,7 +225,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 [node name="12_un_hiver_sans_fin" parent="Oeuvres" unique_id=50389738 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4323425, 1.788143, -7.6208744)
 Nom = "Un hiver sans fin"
-Valeur = 160000
+ValeurMin = 80000
+ValeurMax = 240000
 Poids = 12
 
 [node name="Modele" parent="Oeuvres/12_un_hiver_sans_fin" instance=ExtResource("14_28rlv")]
@@ -222,7 +235,8 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0
 [node name="13_horloge_du_temps" parent="Oeuvres" unique_id=977909812 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2465703, 0, -11.299925)
 Nom = "Horloge du Temps"
-Valeur = 300000
+ValeurMin = 150000
+ValeurMax = 450000
 Poids = 25
 
 [node name="Modele" parent="Oeuvres/13_horloge_du_temps" instance=ExtResource("15_xit53")]
@@ -231,7 +245,8 @@ transform = Transform3D(-0.7500001, 0, 1.299038, 0, 1.5, 0, -1.299038, 0, -0.750
 [node name="14_la_couronne_des_rois" parent="Oeuvres" unique_id=1462173224 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.32858, 0, -15.727489)
 Nom = "La Couronne des Rois"
-Valeur = 450000
+ValeurMin = 225000
+ValeurMax = 675000
 Poids = 10
 
 [node name="Modele" parent="Oeuvres/14_la_couronne_des_rois" instance=ExtResource("16_msasa")]
@@ -240,7 +255,8 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
 [node name="15_le_diamant_de_minuit" parent="Oeuvres" unique_id=1421918731 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.295314, 0, -6.8125515)
 Nom = "Le Diamant de Minuit"
-Valeur = 500000
+ValeurMin = 250000
+ValeurMax = 750000
 Poids = 2
 
 [node name="Modele" parent="Oeuvres/15_le_diamant_de_minuit" instance=ExtResource("17_d3u0a")]
@@ -249,7 +265,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 [node name="16_le_masque_du_pharaon" parent="Oeuvres" unique_id=1281421998 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45538, 0, -15.549873)
 Nom = "Le Masque du Pharaon"
-Valeur = 350000
+ValeurMin = 175000
+ValeurMax = 525000
 Poids = 15
 
 [node name="Modele" parent="Oeuvres/16_le_masque_du_pharaon" instance=ExtResource("18_370sr")]
@@ -258,7 +275,8 @@ transform = Transform3D(-6.556708e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.556708e-08
 [node name="18_dent_de_megalodon_geante" parent="Oeuvres" unique_id=1410914027 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.103424, 0, 4.9257317)
 Nom = "Dent de Mégalodon géante"
-Valeur = 60000
+ValeurMin = 30000
+ValeurMax = 90000
 Poids = 5
 
 [node name="Modele" parent="Oeuvres/18_dent_de_megalodon_geante" instance=ExtResource("19_k6p5t")]
@@ -267,7 +285,8 @@ transform = Transform3D(2.1213202, 0, 2.1213202, 0, 3, 0, -2.1213202, 0, 2.12132
 [node name="19_hache_en_pierre_ancienne" parent="Oeuvres" unique_id=595465988 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5435214, 0, 7.4002724)
 Nom = "Hache en pierre ancienne"
-Valeur = 40000
+ValeurMin = 20000
+ValeurMax = 60000
 Poids = 6
 
 [node name="Modele" parent="Oeuvres/19_hache_en_pierre_ancienne" instance=ExtResource("20_3887e")]
@@ -276,7 +295,8 @@ transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70
 [node name="21_empreinte_de_dinosaure_fossilisee" parent="Oeuvres" unique_id=1335803349 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.494489, 1.4657986, 2.9745278)
 Nom = "Empreinte de dinosaure fossilisée"
-Valeur = 90000
+ValeurMin = 45000
+ValeurMax = 135000
 Poids = 30
 
 [node name="Modele" parent="Oeuvres/21_empreinte_de_dinosaure_fossilisee" instance=ExtResource("21_acppw")]
@@ -285,7 +305,8 @@ transform = Transform3D(-1, 8.742278e-08, 0, -2.1359317e-09, -0.02443221, 0.9997
 [node name="22_la_defense_du_mammouth_royal" parent="Oeuvres" unique_id=358209339 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.804783, 0, 5.7502074)
 Nom = "La Défense du Mammouth Royal"
-Valeur = 130000
+ValeurMin = 65000
+ValeurMax = 195000
 Poids = 28
 
 [node name="Modele" parent="Oeuvres/22_la_defense_du_mammouth_royal" instance=ExtResource("22_vhuyd")]
@@ -294,7 +315,8 @@ transform = Transform3D(-8.742278e-08, 0, 2, 0, 2, 0, -2, 0, -8.742278e-08, 0, 0
 [node name="20_petit_os_fossilise" parent="Oeuvres" unique_id=13642964 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.267635, 1.4044583, 2.9941907)
 Nom = "Petit os fossilisé"
-Valeur = 20000
+ValeurMin = 10000
+ValeurMax = 30000
 Poids = 2
 
 [node name="Modele" parent="Oeuvres/20_petit_os_fossilise" instance=ExtResource("23_gi11u")]
@@ -306,7 +328,8 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20.3
 [node name="25_poisson_volant" parent="Oeuvres" unique_id=1874222549 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.412209, 1.6091911, -5.3284764)
 Nom = "Le Poisson volant"
-Valeur = 120000
+ValeurMin = 60000
+ValeurMax = 180000
 Poids = 12
 
 [node name="Modele" parent="Oeuvres/25_poisson_volant" instance=ExtResource("25_h546x")]
@@ -315,7 +338,8 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0
 [node name="23_la_grotte_oublie" parent="Oeuvres" unique_id=110517651 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.120708, 1.4846678, 7.518613)
 Nom = "La Grotte oubliée"
-Valeur = 100000
+ValeurMin = 50000
+ValeurMax = 150000
 Poids = 10
 
 [node name="Modele" parent="Oeuvres/23_la_grotte_oublie" instance=ExtResource("26_mp2nk")]
@@ -324,7 +348,8 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0
 [node name="26_noir_profond" parent="Oeuvres" unique_id=1088077721 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.21111, 1.6314955, -11.128218)
 Nom = "Noir profond"
-Valeur = 110000
+ValeurMin = 55000
+ValeurMax = 165000
 Poids = 12
 
 [node name="Modele" parent="Oeuvres/26_noir_profond" instance=ExtResource("27_v3rja")]

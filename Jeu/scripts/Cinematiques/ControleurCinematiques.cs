@@ -62,7 +62,7 @@ public partial class ControleurCinematiques : Node3D
 
 		Joueur voleur = _voleurLocal;
 		if (sorti)
-			Enchainer(() => Victoire.Jouer(voleur.CreerDoublure(), voleur.InventaireJoueur?.Oeuvres ?? [], valeurButin));
+			Enchainer(() => Victoire.Jouer(voleur.CreerDoublure(), voleur.InventaireJoueur?.Butin ?? [], valeurButin));
 		else if (resultat != ResultatPartie.Victoire)
 			Enchainer(Echec.Jouer);
 	}
