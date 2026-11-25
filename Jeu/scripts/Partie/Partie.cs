@@ -3,7 +3,7 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// Déroulement de la partie (GDD p. 5-8) : départ, minuterie, sorties et résultat. L'hôte décide et
+/// Déroulement de la partie (GDD p. 5-8) : départ, minuterie, dépôts du butin, sorties et résultat. L'hôte décide et
 /// annonce chaque décision par RPC ; les deux joueurs émettent ensuite les mêmes signaux.
 /// </summary>
 public partial class Partie : Node

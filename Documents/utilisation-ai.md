@@ -1253,3 +1253,26 @@ Le butin déposé n'est pas acquis : comme le prévoit le GDD (p. 6 et 8), il ne
 
 - La taille et la position de l'étiquette en jeu (rien n'a été vu à l'écran, seulement testé sans interface).
 - Les boîtes sont alignées sur les axes : une statue tournée à 45° a une boîte un peu plus grande qu'elle.
+
+---
+
+## 2026-11-25 — Documentation des œuvres, de l'inventaire et du dépôt du butin
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** compléter la documentation des fonctionnalités des œuvres, puis commiter ; branche `feature/ajout-oeuvres`.
+- **Nature de l'aide :** documentation ; aucun comportement du jeu modifié.
+
+### Fichiers modifiés
+
+- **`README.md`** : tâches d'Ariane ; effet du clic droit ; lignes `Jeu/scripts/Inventaire/` (absente jusqu'ici) et `Jeu/scenes/Oeuvres/` ; dépôt dans la ligne de `Partie` ; couche `decor` qui comprend les corps des œuvres et paragraphe des couches corrigé (les œuvres bloquent maintenant le joueur) ; retrait et dépôt ajoutés aux actions validées par l'hôte, et valeurs tirées avec la graine commune ; écarts par rapport au GDD (valeurs, poids et étiquette des œuvres, retour à leur place, dépôt du butin).
+- **`Jeu/scripts/Partie/Partie.cs`** et **`Jeu/scripts/Inventaire/InterfaceInventaire.cs`** : commentaires de classe mis à jour (dépôts du butin ; œuvres transportées et butin avec les œuvres déposées).
+- **`Documents/utilisation-ai.md`** : cette entrée.
+
+### Vérification
+
+Relecture du README et des commentaires des scripts touchés par les œuvres ; `dotnet build` : 0 avertissement, 0 erreur.
+
+### À valider par l'équipe
+
+- La première entrée du 2026-11-25 décrit des valeurs fixes : elles sont remplacées par des plages dans l'entrée suivante (dépôt du butin et valeurs aléatoires).
