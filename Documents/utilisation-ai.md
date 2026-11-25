@@ -1225,3 +1225,31 @@ Le butin déposé n'est pas acquis : comme le prévoit le GDD (p. 6 et 8), il ne
 - Les plages de valeur des œuvres.
 - Tester à deux fenêtres le dépôt du client (sa position validée par l'hôte a un léger retard, couvert par la marge de la zone).
 - Aucun message n'annonce encore le dépôt : seuls l'espace de l'inventaire et le HUD changent.
+
+---
+
+## 2026-11-25 — Poids affiché à l'approche d'une œuvre et collision des œuvres
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Godot 4.7.2 sans interface.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** afficher le poids d'une œuvre quand on s'en approche et empêcher de la traverser ; branche `feature/ajout-oeuvres`.
+- **Nature de l'aide :** code généré et documentation.
+
+### Fichiers modifiés
+
+- **`Jeu/scenes/Oeuvres/oeuvre.tscn`** : ajout d'un `StaticBody3D` « Corps » (couche `decor`, boîte propre à chaque instance), d'une zone « Proximite » (sphère de 2,5 m qui détecte la couche `joueurs`) et d'une étiquette `Label3D` cachée, toujours tournée vers la caméra et visible à travers le décor.
+- **`Jeu/scripts/Oeuvres/Oeuvre.cs`** : au démarrage, la boîte englobante des maillages du modèle donne la taille de la collision, le centre de la zone d'interaction et la hauteur de l'étiquette (nom et poids). L'étiquette s'affiche quand le voleur local entre dans la zone de proximité et se cache quand il en sort. Une œuvre volée désactive sa collision, réactivée quand elle est replacée.
+- **`README.md`** et **`Documents/utilisation-ai.md`** : documentation et cette entrée.
+
+### Vérification
+
+`dotnet build` : 0 avertissement, 0 erreur. Tests temporaires sans interface avec la vraie scène principale (retirés ensuite) :
+- les 25 boîtes ont des tailles cohérentes avec les modèles (ex. Vase du Dragon 1,4 × 1,6 × 1,3 m, Joconde 1,5 × 2,2 × 0,45 m) ;
+- l'étiquette « Le Vase du Dragon | 14 lbs » est cachée à 6 m, visible à 1,5 m, puis cachée de nouveau en s'éloignant ;
+- un corps capsule qui avance vers l'œuvre s'arrête au bord de sa boîte, et la traverse une fois l'œuvre volée ;
+- placé au bord de la boîte de chaque œuvre, le joueur l'a toujours à portée (la Grande statue de Vol-au-Vent ne l'était pas avant de centrer la zone d'interaction sur la boîte).
+
+### À valider par l'équipe
+
+- La taille et la position de l'étiquette en jeu (rien n'a été vu à l'écran, seulement testé sans interface).
+- Les boîtes sont alignées sur les axes : une statue tournée à 45° a une boîte un peu plus grande qu'elle.

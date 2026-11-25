@@ -2,10 +2,12 @@ using Godot;
 
 /// <summary>
 /// Œuvre à voler (GDD, Liste des œuvres p. 13), comme la clé à collectionner du cours 4 : un Area3D
-/// que le joueur traverse, avec ses données en propriétés exportées. Le modèle 3D est un enfant.
+/// avec ses données en propriétés exportées. Le modèle 3D est l'enfant « Modele ».
 /// <list type="bullet">
 /// <item><see cref="Interaction"/> la détecte par la couche « oeuvres », et l'hôte valide le vol.</item>
-/// <item>Volée, elle est cachée plutôt que libérée : retirée de l'inventaire, elle revient à sa place.</item>
+/// <item>Un corps statique (couche « decor ») empêche de la traverser ; sa boîte est celle du modèle.</item>
+/// <item>Quand le voleur local s'approche, une étiquette affiche son nom et son poids.</item>
+/// <item>Volée, elle est cachée et ne bloque plus le passage : retirée de l'inventaire, elle revient à sa place.</item>
 /// <item>Sa valeur est tirée au hasard à chaque partie, avec la graine de la partie : les deux joueurs
 /// obtiennent donc la même valeur, comme les caméras aléatoires. Le poids ne change pas.</item>
 /// </list>
@@ -16,10 +18,19 @@ public partial class Oeuvre : Area3D, IOeuvreVolable
 	/// <summary> Les valeurs tirées sont arrondies au millier. </summary>
 	private const int Arrondi = 1000;
 
+	/// <summary> Espace entre le haut du modèle et l'étiquette. </summary>
+	private const float MargeEtiquette = 0.3f;
+
 	[Export] public string Nom { get; set; } = "";
 	[Export(PropertyHint.Range, "0,1000000000,1000,suffix:$")] public int ValeurMin { get; set; } = 1000;
 	[Export(PropertyHint.Range, "0,1000000000,1000,suffix:$")] public int ValeurMax { get; set; } = 1000;
 	[Export(PropertyHint.Range, "1,50,1,suffix:lbs")] public int Poids { get; set; } = 1;
+
+	[ExportGroup("Composants")]
+	[Export] public CollisionShape3D FormeInteraction { get; set; } = null!;
+	[Export] public CollisionShape3D FormeCorps { get; set; } = null!;
+	[Export] public Label3D Etiquette { get; set; } = null!;
+	[Export] public Area3D Proximite { get; set; } = null!;
 
 	public int Valeur { get; private set; }
 
@@ -32,15 +43,60 @@ public partial class Oeuvre : Area3D, IOeuvreVolable
 	public override void _Ready()
 	{
 		Valeur = ValeurMin;
+		AjusterAuModele();
+		Etiquette.Text = $"{Nom}\n{Poids} lbs";
+
+		Proximite.BodyEntered += SurCorpsEntre;
+		Proximite.BodyExited += SurCorpsSorti;
 		_partie = GetNode<Partie>("%Partie");
 		_partie.PartieDemarree += SurPartieDemarree;
 	}
 
 	public override void _ExitTree() => _partie.PartieDemarree -= SurPartieDemarree;
 
-	public void Retirer() => Hide();
+	public void Retirer()
+	{
+		Hide();
+		FormeCorps.SetDeferred(CollisionShape3D.PropertyName.Disabled, true);
+	}
 
-	public void Replacer() => Show();
+	public void Replacer()
+	{
+		Etiquette.Hide();
+		Show();
+		FormeCorps.SetDeferred(CollisionShape3D.PropertyName.Disabled, false);
+	}
+
+	/// <summary> Boîte de collision, zone d'interaction et étiquette placées d'après la taille du modèle. </summary>
+	private void AjusterAuModele()
+	{
+		Aabb boite = new();
+		bool premiere = true;
+		foreach (Node noeud in GetNode("Modele").FindChildren("*", nameof(MeshInstance3D)))
+		{
+			var maillage = (MeshInstance3D)noeud;
+			Aabb locale = GlobalTransform.AffineInverse() * maillage.GlobalTransform * maillage.GetAabb();
+			boite = premiere ? locale : boite.Merge(locale);
+			premiere = false;
+		}
+
+		((BoxShape3D)FormeCorps.Shape).Size = boite.Size;
+		FormeCorps.Position = boite.GetCenter();
+		FormeInteraction.Position = boite.GetCenter();
+		Etiquette.Position = new Vector3(boite.GetCenter().X, boite.End.Y + MargeEtiquette, boite.GetCenter().Z);
+	}
+
+	private void SurCorpsEntre(Node3D corps)
+	{
+		if (corps is Joueur joueur && joueur.IsMultiplayerAuthority())
+			Etiquette.Show();
+	}
+
+	private void SurCorpsSorti(Node3D corps)
+	{
+		if (corps is Joueur joueur && joueur.IsMultiplayerAuthority())
+			Etiquette.Hide();
+	}
 
 	private void SurPartieDemarree(ParametresDifficulte parametres)
 	{

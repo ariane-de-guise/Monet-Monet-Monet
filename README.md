@@ -93,7 +93,10 @@ emplacement, avec le modèle `.glb` en enfant (`Modele`, qui porte l'échelle et
 nom affiché, sa plage de valeur (`ValeurMin`, `ValeurMax`) et son poids sont des propriétés
 exportées, modifiables dans l'inspecteur. Au départ de chaque partie, la valeur est tirée dans sa
 plage avec la graine de la partie, comme les caméras aléatoires : les deux joueurs voient donc la
-même valeur. Le poids ne change pas. Volée, l'œuvre est cachée ; retirée de l'inventaire (clic
+même valeur. Le poids ne change pas. Quand le voleur local s'approche à moins de 2,5 m, une
+étiquette affiche le nom et le poids de l'œuvre. Un corps statique (couche `decor`), dont la boîte
+est calculée d'après le modèle au démarrage, empêche de traverser l'œuvre ; la zone d'interaction est
+centrée sur cette boîte. Volée, l'œuvre est cachée et ne bloque plus le passage ; retirée de l'inventaire (clic
 droit), elle revient à sa place, chez tous les peers. Le socle vide (`24_socle_vide`) est un décor
 et ne se vole pas.
 
