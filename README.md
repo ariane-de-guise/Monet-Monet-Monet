@@ -63,7 +63,7 @@ Instances** et mettre **2** ; F5 ouvre alors deux fenêtres. Héberger dans l'un
 | `Jeu/scripts/Reseau/` | Connexion ENet (`GestionnaireReseau`, Autoload), apparition des voleurs (`ApparitionJoueurs`) et position validée par l'hôte (`PositionValidee`) |
 | `Jeu/scripts/Partie/` | Déroulement de la partie (`Partie`) : départ, minuterie, sortie, résultat ; niveaux de difficulté |
 | `Jeu/scripts/Joueur/Interaction.cs` | Clic gauche : pousser un joueur ou voler une œuvre, validé par l'hôte |
-| `Jeu/scripts/Oeuvres/` | Contrat `IOeuvreVolable` des œuvres que le clic gauche peut voler |
+| `Jeu/scripts/Oeuvres/` | `Oeuvre` (Area3D avec nom, valeur et poids) et son contrat `IOeuvreVolable` ; scène `Jeu/scenes/Oeuvres/oeuvre.tscn` |
 | `Jeu/scripts/Interface/` | HUD (`InterfacePartie` : minuterie, butin, espace libre, immobilisation, emplacement de la mini-carte), invite de sortie (« Appuie sur F… ») et bandeau de sortie et de fin de partie |
 | `Jeu/scripts/Cinematiques/` | État du jeu local (`GestionnaireJeu`, Autoload : jeu ou cinématique), composant dédié `ControleurCinematiques` et cinématiques : corde (descente et remontée), victoire (danse sur l'étoile et tableau du butin), échec (gyrophares et prison) |
 | `Jeu/scenes/Musee/` | Éclairage du musée : verrières, projecteurs sur rail et plafonniers, placés salle par salle (`eclairage_musee.tscn`) |
@@ -81,9 +81,18 @@ Instances** et mettre **2** ; F5 ouvre alors deux fenêtres. Héberger dans l'un
 | 3 | `gardes` | Gardes de sécurité |
 | 4 | `oeuvres` | Œuvres volables, détectées par la zone de portée du clic gauche |
 
-Le réglage `physics/jolt_physics_3d/simulation/areas_detect_static_bodies` est activé pour que les
-zones (Area3D) détectent les œuvres en StaticBody3D. Avec Jolt, une zone qui doit détecter des
-StaticBody3D doit aussi rester `monitorable`.
+Les œuvres sont des Area3D (scène `oeuvre.tscn`, couche 4, groupe `oeuvres`) : la zone de portée
+du joueur les détecte sans qu'elles le bloquent. Le réglage
+`physics/jolt_physics_3d/simulation/areas_detect_static_bodies` reste activé pour qu'une zone puisse
+aussi détecter un StaticBody3D ; avec Jolt, une telle zone doit rester `monitorable`.
+
+### Œuvres
+
+Chaque œuvre de `scene_principale.tscn` est une instance de `oeuvre.tscn` placée à son
+emplacement, avec le modèle `.glb` en enfant (`Modele`, qui porte l'échelle et la rotation). Son
+nom affiché, sa valeur et son poids sont des propriétés exportées, modifiables dans l'inspecteur.
+Volée, l'œuvre est cachée ; retirée de l'inventaire (clic droit), elle revient à sa place, chez
+tous les peers. Le socle vide (`24_socle_vide`) est un décor et ne se vole pas.
 
 ### Affichage
 

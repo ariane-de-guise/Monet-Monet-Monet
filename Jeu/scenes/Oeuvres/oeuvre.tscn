@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Oeuvres/Oeuvre.cs" id="1_oeuvre"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_oeuvre"]
+radius = 0.75
+
+[node name="Oeuvre" type="Area3D" groups=["oeuvres"]]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_oeuvre")
+
+[node name="Forme" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_oeuvre")

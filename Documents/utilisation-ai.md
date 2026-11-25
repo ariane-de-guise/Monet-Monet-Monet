@@ -1155,3 +1155,38 @@ Les projecteurs muraux ont été placés par un script Godot temporaire (supprim
 - **Fichiers modifiés :** `Documents/utilisation-ai.md` (l'entrée du test et cette entrée).
 - **Vérification :** la branche contient `develop` à jour ; `dotnet build` réussit sans avertissement ni erreur ; test de la sauvegarde : 39 vérifications réussies.
 - **À valider par l'équipe :** révision par un autre membre et test d'une vraie partie à deux fenêtres avant la fusion.
+
+---
+
+## 2026-11-25 — Œuvres volables : butin, position, vol et retrait de l'inventaire (issue #27)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Godot 4.7.2 sans interface.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** ajouter aux œuvres importées par Laurianne les fonctionnalités du GDD (valeur, poids, vol, retrait de l'inventaire), en suivant les notes de cours (cours 4 : objet à collectionner en Area3D, groupes, propriétés exportées) et le code le plus simple possible ; branche `feature/ajout-oeuvres`.
+- **Nature de l'aide :** code généré et documentation.
+
+### Fichiers créés ou modifiés
+
+- **`Jeu/scripts/Oeuvres/Oeuvre.cs`** (nouveau) : une œuvre est un `Area3D` avec `Nom`, `Valeur` et `Poids` exportés, comme la clé du cours 4 ; elle est disponible tant qu'elle est visible, cachée quand elle est volée et montrée de nouveau quand elle est replacée.
+- **`Jeu/scenes/Oeuvres/oeuvre.tscn`** (nouveau) : scène réutilisable (couche 4 « oeuvres », groupe `oeuvres` pour la future mini-carte, sphère de 0,75 m).
+- **`Jeu/scripts/Oeuvres/IOeuvreVolable.cs`** : ajout de `Nom` et de `Replacer()`.
+- **`Jeu/scripts/Inventaire/Inventaire.cs`** : le nom affiché vient de `Nom` ; une œuvre retirée de l'inventaire est replacée dans le musée chez tous les peers.
+- **`Jeu/scenes/scene_principale.tscn`** : les 25 œuvres deviennent des instances de `oeuvre.tscn` à la même position, avec le modèle `.glb` en enfant `Modele` (même échelle et même rotation qu'avant). Le socle vide reste un décor.
+- **`README.md`** et **`Documents/utilisation-ai.md`** : documentation et cette entrée.
+
+### Valeurs et poids
+
+Le GDD ne les donne pas : ils ont été choisis pour que l'inventaire de 50 lbs force des choix (poids total des 25 œuvres : 368 lbs). Les œuvres réelles valent le plus (La Joconde : 900 000 $, 20 lbs ; Code de Hammurabi : 750 000 $, 40 lbs), les petits objets précieux sont légers (Diamant de Minuit : 500 000 $, 2 lbs) et les fossiles valent peu. Tout se modifie dans l'inspecteur.
+
+### Vérification
+
+`dotnet build` : 0 avertissement, 0 erreur ; import Godot sans erreur. Tests temporaires sans interface (retirés ensuite) avec la vraie scène principale :
+- 25 œuvres dans le groupe `oeuvres`, chacune avec un nom, un modèle et la couche 4 ;
+- chaque œuvre est détectée par la zone de portée d'un joueur placé à 1,2 m devant elle ;
+- avec un hôte ENet : vol du Diamant de Minuit (œuvre cachée, butin 500 000 $, espace 48/50), retrait par le clic droit (œuvre de retour dans le musée, inventaire vide), puis La Joconde volée et le Code de Hammurabi refusé avec « Inventaire plein ».
+
+### À valider par l'équipe
+
+- Les valeurs et les poids, et les noms affichés des deux statues de Vol-au-Vent, du Poisson volant et de Noir profond (absents de la liste du GDD).
+- Tester à deux fenêtres que l'œuvre disparaît et réapparaît chez les deux joueurs.
+- Les modèles n'ont pas de collision : le joueur peut traverser les statues.

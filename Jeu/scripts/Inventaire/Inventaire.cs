@@ -22,7 +22,7 @@ public partial class Inventaire : Node, IInventaire
 	/// <param name="oeuvre"> Nœud de l'œuvre, qui implémente <see cref="IOeuvreVolable"/>. </param>
 	[Signal] public delegate void OeuvreAjouteeEventHandler(Node oeuvre);
 
-	/// <summary> Émis chez tous les peers : l'œuvre peut être replacée dans le musée par celui qui l'écoute (issue #27). </summary>
+	/// <summary> Émis chez tous les peers, une fois l'œuvre replacée dans le musée. </summary>
 	[Signal] public delegate void OeuvreRetireeEventHandler(Node oeuvre);
 
 	/// <param name="index"> Index dans <see cref="Oeuvres"/>, ou <see cref="AucuneSelection"/>. </param>
@@ -128,7 +128,7 @@ public partial class Inventaire : Node, IInventaire
 
 	public void Fermer() => ChangerOuverture(false);
 
-	public static string NomOeuvre(IOeuvreVolable oeuvre) => ((Node)oeuvre).Name;
+	public static string NomOeuvre(IOeuvreVolable oeuvre) => oeuvre.Nom;
 
 	// ----- Validation par l'hôte -----
 
@@ -159,6 +159,7 @@ public partial class Inventaire : Node, IInventaire
 		IOeuvreVolable retiree = _oeuvres[index];
 		_oeuvres.RemoveAt(index);
 		AjusterSelectionApresRetrait(index);
+		retiree.Replacer();
 
 		EmitSignal(SignalName.OeuvreRetiree, (Node)retiree);
 		EmitSignal(SignalName.ContenuChange);
