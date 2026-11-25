@@ -65,6 +65,7 @@ Instances** et mettre **2** ; F5 ouvre alors deux fenêtres. Héberger dans l'un
 | `Jeu/scripts/Joueur/Interaction.cs` | Clic gauche : pousser un joueur ou voler une œuvre, validé par l'hôte |
 | `Jeu/scripts/Oeuvres/` | Contrat `IOeuvreVolable` des œuvres que le clic gauche peut voler |
 | `Jeu/scripts/Interface/` | HUD (`InterfacePartie` : minuterie, butin, espace libre, immobilisation, emplacement de la mini-carte), invite de sortie (« Appuie sur F… ») et bandeau de sortie et de fin de partie |
+| `Jeu/scripts/MiniCarte/` | Mini-carte (`MiniCarte`, scène `scenes/Interface/mini_carte.tscn`) : un SubViewport montre le musée vu de dessus, centré sur le voleur et tourné comme sa caméra ; `SuperpositionMiniCarte` dessine la flèche, les œuvres, la sortie et les caméras de surveillance ; une fois sorti, le voleur voit la carte agrandie avec son adversaire |
 | `Jeu/scripts/Cinematiques/` | État du jeu local (`GestionnaireJeu`, Autoload : jeu ou cinématique), composant dédié `ControleurCinematiques` et cinématiques : corde (descente et remontée), victoire (danse sur l'étoile et tableau du butin), échec (gyrophares et prison) |
 | `Jeu/scenes/Musee/` | Éclairage du musée : verrières, projecteurs sur rail et plafonniers, placés salle par salle (`eclairage_musee.tscn`) |
 | `Jeu/scenes/Cinematiques/` | Une scène par cinématique, chacune avec sa chronologie (`AnimationPlayer`) et, au besoin, sa caméra |
@@ -80,6 +81,12 @@ Instances** et mettre **2** ; F5 ouvre alors deux fenêtres. Héberger dans l'un
 | 2 | `joueurs` | Voleurs |
 | 3 | `gardes` | Gardes de sécurité |
 | 4 | `oeuvres` | Œuvres volables, détectées par la zone de portée du clic gauche |
+
+Côté affichage, la **couche visuelle 20** regroupe ce que la mini-carte ne doit pas montrer : les voleurs
+(placés dessus par `Joueur`) et, à terme, les gardes (`CouchesVisuelles.MasquerSurMiniCarte`). Les
+caméras du jeu la voient ; seule la caméra de la mini-carte l'exclut. La mini-carte retire aussi
+d'elle-même tout ce qui est au plafond (plafond, projecteurs muraux). Les œuvres y apparaissent
+automatiquement dès qu'un nœud respecte `IOeuvreVolable` et tant que `EstDisponible` est vrai.
 
 Le réglage `physics/jolt_physics_3d/simulation/areas_detect_static_bodies` est activé pour que les
 zones (Area3D) détectent les œuvres en StaticBody3D. Avec Jolt, une zone qui doit détecter des

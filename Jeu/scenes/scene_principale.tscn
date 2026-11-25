@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://scenes/Cinematiques/cinematique_victoire.tscn" id="20_victoire"]
 [ext_resource type="PackedScene" path="res://scenes/Cinematiques/cinematique_echec.tscn" id="21_echec"]
 [ext_resource type="PackedScene" path="res://scenes/Musee/eclairage_musee.tscn" id="22_eclairage"]
+[ext_resource type="PackedScene" path="res://scenes/Interface/mini_carte.tscn" id="23_mini_carte"]
 [ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/clovis.tscn" id="10_clovis"]
 [ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/agnes.tscn" id="11_agnes"]
 [ext_resource type="Resource" path="res://ressources/difficultes/debutant.tres" id="12_debutant"]
@@ -169,6 +170,11 @@ Joueurs = NodePath("../Joueurs")
 
 [node name="InterfacePartie" parent="." node_paths=PackedStringArray("Partie") instance=ExtResource("17_interface_partie")]
 Partie = NodePath("../Partie")
+
+[node name="MiniCarte" parent="." node_paths=PackedStringArray("Partie", "Emplacement", "Musee") instance=ExtResource("23_mini_carte")]
+Partie = NodePath("../Partie")
+Emplacement = NodePath("../InterfacePartie/Racine/EmplacementMiniCarte")
+Musee = NodePath("../Musee")
 
 [node name="Cinematiques" type="Node3D" parent="." node_paths=PackedStringArray("Partie", "Victoire", "Echec")]
 script = ExtResource("18_controleur")
