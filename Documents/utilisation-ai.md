@@ -1177,3 +1177,27 @@ Les projecteurs muraux ont été placés par un script Godot temporaire (supprim
   - `README.md` : tableau de l'organisation et note sur la couche visuelle 20.
 - **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Test local à deux instances (hôte et client, une fenêtre chacune) sur la vraie scène principale, avec des œuvres factices non versionnées : carte centrée et tournée avec la caméra ; flèche orientée selon le voleur ; l'adversaire et son propre modèle absents de la petite carte ; œuvre volée retirée de la carte ; sortie et zones de détection des 8 caméras dessinées ; après la sortie, carte plein écran avec la position de l'adversaire ; carte masquée à la fin de la partie ; aucune erreur dans les journaux de l'hôte ni du client. Revue par un agent de revue C# : zone des caméras corrigée (coupe à hauteur de voleur au lieu de l'ombre du volume), recherches limitées à la scène de la partie, zones mises en cache ; tout le test a été relancé après ces corrections.
 - **À valider par l'équipe :** les œuvres de la demande n° 59 ne sont pas encore dans `develop` : elles apparaîtront sur la carte dès qu'une œuvre implémente `IOeuvreVolable`. Les gardes (tâche n° 31) devront appeler `CouchesVisuelles.MasquerSurMiniCarte` sur leur modèle. Le bandeau de fin de partie (`EcranFin`) recouvre le coin inférieur droit de la carte agrandie.
+
+---
+
+## 2026-11-24 — Gardes de sécurité (issue #31)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Sonnet 5.5 ; Godot 4.7.2 .NET ; Blender (export en ligne de commande, sans modifier le `.blend`).
+- **Demandé par :** Galilee Wandji.
+- **Tâche et branche :** programmer les gardes qui patrouillent et poursuivent les voleurs (GDD p. 9) ; `feature/gardes`, créée à partir de `feature/mini-carte` (les gardes se cachent de la mini-carte grâce à `CouchesVisuelles`).
+- **Nature de l'aide :** code généré (scripts C# et scènes), export du modèle, revue de code par un agent, tests automatisés locaux.
+- **Fichiers créés :**
+  - `Jeu/scripts/Gardes/Garde.cs` : machine à états (patrouille, poursuite, capture), mouvement avec `NavigationAgent3D`, capture validée par l'hôte.
+  - `Jeu/scripts/Gardes/VisionGarde.cs` : champ de vision de 10 m et 90°, bloqué par le décor.
+  - `Jeu/scripts/Gardes/ApparitionGardes.cs` : l'hôte crée les gardes au départ (nombre et vitesse selon la difficulté) ; le spawner les copie chez l'adversaire.
+  - `Jeu/scripts/Gardes/NavigationMusee.cs` : fabrique la carte de navigation à partir des collisions du musée au chargement.
+  - `Jeu/scripts/Gardes/EtatGarde.cs` : les trois états.
+  - `Jeu/scenes/Gardes/garde.tscn` et `Jeu/scenes/Gardes/patrouilles_musee.tscn` : scène du garde et trois parcours de patrouille.
+  - `Jeu/assets/modeles/gardien.glb` (+ `.import`) : modèle exporté depuis `Blender/gardien/Gardien.blend` (l'animation « Idel » est jouée en boucle ; pas d'animation de marche).
+- **Fichiers modifiés :**
+  - `Jeu/scenes/scene_principale.tscn` : région de navigation, conteneur et spawner des gardes, parcours, groupe de navigation sur le musée.
+  - `Jeu/scripts/Interface/IndicateurImmobilisation.cs` : le décompte ne lit plus la minuterie d'un voleur disparu (erreurs en boucle quand l'adversaire se déconnecte pendant une immobilisation ; défaut déjà présent, rendu plus fréquent par les gardes).
+  - `README.md` : tableau de l'organisation.
+- **Choix à valider :** après une capture, le garde ignore ce voleur pendant 5 s **après sa libération** (5 s d'immobilisation, puis 5 s de grâce) ; le garde ne voit pas un voleur déjà immobilisé.
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Test local à deux instances sur la vraie scène : apparition chez les deux joueurs et synchronisation de la position ; patrouille ; champ de vision (9 m devant vu, 11 m non, 40° vu, 50° non, derrière non) ; poursuite en courant (7 m/s) et marche à 3,5 m/s ; capture avec immobilisation de 5 s et inventaire conservé (une œuvre volée avant) ; reprise de la patrouille ; pas de recapture pendant 5 s ; recapture possible ensuite ; abandon de la poursuite après 3 s sans vue ; nombre de gardes (1, 1, 2, 3 selon le niveau) et vitesse réduite en Débutant ; gardes absents de la mini-carte ; aucune erreur dans les journaux. 19 vérifications réussies, 0 échouée. Revue par un agent de revue C# : points de passage ramenés sur la carte de navigation, nettoyage des voleurs disparus, recalcul du chemin au changement d'état.
+- **À valider par l'équipe :** une partie à deux fenêtres ; les parcours de patrouille (points à ajuster dans `patrouilles_musee.tscn`) ; l'animation de marche du garde reste à faire avec le travail sur les modèles.

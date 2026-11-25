@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[node name="Patrouilles" type="Node3D"]
+
+[node name="ParcoursEst" type="Node3D" parent="."]
+
+[node name="Tresors" type="Marker3D" parent="ParcoursEst"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -13)
+
+[node name="Sculptures" type="Marker3D" parent="ParcoursEst"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -13)
+
+[node name="StatuesDorees" type="Marker3D" parent="ParcoursEst"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, -1)
+
+[node name="SallePrincipaleEst" type="Marker3D" parent="ParcoursEst"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -3)
+
+[node name="ParcoursOuest" type="Node3D" parent="."]
+
+[node name="Antiquites" type="Marker3D" parent="ParcoursOuest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -13)
+
+[node name="SallePrincipaleOuest" type="Marker3D" parent="ParcoursOuest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -2)
+
+[node name="Prehistorique" type="Marker3D" parent="ParcoursOuest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 4)
+
+[node name="SallePrincipaleCentre" type="Marker3D" parent="ParcoursOuest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -4)
+
+[node name="ParcoursCentre" type="Node3D" parent="."]
+
+[node name="Peintures" type="Marker3D" parent="ParcoursCentre"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -17)
+
+[node name="Couloir" type="Marker3D" parent="ParcoursCentre"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.5)
+
+[node name="SallePrincipaleNord" type="Marker3D" parent="ParcoursCentre"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+
+[node name="SallePrincipaleSud" type="Marker3D" parent="ParcoursCentre"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -4)

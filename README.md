@@ -65,6 +65,8 @@ Instances** et mettre **2** ; F5 ouvre alors deux fenêtres. Héberger dans l'un
 | `Jeu/scripts/Joueur/Interaction.cs` | Clic gauche : pousser un joueur ou voler une œuvre, validé par l'hôte |
 | `Jeu/scripts/Oeuvres/` | Contrat `IOeuvreVolable` des œuvres que le clic gauche peut voler |
 | `Jeu/scripts/Interface/` | HUD (`InterfacePartie` : minuterie, butin, espace libre, immobilisation, emplacement de la mini-carte), invite de sortie (« Appuie sur F… ») et bandeau de sortie et de fin de partie |
+| `Jeu/scripts/Gardes/` | Gardes de sécurité : `Garde` (machine à états patrouille, poursuite, capture, décidée par l'hôte), `VisionGarde` (champ de vision de 10 m et 90°), `ApparitionGardes` (nombre et vitesse selon la difficulté), `NavigationMusee` (fabrique la carte de navigation du musée au chargement) |
+| `Jeu/scenes/Gardes/` | Scène du garde et parcours de patrouille (`patrouilles_musee.tscn` : un nœud par parcours, ses `Marker3D` sont les points de passage) |
 | `Jeu/scripts/MiniCarte/` | Mini-carte (`MiniCarte`, scène `scenes/Interface/mini_carte.tscn`) : un SubViewport montre le musée vu de dessus, centré sur le voleur et tourné comme sa caméra ; `SuperpositionMiniCarte` dessine la flèche, les œuvres, la sortie et les caméras de surveillance ; une fois sorti, le voleur voit la carte agrandie avec son adversaire |
 | `Jeu/scripts/Cinematiques/` | État du jeu local (`GestionnaireJeu`, Autoload : jeu ou cinématique), composant dédié `ControleurCinematiques` et cinématiques : corde (descente et remontée), victoire (danse sur l'étoile et tableau du butin), échec (gyrophares et prison) |
 | `Jeu/scenes/Musee/` | Éclairage du musée : verrières, projecteurs sur rail et plafonniers, placés salle par salle (`eclairage_musee.tscn`) |

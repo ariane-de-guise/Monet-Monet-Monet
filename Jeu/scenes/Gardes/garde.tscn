@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Gardes/Garde.cs" id="1_garde"]
+[ext_resource type="Script" path="res://scripts/Gardes/VisionGarde.cs" id="2_vision"]
+[ext_resource type="PackedScene" path="res://assets/modeles/gardien.glb" id="3_modele"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corps"]
+radius = 0.35
+height = 1.1
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_capture"]
+radius = 0.8
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_garde"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath("Modele:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+
+[node name="Garde" type="CharacterBody3D" node_paths=PackedStringArray("Modele", "Agent", "Vision", "ZoneCapture")]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_garde")
+Modele = NodePath("Modele")
+Agent = NodePath("NavigationAgent3D")
+Vision = NodePath("Modele/Vision")
+ZoneCapture = NodePath("ZoneCapture")
+
+[node name="CollisionCorps" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("CapsuleShape3D_corps")
+
+[node name="Modele" type="Node3D" parent="."]
+
+[node name="Gardien" parent="Modele" instance=ExtResource("3_modele")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0.065)
+
+[node name="Vision" type="Node3D" parent="Modele"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("2_vision")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.5
+target_desired_distance = 0.6
+path_height_offset = 0.4
+radius = 0.4
+height = 1.6
+
+[node name="ZoneCapture" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="FormeCapture" type="CollisionShape3D" parent="ZoneCapture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("SphereShape3D_capture")
+
+[node name="SynchroGarde" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_garde")
