@@ -1342,3 +1342,32 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
 - **Fichiers modifiés :** `Jeu/scenes/scene_principale.tscn` (version de la mini-carte, plus les nœuds des gardes) et `Documents/utilisation-ai.md` (les deux côtés conservés).
 - **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Test à deux instances sur la vraie scène avec les vraies œuvres : 20 vérifications réussies, 0 échouée, aucune erreur dans les journaux de l'hôte (apparition et synchronisation, patrouille, vitesses, champ de vision, poursuite, capture avec butin conservé, délai avant une nouvelle capture, abandon après 3 s). Les points de passage sont ramenés sur la carte de navigation, qui contourne maintenant les œuvres.
 - **À valider par l'équipe :** une partie à deux fenêtres.
+
+---
+
+## 2026-11-27 — Gardes : conformité au GDD et au cours, animations du garde, course limitée par le poids (issue #31)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Godot 4.7.2 .NET ; Blender 5.2 (en ligne de commande).
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** vérifier les gardes par rapport au GDD (p. 7, 9, 10 et 12), à l'énoncé du TP2 et au cours 12 (navigation et agents), puis corriger les écarts ; ajouter les animations du garde ; empêcher le voleur de courir quand il est trop chargé ; `feature/gardes`.
+- **Nature de l'aide :** revue, code généré (scripts C#, scènes, script Blender), tests automatisés locaux.
+- **Fichiers créés :**
+  - `Blender/gardien/scripts/animer_garde.py` : ajoute au gardien les actions Marche et Course (reprises de Clovis, dont l'armature a les mêmes os, puis adaptées : marche plus raide et tête qui balaie la salle, course penchée) et Attraper (nouvelle) ; renomme « Idel » en « Repos » ; exporte `gardien.glb`.
+  - `Jeu/scenes/Gardes/arbre_animation_garde.tres` : machine à états de l'AnimationTree du garde (Repos, Marche, Course, Attraper, avec fondus).
+  - `Jeu/scripts/Gardes/AnimationsGarde.cs` : choisit l'animation selon l'état du garde (signal `EtatChange`).
+  - `Jeu/scripts/Gardes/DeplacementGarde.cs` : direction vers le prochain point du trajet du `NavigationAgent3D` (séparé de `Garde`, comme le contrôleur d'agent du cours 12).
+  - `Jeu/scripts/Gardes/CaptureGarde.cs` : zone de capture, immobilisation de 5 s validée par l'hôte, délai avant une nouvelle capture.
+  - `Jeu/scripts/Joueur/DelaisGrace.cs` : délais de grâce communs à la caméra de surveillance et au garde (le code était dupliqué).
+- **Fichiers modifiés :**
+  - `Blender/gardien/Gardien.blend` : nouvelles actions du gardien (le maillage et l'armature ne changent pas).
+  - `Jeu/assets/modeles/gardien.glb` (+ `.import`) : réexporté avec les 4 animations ; Repos, Marche et Course en boucle.
+  - `Jeu/scripts/Gardes/Garde.cs` : ne garde que la machine à états et le corps ; l'état est une propriété répliquée, donc `EtatChange` est émis chez les deux joueurs ; minuteries toutes basées sur l'horloge ; à la fin de la partie, le garde passe à l'état Arrêt au lieu d'être désactivé (le synchroniseur continue de transmettre).
+  - `Jeu/scripts/Gardes/EtatGarde.cs` : nouvel état `Arret`.
+  - `Jeu/scenes/Gardes/garde.tscn` : AnimationTree, composants `Deplacement` et `ZoneCapture`, réplication de l'état, connexion du signal aux animations.
+  - `Jeu/scripts/Camera/CameraSurveillance.cs` : utilise `DelaisGrace`.
+  - `Jeu/scripts/Joueur/Joueur.cs` : `PoidsMaximalCourse` (45 lbs) ; à partir de ce poids, le voleur marche même s'il maintient Shift.
+  - `Jeu/scripts/Joueur/IInventaire.cs` : expose `PoidsTotal`.
+  - `README.md` : composants des gardes, écarts (voleur trop chargé, délai avant une nouvelle capture), déclaration des animations du gardien.
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Rendu des poses dans Blender. Test temporaire (supprimé ensuite) à deux instances sur la vraie scène, en Xtreme : 22 vérifications réussies côté hôte et 4 côté client, 0 échouée, aucune erreur ni avertissement dans les journaux. Vérifié : 3 gardes, 4 animations importées avec les bonnes boucles, Marche en patrouille, Course en poursuite, Attraper à la capture, Repos à l'arrêt ; voleur immobilisé, inventaire conservé, pas de nouvelle poursuite pendant le délai ; course à 7 m/s à 0 et 44 lbs, marche à 3,5 m/s à 50 lbs ; chez le client, les états reçus de l'hôte et l'animation affichée concordent (162/162).
+- **Remarque :** quand le garde change d'état pendant un fondu (par exemple, il reprend sa patrouille puis repère aussitôt un voleur), l'AnimationTree finit le fondu (0,25 s au plus) avant de passer à la course. Le voleur se comporte de la même façon.
+- **À valider par l'équipe :** une partie à deux fenêtres ; le rendu des animations du gardien (Laurianne peut retoucher les actions dans `Gardien.blend` puis relancer le script ou réexporter) ; les sons du garde (« Pas », « Alerte du garde ») restent à faire.

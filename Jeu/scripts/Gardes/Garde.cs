@@ -4,12 +4,13 @@ using Godot;
 
 /// <summary>
 /// Garde de sécurité (GDD p. 9). Machine à états : il patrouille entre des points de passage, poursuit
-/// en courant le voleur qu'il aperçoit, puis le capture au contact. Un voleur capturé est immobilisé
-/// 5 s et garde son inventaire ; le garde reprend sa patrouille et ne peut pas le recapturer avant
-/// un délai. S'il perd le voleur de vue pendant 3 s, il retourne à sa patrouille.
+/// en courant le voleur qu'il aperçoit, puis le capture au contact ; s'il le perd de vue pendant 3 s,
+/// il retourne à sa patrouille. Le garde décide et déplace son corps ; ses composants font le reste :
+/// <see cref="DeplacementGarde"/> trouve le chemin, <see cref="VisionGarde"/> repère le voleur et
+/// <see cref="CaptureGarde"/> l'immobilise.
 /// <para>
-/// Seul l'hôte décide : il déplace le garde (NavigationAgent3D sur la région du musée) et valide les
-/// captures. Chez l'adversaire, le garde n'est qu'une copie que le MultiplayerSynchronizer déplace.
+/// Seul l'hôte décide. <see cref="Etat"/> est répliqué par le MultiplayerSynchronizer : chez les deux
+/// joueurs, chaque changement émet <see cref="SignalName.EtatChange"/>, qu'écoutent les animations.
 /// </para>
 /// </summary>
 public partial class Garde : CharacterBody3D
@@ -24,26 +25,33 @@ public partial class Garde : CharacterBody3D
 	[ExportGroup("Comportement")]
 	/// <summary> Temps sans voir le voleur au bout duquel le garde abandonne la poursuite. </summary>
 	[Export(PropertyHint.Range, "0,10,0.5,suffix:s")] public double DelaiOubli { get; set; } = 3.0;
-	[Export(PropertyHint.Range, "0,10,0.5,suffix:s")] public double DureeImmobilisation { get; set; } = 5.0;
 
-	/// <summary> Après la libération d'un voleur capturé, temps pendant lequel ce garde l'ignore. </summary>
-	[Export(PropertyHint.Range, "0,10,0.5,suffix:s")] public double DelaiNouvelleCapture { get; set; } = 5.0;
-
-	/// <summary> Temps passé sur place après une capture, avant de reprendre la patrouille. </summary>
+	/// <summary> Temps passé sur place après une capture (animation « Attraper »), avant de reprendre la patrouille. </summary>
 	[Export(PropertyHint.Range, "0,5,0.1,suffix:s")] public double PauseCapture { get; set; } = 1.5;
-
-	[Export(PropertyHint.Range, "0.05,2,0.05,suffix:s")] public double IntervalleRecalcul { get; set; } = 0.2;
-	[Export(PropertyHint.Range, "0.1,3,0.1,suffix:m")] public float DistancePointAtteint { get; set; } = 0.8f;
 
 	[ExportGroup("Composants")]
 	[Export] public Node3D Modele { get; set; } = null!;
-	[Export] public NavigationAgent3D Agent { get; set; } = null!;
+	[Export] public DeplacementGarde Deplacement { get; set; } = null!;
 	[Export] public VisionGarde Vision { get; set; } = null!;
-	[Export] public Area3D ZoneCapture { get; set; } = null!;
+	[Export] public CaptureGarde ZoneCapture { get; set; } = null!;
 
-	private const string AnimationRepos = "Idel";
+	private EtatGarde _etat = EtatGarde.Arret;
 
-	public EtatGarde Etat { get; private set; } = EtatGarde.Patrouille;
+	/// <summary> Propriété répliquée : seul l'hôte la modifie, l'adversaire la reçoit. </summary>
+	[ExportGroup("Réplication réseau")]
+	[Export]
+	public EtatGarde Etat
+	{
+		get => _etat;
+		set
+		{
+			if (_etat == value)
+				return;
+
+			_etat = value;
+			EmitSignal(SignalName.EtatChange, Variant.From(value));
+		}
+	}
 
 	private Partie? _partie;
 	private IReadOnlyList<Vector3> _points = [];
@@ -51,146 +59,110 @@ public partial class Garde : CharacterBody3D
 	private int _indexPoint;
 	private Joueur? _cible;
 	private Vector3 _dernierePositionVue;
-	private double _tempsSansVue;
+	private double _derniereVue;
 	private double _finPause;
-	private double _prochainRecalcul;
-	private Vector3 _cibleAgent = new(float.NaN, 0.0f, 0.0f);
 
-	/// <summary> Hôte : moment avant lequel chaque voleur déjà capturé est ignoré. </summary>
-	private readonly Dictionary<Joueur, double> _finsDeGrace = new();
+	private static double Maintenant => Time.GetTicksMsec() / 1000.0;
 
-	public override void _Ready()
-	{
-		CouchesVisuelles.MasquerSurMiniCarte(Modele);
-		JouerAnimationRepos();
-	}
+	public override void _Ready() => CouchesVisuelles.MasquerSurMiniCarte(Modele);
 
-	/// <summary> Hôte seulement : donne au garde sa partie, son parcours et sa vitesse. </summary>
+	/// <summary> Hôte seulement, avant l'ajout à la scène : donne au garde sa partie, son parcours et sa vitesse. </summary>
 	public void Initialiser(Partie partie, IReadOnlyList<Vector3> points, float multiplicateurVitesse)
 	{
 		_partie = partie;
 		_points = points;
 		_multiplicateurVitesse = multiplicateurVitesse;
+		Etat = EtatGarde.Patrouille;
 	}
 
-	public void Arreter() => ProcessMode = ProcessModeEnum.Disabled;
+	/// <summary> Fin de partie : le garde s'arrête sur place, chez les deux joueurs. </summary>
+	public void Arreter() => Changer(EtatGarde.Arret);
 
 	public override void _PhysicsProcess(double delta)
 	{
 		if (_partie == null || _points.Count == 0 || !Multiplayer.IsServer())
 			return;
 
-		float dt = (float)delta;
-		double maintenant = Time.GetTicksMsec() / 1000.0;
-		switch (Etat)
+		double maintenant = Maintenant;
+		Vector3 vitesse = Etat switch
 		{
-			case EtatGarde.Patrouille:
-				Patrouiller(dt, maintenant);
-				break;
-			case EtatGarde.Poursuite:
-				Poursuivre(dt, maintenant);
-				break;
-			case EtatGarde.Capture:
-				Attendre(maintenant);
-				break;
-		}
+			EtatGarde.Patrouille => Patrouiller(maintenant),
+			EtatGarde.Poursuite => Poursuivre(maintenant),
+			EtatGarde.Capture => Attendre(maintenant),
+			_ => Vector3.Zero,
+		};
 
-		if (!IsOnFloor())
-			Velocity += GetGravity() * dt;
-		MoveAndSlide();
+		Deplacer(vitesse, (float)delta);
 	}
 
-	private void Patrouiller(float dt, double maintenant)
+	/// <returns> Vitesse horizontale voulue. </returns>
+	private Vector3 Patrouiller(double maintenant)
 	{
-		if (TrouverVoleurVisible(maintenant) is { } voleur)
+		if (TrouverVoleurVisible() is { } voleur)
 		{
 			_cible = voleur;
-			_dernierePositionVue = voleur.GlobalPosition;
-			_tempsSansVue = 0.0;
+			Apercevoir(voleur, maintenant);
 			Changer(EtatGarde.Poursuite);
-			return;
+			return Vector3.Zero;
 		}
 
 		if (TenterCapture(maintenant))
-			return;
+			return Vector3.Zero;
 
-		Vector3 point = _points[_indexPoint];
-		if (DistanceHorizontale(GlobalPosition, point) < DistancePointAtteint)
+		if (Deplacement.EstArrive(_points[_indexPoint]))
 			_indexPoint = (_indexPoint + 1) % _points.Count;
 
-		Avancer(_points[_indexPoint], VitesseMarche, dt);
+		return Deplacement.DirectionVers(_points[_indexPoint]) * VitesseMarche;
 	}
 
-	private void Poursuivre(float dt, double maintenant)
+	private Vector3 Poursuivre(double maintenant)
 	{
-		if (_cible == null || !EstCapturable(_cible, maintenant))
+		if (_cible == null || !ZoneCapture.EstCapturable(_cible))
 		{
 			ReprendrePatrouille();
-			return;
+			return Vector3.Zero;
 		}
 
 		if (Vision.Voit(_cible))
+			Apercevoir(_cible, maintenant);
+		else if (maintenant - _derniereVue >= DelaiOubli)
 		{
-			_tempsSansVue = 0.0;
-			_dernierePositionVue = _cible.GlobalPosition;
-		}
-		else
-		{
-			_tempsSansVue += dt;
-			if (_tempsSansVue >= DelaiOubli)
-			{
-				ReprendrePatrouille();
-				return;
-			}
+			ReprendrePatrouille();
+			return Vector3.Zero;
 		}
 
 		if (TenterCapture(maintenant))
-			return;
+			return Vector3.Zero;
 
-		Avancer(_dernierePositionVue, VitesseCourse, dt);
+		return Deplacement.DirectionVers(_dernierePositionVue) * VitesseCourse;
 	}
 
-	private void Attendre(double maintenant)
+	private Vector3 Attendre(double maintenant)
 	{
-		Velocity = new Vector3(0.0f, Velocity.Y, 0.0f);
 		if (maintenant >= _finPause)
 			ReprendrePatrouille();
+
+		return Vector3.Zero;
 	}
 
-	/// <summary> L'hôte valide la capture : le voleur touché est immobilisé chez les deux joueurs. </summary>
+	private void Apercevoir(Joueur voleur, double maintenant)
+	{
+		_dernierePositionVue = voleur.GlobalPosition;
+		_derniereVue = maintenant;
+	}
+
 	private bool TenterCapture(double maintenant)
 	{
-		RetirerVoleursDisparus();
-		foreach (Joueur voleur in ZoneCapture.GetOverlappingBodies().OfType<Joueur>())
-		{
-			if (!EstCapturable(voleur, maintenant) || !voleur.Immobilisation.ImmobiliserPourTous(DureeImmobilisation))
-				continue;
+		if (!ZoneCapture.CapturerVoleurTouche())
+			return false;
 
-			_finsDeGrace[voleur] = maintenant + DureeImmobilisation + DelaiNouvelleCapture;
-			_finPause = maintenant + PauseCapture;
-			Changer(EtatGarde.Capture);
-			return true;
-		}
-
-		return false;
+		_finPause = maintenant + PauseCapture;
+		Changer(EtatGarde.Capture);
+		return true;
 	}
 
-	/// <summary> Un voleur déconnecté ne doit pas rester dans la liste pour toute la partie. </summary>
-	private void RetirerVoleursDisparus()
-	{
-		foreach (Joueur voleur in _finsDeGrace.Keys.Where(voleur => !IsInstanceValid(voleur)).ToList())
-			_finsDeGrace.Remove(voleur);
-	}
-
-	private Joueur? TrouverVoleurVisible(double maintenant) =>
-		_partie!.Apparition.Joueurs.FirstOrDefault(voleur => EstCapturable(voleur, maintenant) && Vision.Voit(voleur));
-
-	/// <summary> Un voleur sorti, déjà immobilisé ou capturé récemment n'intéresse pas le garde. </summary>
-	private bool EstCapturable(Joueur voleur, double maintenant) =>
-		IsInstanceValid(voleur)
-		&& voleur.EstEnJeu
-		&& !voleur.Immobilisation.EstActive
-		&& (!_finsDeGrace.TryGetValue(voleur, out double finDeGrace) || maintenant >= finDeGrace);
+	private Joueur? TrouverVoleurVisible() =>
+		_partie!.Apparition.Joueurs.FirstOrDefault(voleur => ZoneCapture.EstCapturable(voleur) && Vision.Voit(voleur));
 
 	private void ReprendrePatrouille()
 	{
@@ -204,7 +176,7 @@ public partial class Garde : CharacterBody3D
 		int plusProche = 0;
 		for (int i = 1; i < _points.Count; i++)
 		{
-			if (DistanceHorizontale(GlobalPosition, _points[i]) < DistanceHorizontale(GlobalPosition, _points[plusProche]))
+			if (Deplacement.DistanceVers(_points[i]) < Deplacement.DistanceVers(_points[plusProche]))
 				plusProche = i;
 		}
 
@@ -213,44 +185,20 @@ public partial class Garde : CharacterBody3D
 
 	private void Changer(EtatGarde nouvelEtat)
 	{
-		if (nouvelEtat == Etat)
-			return;
-
 		Etat = nouvelEtat;
-		// Le chemin vers la nouvelle cible se calcule tout de suite.
-		_prochainRecalcul = 0.0;
-		EmitSignal(SignalName.EtatChange, Variant.From(nouvelEtat));
+		Deplacement.RecalculerAuProchainAppel();
 	}
 
-	/// <summary> Avance vers la cible en suivant le chemin de la région de navigation. </summary>
-	private void Avancer(Vector3 cible, float vitesse, float dt)
+	private void Deplacer(Vector3 vitesse, float dt)
 	{
-		MettreAJourCibleAgent(cible);
-		Vector3 direction = Agent.GetNextPathPosition() - GlobalPosition;
-		direction.Y = 0.0f;
-		if (direction.LengthSquared() < Mathf.Epsilon)
-		{
-			Velocity = new Vector3(0.0f, Velocity.Y, 0.0f);
-			return;
-		}
-
-		direction = direction.Normalized();
-		Vector3 horizontale = direction * vitesse * _multiplicateurVitesse;
+		Vector3 horizontale = vitesse * _multiplicateurVitesse;
 		Velocity = new Vector3(horizontale.X, Velocity.Y, horizontale.Z);
-		Orienter(direction, dt);
-	}
+		if (!IsOnFloor())
+			Velocity += GetGravity() * dt;
 
-	/// <summary> Le chemin n'est recalculé que si la cible a bougé, et au plus à chaque intervalle. </summary>
-	private void MettreAJourCibleAgent(Vector3 cible)
-	{
-		double maintenant = Time.GetTicksMsec() / 1000.0;
-		bool cibleChangee = float.IsNaN(_cibleAgent.X) || DistanceHorizontale(_cibleAgent, cible) > 0.1f;
-		if (!cibleChangee || maintenant < _prochainRecalcul)
-			return;
-
-		_cibleAgent = cible;
-		Agent.TargetPosition = cible;
-		_prochainRecalcul = maintenant + IntervalleRecalcul;
+		MoveAndSlide();
+		if (horizontale != Vector3.Zero)
+			Orienter(horizontale.Normalized(), dt);
 	}
 
 	private void Orienter(Vector3 direction, float dt)
@@ -261,18 +209,5 @@ public partial class Garde : CharacterBody3D
 		Vector3 rotation = Modele.GlobalRotation;
 		rotation.Y = Mathf.LerpAngle(rotation.Y, angleCible, ponderation);
 		Modele.GlobalRotation = rotation;
-	}
-
-	private static float DistanceHorizontale(Vector3 a, Vector3 b) =>
-		new Vector2(a.X, a.Z).DistanceTo(new Vector2(b.X, b.Z));
-
-	private void JouerAnimationRepos()
-	{
-		var lecteur = Modele.FindChildren("*", nameof(AnimationPlayer), true, false).OfType<AnimationPlayer>().FirstOrDefault();
-		if (lecteur == null || !lecteur.HasAnimation(AnimationRepos))
-			return;
-
-		lecteur.GetAnimation(AnimationRepos).LoopMode = Animation.LoopModeEnum.Linear;
-		lecteur.Play(AnimationRepos);
 	}
 }

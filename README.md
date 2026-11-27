@@ -58,7 +58,7 @@ Instances** et mettre **2** ; F5 ouvre alors deux fenêtres. Héberger dans l'un
 | `Blender/` | Fichiers sources des modèles 3D (`.blend`) |
 | `Jeu/` | Projet Godot (C#) |
 | `Jeu/scripts/Entrees/` | Lecture des entrées : noms des actions, entrées du joueur, capture de la souris |
-| `Jeu/scripts/Joueur/` | Déplacement, états et immobilisation du joueur |
+| `Jeu/scripts/Joueur/` | Déplacement, états et immobilisation du joueur ; `DelaisGrace`, délai pendant lequel une caméra ou un garde ignore le voleur qu'il vient d'immobiliser |
 | `Jeu/scripts/Camera/` | Caméra à la troisième personne et caméras de surveillance |
 | `Jeu/scripts/Reseau/` | Connexion ENet (`GestionnaireReseau`, Autoload), apparition des voleurs (`ApparitionJoueurs`) et position validée par l'hôte (`PositionValidee`) |
 | `Jeu/scripts/Partie/` | Déroulement de la partie (`Partie`) : départ, minuterie, dépôt du butin, sortie, résultat ; niveaux de difficulté |
@@ -66,7 +66,7 @@ Instances** et mettre **2** ; F5 ouvre alors deux fenêtres. Héberger dans l'un
 | `Jeu/scripts/Oeuvres/` | `Oeuvre` (nom, plage de valeur, poids, collision et étiquette du poids) et son contrat `IOeuvreVolable` |
 | `Jeu/scripts/Inventaire/` | Inventaire du voleur (`Inventaire` : 50 lbs, retrait et dépôt validés par l'hôte), son affichage (`InterfaceInventaire`) et le message de vol refusé (`AvisVol`) |
 | `Jeu/scripts/Interface/` | HUD (`InterfacePartie` : minuterie, butin, espace libre, immobilisation, emplacement de la mini-carte), invite de sortie (« Appuie sur F… ») et bandeau de sortie et de fin de partie |
-| `Jeu/scripts/Gardes/` | Gardes de sécurité : `Garde` (machine à états patrouille, poursuite, capture, décidée par l'hôte), `VisionGarde` (champ de vision de 10 m et 90°), `ApparitionGardes` (nombre et vitesse selon la difficulté), `NavigationMusee` (fabrique la carte de navigation du musée au chargement) |
+| `Jeu/scripts/Gardes/` | Gardes de sécurité : `Garde` (machine à états arrêt, patrouille, poursuite, capture, décidée par l'hôte et répliquée), `DeplacementGarde` (chemin donné par le `NavigationAgent3D`), `VisionGarde` (champ de vision de 10 m et 90°), `CaptureGarde` (immobilisation de 5 s au contact), `AnimationsGarde` (AnimationTree : repos, marche, course, attraper), `ApparitionGardes` (nombre et vitesse selon la difficulté), `NavigationMusee` (fabrique la carte de navigation du musée au chargement) |
 | `Jeu/scenes/Gardes/` | Scène du garde et parcours de patrouille (`patrouilles_musee.tscn` : un nœud par parcours, ses `Marker3D` sont les points de passage) |
 | `Jeu/scripts/MiniCarte/` | Mini-carte (`MiniCarte`, scène `scenes/Interface/mini_carte.tscn`) : un SubViewport montre le musée vu de dessus, centré sur le voleur et tourné comme sa caméra ; `SuperpositionMiniCarte` dessine la flèche, les œuvres, la sortie et les caméras de surveillance ; une fois sorti, le voleur voit la carte agrandie avec son adversaire |
 | `Jeu/scripts/Cinematiques/` | État du jeu local (`GestionnaireJeu`, Autoload : jeu ou cinématique), composant dédié `ControleurCinematiques` et cinématiques : corde (descente et remontée), victoire (danse sur l'étoile et tableau du butin), échec (gyrophares et prison) |
@@ -175,6 +175,12 @@ par une demande de fusion révisée par un autre membre. `develop` est fusionné
 - **Dépôt du butin** : ajouté par l'équipe. En revenant dans la zone de sortie, le voleur dépose ses
   œuvres pour libérer son inventaire et repartir voler ; elles restent dans son butin, qui ne compte
   toujours que s'il sort avant la fin de la minuterie.
+- **Voleur trop chargé** : à partir de 45 lbs transportés (sur 50), le voleur ne peut plus courir ;
+  il marche jusqu'à ce qu'il retire ou dépose des œuvres. Le seuil est la propriété
+  `PoidsMaximalCourse` du joueur.
+- **Délai avant une nouvelle capture** : le GDD dit qu'un garde ne peut pas capturer le même voleur
+  « avant 5 secondes ». Ce délai est compté à partir de la libération du voleur (5 s
+  d'immobilisation, puis 5 s de grâce), sans quoi il serait recapturé dès qu'il peut bouger.
 
 ## Utilisation de l'intelligence artificielle
 
@@ -186,6 +192,7 @@ L'équipe a utilisé Claude (Anthropic) ; chaque intervention est détaillée da
 | Modèles de Clovis et d'Agnès | Claude | Script Python Blender pour les maillages et les armatures ; animations faites par l'équipe | [`Blender/player/utilisation-ia-personnages.md`](Blender/player/utilisation-ia-personnages.md) |
 | Modèles des œuvres | Claude Code | Scripts Python Blender, réajustés à la main | [`Blender/oeuvres/Utilisation IA.md`](Blender/oeuvres/Utilisation%20IA.md) |
 | Modèle du gardien | Claude | Script Python Blender | `Blender/gardien/utilisation-ia-garde.md` |
+| Animations du gardien (marche, course, attraper) | Claude Code | Script Python Blender (`Blender/gardien/scripts/animer_garde.py`) : marche et course reprises de Clovis et adaptées, « Attraper » créée ; « Idel » (repos) faite par l'équipe | [`Documents/utilisation-ai.md`](Documents/utilisation-ai.md) |
 
 ### Ressources externes
 
