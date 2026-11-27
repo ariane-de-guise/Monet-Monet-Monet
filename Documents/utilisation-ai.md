@@ -1308,3 +1308,112 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
 - **Fichiers modifiés :** `Jeu/scenes/scene_principale.tscn` (version de `develop`, plus l'instance de la mini-carte), `README.md` et `Documents/utilisation-ai.md` (les deux côtés conservés).
 - **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Test à deux instances sur la vraie scène avec les vraies œuvres (sans œuvres factices) : les œuvres non volées apparaissent sur la mini-carte ; une œuvre volée disparaît de la carte ; carte agrandie avec l'adversaire à la sortie ; aucune erreur dans les journaux de l'hôte.
 - **À valider par l'équipe :** une partie à deux fenêtres.
+
+## 2026-11-24 — Gardes de sécurité (issue #31)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Sonnet 5.5 ; Godot 4.7.2 .NET ; Blender (export en ligne de commande, sans modifier le `.blend`).
+- **Demandé par :** Galilee Wandji.
+- **Tâche et branche :** programmer les gardes qui patrouillent et poursuivent les voleurs (GDD p. 9) ; `feature/gardes`, créée à partir de `feature/mini-carte` (les gardes se cachent de la mini-carte grâce à `CouchesVisuelles`).
+- **Nature de l'aide :** code généré (scripts C# et scènes), export du modèle, revue de code par un agent, tests automatisés locaux.
+- **Fichiers créés :**
+  - `Jeu/scripts/Gardes/Garde.cs` : machine à états (patrouille, poursuite, capture), mouvement avec `NavigationAgent3D`, capture validée par l'hôte.
+  - `Jeu/scripts/Gardes/VisionGarde.cs` : champ de vision de 10 m et 90°, bloqué par le décor.
+  - `Jeu/scripts/Gardes/ApparitionGardes.cs` : l'hôte crée les gardes au départ (nombre et vitesse selon la difficulté) ; le spawner les copie chez l'adversaire.
+  - `Jeu/scripts/Gardes/NavigationMusee.cs` : fabrique la carte de navigation à partir des collisions du musée au chargement.
+  - `Jeu/scripts/Gardes/EtatGarde.cs` : les trois états.
+  - `Jeu/scenes/Gardes/garde.tscn` et `Jeu/scenes/Gardes/patrouilles_musee.tscn` : scène du garde et trois parcours de patrouille.
+  - `Jeu/assets/modeles/gardien.glb` (+ `.import`) : modèle exporté depuis `Blender/gardien/Gardien.blend` (l'animation « Idel » est jouée en boucle ; pas d'animation de marche).
+- **Fichiers modifiés :**
+  - `Jeu/scenes/scene_principale.tscn` : région de navigation, conteneur et spawner des gardes, parcours, groupe de navigation sur le musée.
+  - `Jeu/scripts/Interface/IndicateurImmobilisation.cs` : le décompte ne lit plus la minuterie d'un voleur disparu (erreurs en boucle quand l'adversaire se déconnecte pendant une immobilisation ; défaut déjà présent, rendu plus fréquent par les gardes).
+  - `README.md` : tableau de l'organisation.
+- **Choix à valider :** après une capture, le garde ignore ce voleur pendant 5 s **après sa libération** (5 s d'immobilisation, puis 5 s de grâce) ; le garde ne voit pas un voleur déjà immobilisé.
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Test local à deux instances sur la vraie scène : apparition chez les deux joueurs et synchronisation de la position ; patrouille ; champ de vision (9 m devant vu, 11 m non, 40° vu, 50° non, derrière non) ; poursuite en courant (7 m/s) et marche à 3,5 m/s ; capture avec immobilisation de 5 s et inventaire conservé (une œuvre volée avant) ; reprise de la patrouille ; pas de recapture pendant 5 s ; recapture possible ensuite ; abandon de la poursuite après 3 s sans vue ; nombre de gardes (1, 1, 2, 3 selon le niveau) et vitesse réduite en Débutant ; gardes absents de la mini-carte ; aucune erreur dans les journaux. 19 vérifications réussies, 0 échouée. Revue par un agent de revue C# : points de passage ramenés sur la carte de navigation, nettoyage des voleurs disparus, recalcul du chemin au changement d'état.
+- **À valider par l'équipe :** une partie à deux fenêtres ; les parcours de patrouille (points à ajuster dans `patrouilles_musee.tscn`) ; l'animation de marche du garde reste à faire avec le travail sur les modèles.
+
+---
+
+## 2026-11-27 — Fusion de feature/mini-carte (avec develop) dans feature/gardes (issue #31)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Sonnet 5.5 ; Git.
+- **Demandé par :** Galilee Wandji.
+- **Tâche et branche :** mettre `feature/gardes` à jour avec `feature/mini-carte`, qui contient maintenant `develop` (donc les œuvres, #59).
+- **Nature de l'aide :** résolution de conflits ; aucun nouveau code.
+- **Fichiers modifiés :** `Jeu/scenes/scene_principale.tscn` (version de la mini-carte, plus les nœuds des gardes) et `Documents/utilisation-ai.md` (les deux côtés conservés).
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Test à deux instances sur la vraie scène avec les vraies œuvres : 20 vérifications réussies, 0 échouée, aucune erreur dans les journaux de l'hôte (apparition et synchronisation, patrouille, vitesses, champ de vision, poursuite, capture avec butin conservé, délai avant une nouvelle capture, abandon après 3 s). Les points de passage sont ramenés sur la carte de navigation, qui contourne maintenant les œuvres.
+- **À valider par l'équipe :** une partie à deux fenêtres.
+
+---
+
+## 2026-11-27 — Gardes : conformité au GDD et au cours, animations du garde, course limitée par le poids (issue #31)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Godot 4.7.2 .NET ; Blender 5.2 (en ligne de commande).
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** vérifier les gardes par rapport au GDD (p. 7, 9, 10 et 12), à l'énoncé du TP2 et au cours 12 (navigation et agents), puis corriger les écarts ; ajouter les animations du garde ; empêcher le voleur de courir quand il est trop chargé ; `feature/gardes`.
+- **Nature de l'aide :** revue, code généré (scripts C#, scènes, script Blender), tests automatisés locaux.
+- **Fichiers créés :**
+  - `Blender/gardien/scripts/animer_garde.py` : ajoute au gardien les actions Marche et Course (reprises de Clovis, dont l'armature a les mêmes os, puis adaptées : marche plus raide et tête qui balaie la salle, course penchée) et Attraper (nouvelle) ; renomme « Idel » en « Repos » ; exporte `gardien.glb`.
+  - `Jeu/scenes/Gardes/arbre_animation_garde.tres` : machine à états de l'AnimationTree du garde (Repos, Marche, Course, Attraper, avec fondus).
+  - `Jeu/scripts/Gardes/AnimationsGarde.cs` : choisit l'animation selon l'état du garde (signal `EtatChange`).
+  - `Jeu/scripts/Gardes/DeplacementGarde.cs` : direction vers le prochain point du trajet du `NavigationAgent3D` (séparé de `Garde`, comme le contrôleur d'agent du cours 12).
+  - `Jeu/scripts/Gardes/CaptureGarde.cs` : zone de capture, immobilisation de 5 s validée par l'hôte, délai avant une nouvelle capture.
+  - `Jeu/scripts/Joueur/DelaisGrace.cs` : délais de grâce communs à la caméra de surveillance et au garde (le code était dupliqué).
+- **Fichiers modifiés :**
+  - `Blender/gardien/Gardien.blend` : nouvelles actions du gardien (le maillage et l'armature ne changent pas).
+  - `Jeu/assets/modeles/gardien.glb` (+ `.import`) : réexporté avec les 4 animations ; Repos, Marche et Course en boucle.
+  - `Jeu/scripts/Gardes/Garde.cs` : ne garde que la machine à états et le corps ; l'état est une propriété répliquée, donc `EtatChange` est émis chez les deux joueurs ; minuteries toutes basées sur l'horloge ; à la fin de la partie, le garde passe à l'état Arrêt au lieu d'être désactivé (le synchroniseur continue de transmettre).
+  - `Jeu/scripts/Gardes/EtatGarde.cs` : nouvel état `Arret`.
+  - `Jeu/scenes/Gardes/garde.tscn` : AnimationTree, composants `Deplacement` et `ZoneCapture`, réplication de l'état, connexion du signal aux animations.
+  - `Jeu/scripts/Camera/CameraSurveillance.cs` : utilise `DelaisGrace`.
+  - `Jeu/scripts/Joueur/Joueur.cs` : `PoidsMaximalCourse` (45 lbs) ; à partir de ce poids, le voleur marche même s'il maintient Shift.
+  - `Jeu/scripts/Joueur/IInventaire.cs` : expose `PoidsTotal`.
+  - `README.md` : composants des gardes, écarts (voleur trop chargé, délai avant une nouvelle capture), déclaration des animations du gardien.
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Rendu des poses dans Blender. Test temporaire (supprimé ensuite) à deux instances sur la vraie scène, en Xtreme : 22 vérifications réussies côté hôte et 4 côté client, 0 échouée, aucune erreur ni avertissement dans les journaux. Vérifié : 3 gardes, 4 animations importées avec les bonnes boucles, Marche en patrouille, Course en poursuite, Attraper à la capture, Repos à l'arrêt ; voleur immobilisé, inventaire conservé, pas de nouvelle poursuite pendant le délai ; course à 7 m/s à 0 et 44 lbs, marche à 3,5 m/s à 50 lbs ; chez le client, les états reçus de l'hôte et l'animation affichée concordent (162/162).
+- **Remarque :** quand le garde change d'état pendant un fondu (par exemple, il reprend sa patrouille puis repère aussitôt un voleur), l'AnimationTree finit le fondu (0,25 s au plus) avant de passer à la course. Le voleur se comporte de la même façon.
+- **À valider par l'équipe :** une partie à deux fenêtres ; le rendu des animations du gardien (Laurianne peut retoucher les actions dans `Gardien.blend` puis relancer le script ou réexporter) ; les sons du garde (« Pas », « Alerte du garde ») restent à faire.
+
+---
+
+## 2026-11-27 — Gardes sur la mini-carte (issue #31)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Godot 4.7.2 .NET.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** afficher les gardes sur la mini-carte, contrairement au GDD (p. 12) ; `feature/gardes`.
+- **Nature de l'aide :** code généré, documentation.
+- **Fichiers modifiés :**
+  - `Jeu/scripts/MiniCarte/SuperpositionMiniCarte.cs` : dessine une flèche par garde (position et direction), bleue en patrouille et rouge en poursuite.
+  - `Jeu/scripts/MiniCarte/ContenuMiniCarte.cs` : ajoute la liste des gardes à dessiner.
+  - `Jeu/scripts/MiniCarte/MiniCarte.cs` : `ConteneurGardes` (exporté) ; les gardes sont lus à chaque image, car ils apparaissent après la mise en jeu du voleur (et plus tard chez l'adversaire).
+  - `Jeu/scenes/scene_principale.tscn` : relie `ConteneurGardes` au nœud `Gardes`.
+  - `README.md` : écart au GDD et description de la couche cachée de la mini-carte.
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Partie à deux fenêtres lancée par un script temporaire (supprimé ensuite), avec captures d'écran : les gardes apparaissent sur la mini-carte, en bleu en patrouille et en rouge pendant la poursuite ; aucune erreur dans les journaux.
+- **À valider par l'équipe :** l'écart au GDD (les gardes visibles enlèvent l'effet de surprise prévu) ; les couleurs des flèches.
+
+---
+
+## 2026-11-27 — Retrait des gardes de la mini-carte (issue #31)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Git.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** revenir au GDD (p. 12) : les gardes n'apparaissent pas sur la mini-carte, pour garder l'effet de surprise ; `feature/gardes`.
+- **Nature de l'aide :** annulation de l'entrée précédente (`git revert`) et documentation.
+- **Fichiers modifiés :** `Jeu/scripts/MiniCarte/SuperpositionMiniCarte.cs`, `ContenuMiniCarte.cs`, `MiniCarte.cs` et `Jeu/scenes/scene_principale.tscn` (retour à l'état d'avant) ; `Jeu/scripts/MiniCarte/CouchesVisuelles.cs` (commentaire : les gardes sont bien cachés, référence à la bonne page du GDD) ; `README.md` (écart retiré).
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur ; les modèles des gardes restent sur la couche cachée de la mini-carte (`CouchesVisuelles.MasquerSurMiniCarte` dans `Garde._Ready`).
+- **À valider par l'équipe :** rien de plus que les entrées précédentes.
+
+---
+
+## 2026-11-27 — Gardes : évitement entre gardes et animation sans délai (issue #31)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Godot 4.7.2 .NET.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** activer l'évitement entre les gardes et supprimer le délai d'animation quand le garde change d'état pendant un fondu ; `feature/gardes`.
+- **Nature de l'aide :** code généré, tests automatisés locaux.
+- **Fichiers modifiés :**
+  - `Jeu/scenes/Gardes/garde.tscn` : `avoidance_enabled` sur le `NavigationAgent3D`.
+  - `Jeu/scripts/Gardes/DeplacementGarde.cs` : le garde donne sa vitesse voulue à l'agent et reçoit la vitesse corrigée (`velocity_computed`, relayé par le signal `VitesseSureCalculee`). Un garde immobile sort de l'évitement (sinon celui qui arrive peut rester bloqué). Un garde freiné par un autre serre à droite (`SeuilFreinage`, `EcartDroite`) : deux gardes face à face se bloquaient l'un l'autre.
+  - `Jeu/scripts/Gardes/Garde.cs` : applique la vitesse corrigée (`MoveAndSlide`) dans le signal, comme le prévoit l'évitement de Godot.
+  - `Jeu/scenes/Gardes/arbre_animation_garde.tres` et `Jeu/scripts/Gardes/AnimationsGarde.cs` : l'AnimationTree utilise un nœud Transition au lieu d'une machine à états. Une machine à états attend la fin du fondu en cours (0,25 s au plus) avant de changer d'animation ; le Transition change tout de suite.
+  - `README.md` : description des composants des gardes.
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Test temporaire (supprimé ensuite) à deux instances sur la vraie scène, lancé 3 fois : 24 vérifications réussies côté hôte et 4 côté client à chaque essai, aucune erreur dans les journaux. Vérifié en plus : deux gardes qui marchent l'un vers l'autre sur une même ligne se contournent (0,78 m entre leurs centres au plus près) et vont jusqu'au bout (7,2 m chacun) ; un changement d'état pendant un fondu affiche la nouvelle animation à l'image suivante. Les vérifications précédentes (patrouille, poursuite, capture, animations, course limitée à 45 lbs, réplication) passent toujours.
+- **À valider par l'équipe :** une partie à deux fenêtres ; l'allure du croisement de deux gardes dans les passages étroits (portes).

@@ -45,12 +45,28 @@
 [ext_resource type="PackedScene" path="res://scenes/Cinematiques/cinematique_echec.tscn" id="21_echec"]
 [ext_resource type="PackedScene" path="res://scenes/Musee/eclairage_musee.tscn" id="22_eclairage"]
 [ext_resource type="PackedScene" path="res://scenes/Interface/mini_carte.tscn" id="23_mini_carte"]
+[ext_resource type="Script" path="res://scripts/Gardes/NavigationMusee.cs" id="24_navigation"]
+[ext_resource type="Script" path="res://scripts/Gardes/ApparitionGardes.cs" id="25_apparition_gardes"]
+[ext_resource type="PackedScene" path="res://scenes/Gardes/garde.tscn" id="26_garde"]
+[ext_resource type="PackedScene" path="res://scenes/Gardes/patrouilles_musee.tscn" id="27_patrouilles"]
 [ext_resource type="PackedScene" uid="uid://dt37ep01f0gt6" path="res://assets/modeles/oeuvres/22_la_defense_du_mammouth_royal.glb" id="22_vhuyd"]
 [ext_resource type="PackedScene" uid="uid://ci00fmu7qw0fp" path="res://assets/modeles/oeuvres/20_petit_os_fossilise.glb" id="23_gi11u"]
 [ext_resource type="PackedScene" uid="uid://bq00io1ijd35h" path="res://assets/modeles/oeuvres/24_socle_vide.glb" id="24_11faf"]
 [ext_resource type="PackedScene" uid="uid://bnv27mwg62eow" path="res://assets/modeles/oeuvres/25_poisson_volant.glb" id="25_h546x"]
 [ext_resource type="PackedScene" uid="uid://de2cbd8ecpg61" path="res://assets/modeles/oeuvres/23_la_grotte_oublie.glb" id="26_mp2nk"]
 [ext_resource type="PackedScene" uid="uid://c046wvvayxwdi" path="res://assets/modeles/oeuvres/26_noir_profond.glb" id="27_v3rja"]
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_musee"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+geometry_source_geometry_mode = 1
+geometry_source_group_name = &"navigation_musee"
+cell_size = 0.2
+cell_height = 0.2
+agent_height = 1.6
+agent_radius = 0.4
+agent_max_climb = 0.2
+filter_baking_aabb = AABB(-30, -1, -40, 70, 3.5, 80)
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ciel"]
 
@@ -363,10 +379,26 @@ environment = SubResource("Environment_monde")
 transform = Transform3D(0.866025, -0.433013, 0.25, 0, 0.5, 0.866025, -0.5, -0.75, 0.433013, 0, 10, 0)
 shadow_enabled = true
 
-[node name="Musee" parent="." unique_id=497112625 instance=ExtResource("3_musee")]
+[node name="Musee" parent="." unique_id=497112625 groups=["navigation_musee"] instance=ExtResource("3_musee")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 
 [node name="EclairageMusee" parent="." unique_id=1656709389 instance=ExtResource("22_eclairage")]
+
+[node name="NavigationMusee" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_musee")
+script = ExtResource("24_navigation")
+
+[node name="Gardes" type="Node3D" parent="."]
+
+[node name="Patrouilles" parent="." instance=ExtResource("27_patrouilles")]
+
+[node name="ApparitionGardes" type="MultiplayerSpawner" parent="." node_paths=PackedStringArray("Partie", "Parcours")]
+_spawnable_scenes = PackedStringArray("res://scenes/Gardes/garde.tscn")
+spawn_path = NodePath("../Gardes")
+script = ExtResource("25_apparition_gardes")
+Partie = NodePath("../Partie")
+SceneGarde = ExtResource("26_garde")
+Parcours = [NodePath("../Patrouilles/ParcoursEst"), NodePath("../Patrouilles/ParcoursOuest"), NodePath("../Patrouilles/ParcoursCentre")]
 
 [node name="Partie" type="Node" parent="." unique_id=386475461 node_paths=PackedStringArray("Apparition", "Sortie", "Minuterie")]
 unique_name_in_owner = true

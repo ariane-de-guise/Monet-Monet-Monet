@@ -14,6 +14,9 @@ public partial class Joueur : CharacterBody3D
 	[Export(PropertyHint.Range, "0,20,0.1,suffix:m/s")] public float VitesseSaut { get; set; } = 5.0f;
 	[Export(PropertyHint.Range, "0,100,0.5,suffix:m/s²")] public float Acceleration { get; set; } = 30.0f;
 
+	/// <summary> À partir de ce poids transporté, le voleur est trop chargé pour courir : il marche. </summary>
+	[Export(PropertyHint.Range, "0,200,1,suffix:lbs")] public int PoidsMaximalCourse { get; set; } = 45;
+
 	/// <summary> Plus la valeur est élevée, plus le modèle se tourne vite vers sa direction de déplacement. </summary>
 	[Export(PropertyHint.Range, "0,30,0.5")] public float VitesseRotation { get; set; } = 12.0f;
 
@@ -119,7 +122,7 @@ public partial class Joueur : CharacterBody3D
 
 	private void AppliquerDeplacementHorizontal(Vector3 direction, float dt)
 	{
-		float vitesseCible = Entrees.CourseMaintenue ? VitesseCourse : VitesseMarche;
+		float vitesseCible = Court ? VitesseCourse : VitesseMarche;
 		Vector3 horizontale = new Vector3(Velocity.X, 0.0f, Velocity.Z)
 			.MoveToward(direction * vitesseCible, Acceleration * dt);
 
@@ -143,8 +146,13 @@ public partial class Joueur : CharacterBody3D
 	{
 		if (!IsOnFloor()) return EtatJoueur.EnLAir;
 		if (direction == Vector3.Zero) return EtatJoueur.AuRepos;
-		return Entrees.CourseMaintenue ? EtatJoueur.Course : EtatJoueur.Marche;
+		return Court ? EtatJoueur.Course : EtatJoueur.Marche;
 	}
+
+	/// <summary> Vrai si le joueur demande la course et n'est pas trop chargé. </summary>
+	private bool Court => Entrees.CourseMaintenue && !EstTropCharge;
+
+	private bool EstTropCharge => (InventaireJoueur?.PoidsTotal ?? 0) >= PoidsMaximalCourse;
 
 	private void ChangerEtat(EtatJoueur nouvelEtat)
 	{

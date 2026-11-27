@@ -33,7 +33,14 @@ public partial class IndicateurImmobilisation : Control
 
 	public override void _Process(double delta)
 	{
-		double reste = _immobilisation!.TempsRestant;
+		// Le voleur peut disparaître pendant l'immobilisation (adversaire déconnecté, retour au menu).
+		if (_immobilisation == null || !IsInstanceValid(_immobilisation))
+		{
+			Arreter();
+			return;
+		}
+
+		double reste = _immobilisation.TempsRestant;
 		TempsRestant.Text = $"{reste:0.0} s";
 		Barre.Value = reste;
 	}

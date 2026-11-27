@@ -11,6 +11,9 @@ public interface IInventaire
 	/// <summary> Les œuvres déposées dans la zone de sortie ne pèsent plus dans l'inventaire. </summary>
 	void Deposer();
 
+	/// <summary> Poids des œuvres transportées, en lbs. </summary>
+	int PoidsTotal { get; }
+
 	/// <summary> Valeur du butin : œuvres transportées et œuvres déposées. </summary>
 	int ValeurTotale { get; }
 

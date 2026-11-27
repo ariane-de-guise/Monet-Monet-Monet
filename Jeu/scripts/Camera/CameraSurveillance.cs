@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Godot;
 
 /// <summary>
@@ -33,8 +32,8 @@ public partial class CameraSurveillance : Node3D
 	private float _directionBalayage = 1.0f;
 	private float _angleAleatoireCible;
 
-	/// <summary> Hôte : moment (en secondes) avant lequel chaque voleur détecté est ignoré. </summary>
-	private readonly Dictionary<Joueur, double> _finsDeGrace = new();
+	/// <summary> Hôte : voleurs détectés récemment, ignorés le temps de quitter le cône. </summary>
+	private readonly DelaisGrace _delaisGrace = new();
 
 	public override void _Ready()
 	{
@@ -85,16 +84,15 @@ public partial class CameraSurveillance : Node3D
 		if (!_partieCommencee || !Multiplayer.IsServer())
 			return;
 
-		double maintenant = Time.GetTicksMsec() / 1000.0;
 		foreach (Node3D corps in ZoneDetection.GetOverlappingBodies())
 		{
 			if (corps is not Joueur { EstEnJeu: true } joueur || joueur.Immobilisation.EstActive)
 				continue;
-			if (_finsDeGrace.TryGetValue(joueur, out double finDeGrace) && maintenant < finDeGrace)
+			if (_delaisGrace.EstProtege(joueur))
 				continue;
 
 			if (joueur.Immobilisation.ImmobiliserPourTous(DureeImmobilisation))
-				_finsDeGrace[joueur] = maintenant + DureeImmobilisation + DelaiGrace;
+				_delaisGrace.Proteger(joueur, DureeImmobilisation + DelaiGrace);
 		}
 	}
 

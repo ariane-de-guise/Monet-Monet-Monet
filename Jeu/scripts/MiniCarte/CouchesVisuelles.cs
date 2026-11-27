@@ -2,7 +2,7 @@ using Godot;
 
 /// <summary>
 /// Couches visuelles (render layers) du jeu. La couche 20 regroupe ce que la mini-carte ne doit pas
-/// montrer (GDD p. 11) : les voleurs et, à terme, les gardes. Les caméras du jeu la voient comme les
+/// montrer (GDD p. 12) : les voleurs et les gardes. Les caméras du jeu la voient comme les
 /// autres ; seule la caméra de la mini-carte l'exclut. Le décor et les œuvres restent sur la couche 1.
 /// </summary>
 public static class CouchesVisuelles
