@@ -1,57 +1,58 @@
 [gd_scene format=3 uid="uid://bxcjp0wwlijjt"]
 
 [ext_resource type="PackedScene" path="res://scenes/Joueur/joueur.tscn" id="1_joueur"]
-[ext_resource type="Script" uid="uid://bdeynx1rpv7ey" path="res://scripts/Menu/MenuPrincipal.cs" id="2_menu"]
+[ext_resource type="PackedScene" path="res://scenes/Oeuvres/oeuvre.tscn" id="28_oeuvre"]
 [ext_resource type="Script" uid="uid://cn4fwpwif3a4b" path="res://scripts/Entrees/CaptureSouris.cs" id="2_capture"]
+[ext_resource type="Script" uid="uid://bdeynx1rpv7ey" path="res://scripts/Menu/MenuPrincipal.cs" id="2_menu"]
+[ext_resource type="PackedScene" uid="uid://c8fqkrtigk1m5" path="res://assets/modeles/oeuvres/17_le_vase_du_dragon.glb" id="2_s2v6q"]
+[ext_resource type="PackedScene" uid="uid://choeqeaj21b6l" path="res://assets/modeles/oeuvres/10_danse_des_etoiles.glb" id="3_b4dhn"]
 [ext_resource type="PackedScene" uid="uid://bij7gp1ny3u5f" path="res://assets/modeles/musee/Musee.glb" id="3_musee"]
-[ext_resource type="PackedScene" path="res://scenes/Camera/camera_surveillance.tscn" id="4_camera"]
-[ext_resource type="Script" path="res://scripts/Partie/Partie.cs" id="6_partie"]
-[ext_resource type="Script" path="res://scripts/Partie/Classement.cs" id="17_classement"]
-[ext_resource type="Script" path="res://scripts/Reseau/ApparitionJoueurs.cs" id="7_apparition"]
-[ext_resource type="Script" path="res://scripts/Partie/Sortie.cs" id="8_sortie"]
-[ext_resource type="Script" path="res://scripts/Interface/EcranFin.cs" id="9_ecran_fin"]
-[ext_resource type="Script" path="res://scripts/Interface/InviteSortie.cs" id="16_invite_sortie"]
+[ext_resource type="PackedScene" uid="uid://bmktvisddwvoj" path="res://scenes/Camera/camera_surveillance.tscn" id="4_camera"]
+[ext_resource type="PackedScene" uid="uid://mm03yon4njsx" path="res://assets/modeles/oeuvres/07_le_grand_chien_dor.glb" id="4_xncx1"]
+[ext_resource type="PackedScene" uid="uid://pmxaq6b7ojc2" path="res://assets/modeles/oeuvres/06_statue_du_chat_dor.glb" id="5_yjooo"]
+[ext_resource type="PackedScene" uid="uid://c68mqte4jtht2" path="res://assets/modeles/oeuvres/03_le_code_de_hammurabi.glb" id="6_funb5"]
+[ext_resource type="Script" uid="uid://dgrnpnod2xgm8" path="res://scripts/Partie/Partie.cs" id="6_partie"]
+[ext_resource type="Script" uid="uid://bgrv38d38qemi" path="res://scripts/Reseau/ApparitionJoueurs.cs" id="7_apparition"]
+[ext_resource type="PackedScene" uid="uid://dnluv2eklvmuv" path="res://assets/modeles/oeuvres/01_la_joconde.glb" id="7_ebk1q"]
+[ext_resource type="Script" uid="uid://dqnr2cj2h4ui1" path="res://scripts/Partie/Sortie.cs" id="8_sortie"]
+[ext_resource type="PackedScene" uid="uid://bihpxt11kpxnp" path="res://assets/modeles/oeuvres/01_statue_de_vol_au_vent.glb" id="8_tssxy"]
+[ext_resource type="Script" uid="uid://c3cquvx7cgk3u" path="res://scripts/Interface/EcranFin.cs" id="9_ecran_fin"]
+[ext_resource type="PackedScene" uid="uid://chlacmo82ys1h" path="res://assets/modeles/oeuvres/04_statue_de_vol_vent.glb" id="9_v2j4k"]
+[ext_resource type="PackedScene" uid="uid://c68lp25nii1nb" path="res://assets/modeles/oeuvres/05_le_petit_cheval_dor.glb" id="10_2oebd"]
+[ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/clovis.tscn" id="10_clovis"]
+[ext_resource type="PackedScene" uid="uid://tmcgb0yq7isn" path="res://assets/modeles/oeuvres/08_la_sourie_dor.glb" id="11_60f6v"]
+[ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/agnes.tscn" id="11_agnes"]
+[ext_resource type="Resource" path="res://ressources/difficultes/debutant.tres" id="12_debutant"]
+[ext_resource type="PackedScene" uid="uid://cpv4cdrgalve8" path="res://assets/modeles/oeuvres/09_le_serpent_dor.glb" id="12_woptd"]
+[ext_resource type="PackedScene" uid="uid://dcyrao5cambf3" path="res://assets/modeles/oeuvres/11_la_chambre_oubliee.glb" id="13_cn4ug"]
+[ext_resource type="Resource" path="res://ressources/difficultes/normal.tres" id="13_normal"]
+[ext_resource type="PackedScene" uid="uid://dpdeenggra1bb" path="res://assets/modeles/oeuvres/12_un_hiver_sans_fin.glb" id="14_28rlv"]
+[ext_resource type="Resource" path="res://ressources/difficultes/difficile.tres" id="14_difficile"]
+[ext_resource type="PackedScene" uid="uid://bjpkyteuapfid" path="res://assets/modeles/oeuvres/13_horloge_du_temps.glb" id="15_xit53"]
+[ext_resource type="Resource" path="res://ressources/difficultes/xtreme.tres" id="15_xtreme"]
+[ext_resource type="Script" uid="uid://xfoqh2ns4yjf" path="res://scripts/Interface/InviteSortie.cs" id="16_invite_sortie"]
+[ext_resource type="PackedScene" uid="uid://8xel5fkgy85s" path="res://assets/modeles/oeuvres/14_la_couronne_des_rois.glb" id="16_msasa"]
+[ext_resource type="Script" uid="uid://devanu823wlk1" path="res://scripts/Partie/Classement.cs" id="17_classement"]
+[ext_resource type="PackedScene" uid="uid://cpopulgthkhn1" path="res://assets/modeles/oeuvres/15_le_diamant_de_minuit.glb" id="17_d3u0a"]
 [ext_resource type="PackedScene" path="res://scenes/Interface/interface_partie.tscn" id="17_interface_partie"]
-[ext_resource type="Script" path="res://scripts/Cinematiques/ControleurCinematiques.cs" id="18_controleur"]
+[ext_resource type="PackedScene" uid="uid://cpeue1s4igd2x" path="res://assets/modeles/oeuvres/16_le_masque_du_pharaon.glb" id="18_370sr"]
+[ext_resource type="Script" uid="uid://ccdqbf2g337h3" path="res://scripts/Cinematiques/ControleurCinematiques.cs" id="18_controleur"]
 [ext_resource type="PackedScene" path="res://scenes/Cinematiques/cinematique_corde.tscn" id="19_corde"]
+[ext_resource type="PackedScene" uid="uid://cruc6p0dcscuk" path="res://assets/modeles/oeuvres/18_dent_de_megalodon_geante.glb" id="19_k6p5t"]
+[ext_resource type="PackedScene" uid="uid://b1tnpoit1ohw4" path="res://assets/modeles/oeuvres/19_hache_en_pierre_ancienne.glb" id="20_3887e"]
 [ext_resource type="PackedScene" path="res://scenes/Cinematiques/cinematique_victoire.tscn" id="20_victoire"]
+[ext_resource type="PackedScene" uid="uid://bc0byfjf0f0mu" path="res://assets/modeles/oeuvres/21_empreinte_de_dinosaure_fossilisee.glb" id="21_acppw"]
 [ext_resource type="PackedScene" path="res://scenes/Cinematiques/cinematique_echec.tscn" id="21_echec"]
 [ext_resource type="PackedScene" path="res://scenes/Musee/eclairage_musee.tscn" id="22_eclairage"]
 [ext_resource type="PackedScene" path="res://scenes/Interface/mini_carte.tscn" id="23_mini_carte"]
-[ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/clovis.tscn" id="10_clovis"]
-[ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/agnes.tscn" id="11_agnes"]
-[ext_resource type="Resource" path="res://ressources/difficultes/debutant.tres" id="12_debutant"]
-[ext_resource type="Resource" path="res://ressources/difficultes/normal.tres" id="13_normal"]
-[ext_resource type="Resource" path="res://ressources/difficultes/difficile.tres" id="14_difficile"]
-[ext_resource type="Resource" path="res://ressources/difficultes/xtreme.tres" id="15_xtreme"]
+[ext_resource type="PackedScene" uid="uid://dt37ep01f0gt6" path="res://assets/modeles/oeuvres/22_la_defense_du_mammouth_royal.glb" id="22_vhuyd"]
+[ext_resource type="PackedScene" uid="uid://ci00fmu7qw0fp" path="res://assets/modeles/oeuvres/20_petit_os_fossilise.glb" id="23_gi11u"]
+[ext_resource type="PackedScene" uid="uid://bq00io1ijd35h" path="res://assets/modeles/oeuvres/24_socle_vide.glb" id="24_11faf"]
+[ext_resource type="PackedScene" uid="uid://bnv27mwg62eow" path="res://assets/modeles/oeuvres/25_poisson_volant.glb" id="25_h546x"]
+[ext_resource type="PackedScene" uid="uid://de2cbd8ecpg61" path="res://assets/modeles/oeuvres/23_la_grotte_oublie.glb" id="26_mp2nk"]
+[ext_resource type="PackedScene" uid="uid://c046wvvayxwdi" path="res://assets/modeles/oeuvres/26_noir_profond.glb" id="27_v3rja"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ciel"]
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_sortie"]
-size = Vector3(5, 2, 2.4)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sortie"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.2, 0.85, 0.35, 0.25)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_sortie"]
-material = SubResource("StandardMaterial3D_sortie")
-size = Vector2(5, 2.4)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bouton"]
-bg_color = Color(0.42, 0.31, 0.13, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_invite"]
-content_margin_left = 24.0
-content_margin_top = 12.0
-content_margin_right = 24.0
-content_margin_bottom = 12.0
-bg_color = Color(0.035, 0.045, 0.04, 0.8)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
 
 [sub_resource type="Sky" id="Sky_ciel"]
 sky_material = SubResource("ProceduralSkyMaterial_ciel")
@@ -68,10 +69,292 @@ ssao_enabled = true
 glow_enabled = true
 glow_intensity = 0.4
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_sortie"]
+size = Vector3(5, 2, 2.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sortie"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.2, 0.85, 0.35, 0.25)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_sortie"]
+material = SubResource("StandardMaterial3D_sortie")
+size = Vector2(5, 2.4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_invite"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.035, 0.045, 0.04, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bouton"]
+bg_color = Color(0.42, 0.31, 0.13, 1)
+
 [node name="ScenePrincipale" type="Node3D" unique_id=722374164 node_paths=PackedStringArray("Partie", "Classement")]
 script = ExtResource("2_menu")
 Partie = NodePath("Partie")
 Classement = NodePath("Classement")
+
+[node name="Oeuvres" type="Node3D" parent="." unique_id=1921528183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+
+[node name="17_le_vase_du_dragon" parent="Oeuvres" unique_id=167825208 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.26964, 0, -6.956419)
+Nom = "Le Vase du Dragon"
+ValeurMin = 110000
+ValeurMax = 330000
+Poids = 14
+
+[node name="Modele" parent="Oeuvres/17_le_vase_du_dragon" instance=ExtResource("2_s2v6q")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+
+[node name="10_danse_des_etoiles" parent="Oeuvres" unique_id=363213121 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8950586, 2.136661, -7.5242367)
+Nom = "Danse des étoiles"
+ValeurMin = 90000
+ValeurMax = 270000
+Poids = 12
+
+[node name="Modele" parent="Oeuvres/10_danse_des_etoiles" instance=ExtResource("3_b4dhn")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+
+[node name="07_le_grand_chien_dor" parent="Oeuvres" unique_id=1922674168 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.929488, 0, 6.6880274)
+Nom = "Le Grand Chien d'Or"
+ValeurMin = 100000
+ValeurMax = 300000
+Poids = 18
+
+[node name="Modele" parent="Oeuvres/07_le_grand_chien_dor" instance=ExtResource("4_xncx1")]
+transform = Transform3D(-2, 0, -1.7484555e-07, 0, 2, 0, 1.7484555e-07, 0, -2, 0, 0, 0)
+
+[node name="06_statue_du_chat_dor" parent="Oeuvres" unique_id=1950346042 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.237465, 0, -3.078929)
+Nom = "Statue du Chat d'Or"
+ValeurMin = 75000
+ValeurMax = 225000
+Poids = 10
+
+[node name="Modele" parent="Oeuvres/06_statue_du_chat_dor" instance=ExtResource("5_yjooo")]
+transform = Transform3D(-1.09278474e-07, 0, -2.5, 0, 2.5, 0, 2.5, 0, -1.09278474e-07, 0, 0, 0)
+
+[node name="03_le_code_de_hammurabi" parent="Oeuvres" unique_id=1391721279 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25239903, -0.036262512, -18.358824)
+Nom = "Le Code de Hammurabi"
+ValeurMin = 375000
+ValeurMax = 1125000
+Poids = 40
+
+[node name="Modele" parent="Oeuvres/03_le_code_de_hammurabi" instance=ExtResource("6_funb5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="01_la_joconde" parent="Oeuvres" unique_id=1169015892 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.604273, 1.9266192, -16.641766)
+Nom = "La Joconde"
+ValeurMin = 450000
+ValeurMax = 1350000
+Poids = 20
+
+[node name="Modele" parent="Oeuvres/01_la_joconde" instance=ExtResource("7_ebk1q")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
+
+[node name="01_statue_de_vol_au_vent" parent="Oeuvres" unique_id=8726303 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.090264, 0, -0.9214437)
+Nom = "Grande statue de Vol-au-Vent"
+ValeurMin = 200000
+ValeurMax = 600000
+Poids = 35
+
+[node name="Modele" parent="Oeuvres/01_statue_de_vol_au_vent" instance=ExtResource("8_tssxy")]
+transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0)
+
+[node name="04_statue_de_vol_vent" parent="Oeuvres" unique_id=1824751488 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4865327, 0, -3.62327)
+Nom = "Statue de Vol-au-Vent"
+ValeurMin = 125000
+ValeurMax = 375000
+Poids = 20
+
+[node name="Modele" parent="Oeuvres/04_statue_de_vol_vent" instance=ExtResource("9_v2j4k")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+
+[node name="05_le_petit_cheval_dor" parent="Oeuvres" unique_id=1454998415 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.3293, 0, -3.3571997)
+Nom = "Le Petit Cheval d'Or"
+ValeurMin = 60000
+ValeurMax = 180000
+Poids = 8
+
+[node name="Modele" parent="Oeuvres/05_le_petit_cheval_dor" instance=ExtResource("10_2oebd")]
+transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0)
+
+[node name="08_la_sourie_dor" parent="Oeuvres" unique_id=905870851 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.209595, 0, 1.5253264)
+Nom = "La Sourie d'Or"
+ValeurMin = 40000
+ValeurMax = 120000
+Poids = 4
+
+[node name="Modele" parent="Oeuvres/08_la_sourie_dor" instance=ExtResource("11_60f6v")]
+transform = Transform3D(-3.059797e-07, 0, -7, 0, 7, 0, 7, 0, -3.059797e-07, 0, 0, 0)
+
+[node name="09_le_serpent_dor" parent="Oeuvres" unique_id=707959891 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.877832, 0, 6.463087)
+Nom = "Le Serpent d'Or"
+ValeurMin = 55000
+ValeurMax = 165000
+Poids = 6
+
+[node name="Modele" parent="Oeuvres/09_le_serpent_dor" instance=ExtResource("12_woptd")]
+transform = Transform3D(-1.6069691, 0, -1.9151111, 0, 2.5, 0, 1.9151111, 0, -1.6069691, 0, 0, 0)
+
+[node name="11_la_chambre_oubliee" parent="Oeuvres" unique_id=1636478888 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8639507, 1.5131226, -16.631565)
+Nom = "La Chambre oubliée"
+ValeurMin = 70000
+ValeurMax = 210000
+Poids = 12
+
+[node name="Modele" parent="Oeuvres/11_la_chambre_oubliee" instance=ExtResource("13_cn4ug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="12_un_hiver_sans_fin" parent="Oeuvres" unique_id=50389738 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4323425, 1.788143, -7.6208744)
+Nom = "Un hiver sans fin"
+ValeurMin = 80000
+ValeurMax = 240000
+Poids = 12
+
+[node name="Modele" parent="Oeuvres/12_un_hiver_sans_fin" instance=ExtResource("14_28rlv")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
+
+[node name="13_horloge_du_temps" parent="Oeuvres" unique_id=977909812 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2465703, 0, -11.299925)
+Nom = "Horloge du Temps"
+ValeurMin = 150000
+ValeurMax = 450000
+Poids = 25
+
+[node name="Modele" parent="Oeuvres/13_horloge_du_temps" instance=ExtResource("15_xit53")]
+transform = Transform3D(-0.7500001, 0, 1.299038, 0, 1.5, 0, -1.299038, 0, -0.7500001, 0, 0, 0)
+
+[node name="14_la_couronne_des_rois" parent="Oeuvres" unique_id=1462173224 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.32858, 0, -15.727489)
+Nom = "La Couronne des Rois"
+ValeurMin = 225000
+ValeurMax = 675000
+Poids = 10
+
+[node name="Modele" parent="Oeuvres/14_la_couronne_des_rois" instance=ExtResource("16_msasa")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+
+[node name="15_le_diamant_de_minuit" parent="Oeuvres" unique_id=1421918731 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.295314, 0, -6.8125515)
+Nom = "Le Diamant de Minuit"
+ValeurMin = 250000
+ValeurMax = 750000
+Poids = 2
+
+[node name="Modele" parent="Oeuvres/15_le_diamant_de_minuit" instance=ExtResource("17_d3u0a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="16_le_masque_du_pharaon" parent="Oeuvres" unique_id=1281421998 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45538, 0, -15.549873)
+Nom = "Le Masque du Pharaon"
+ValeurMin = 175000
+ValeurMax = 525000
+Poids = 15
+
+[node name="Modele" parent="Oeuvres/16_le_masque_du_pharaon" instance=ExtResource("18_370sr")]
+transform = Transform3D(-6.556708e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.556708e-08, 0, 0, 0)
+
+[node name="18_dent_de_megalodon_geante" parent="Oeuvres" unique_id=1410914027 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.103424, 0, 4.9257317)
+Nom = "Dent de Mégalodon géante"
+ValeurMin = 30000
+ValeurMax = 90000
+Poids = 5
+
+[node name="Modele" parent="Oeuvres/18_dent_de_megalodon_geante" instance=ExtResource("19_k6p5t")]
+transform = Transform3D(2.1213202, 0, 2.1213202, 0, 3, 0, -2.1213202, 0, 2.1213202, 0, 0, 0)
+
+[node name="19_hache_en_pierre_ancienne" parent="Oeuvres" unique_id=595465988 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5435214, 0, 7.4002724)
+Nom = "Hache en pierre ancienne"
+ValeurMin = 20000
+ValeurMax = 60000
+Poids = 6
+
+[node name="Modele" parent="Oeuvres/19_hache_en_pierre_ancienne" instance=ExtResource("20_3887e")]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 0, 0)
+
+[node name="21_empreinte_de_dinosaure_fossilisee" parent="Oeuvres" unique_id=1335803349 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.494489, 1.4657986, 2.9745278)
+Nom = "Empreinte de dinosaure fossilisée"
+ValeurMin = 45000
+ValeurMax = 135000
+Poids = 30
+
+[node name="Modele" parent="Oeuvres/21_empreinte_de_dinosaure_fossilisee" instance=ExtResource("21_acppw")]
+transform = Transform3D(-1, 8.742278e-08, 0, -2.1359317e-09, -0.02443221, 0.9997015, 8.739668e-08, 0.9997015, 0.02443221, 0, 0, 0)
+
+[node name="22_la_defense_du_mammouth_royal" parent="Oeuvres" unique_id=358209339 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.804783, 0, 5.7502074)
+Nom = "La Défense du Mammouth Royal"
+ValeurMin = 65000
+ValeurMax = 195000
+Poids = 28
+
+[node name="Modele" parent="Oeuvres/22_la_defense_du_mammouth_royal" instance=ExtResource("22_vhuyd")]
+transform = Transform3D(-8.742278e-08, 0, 2, 0, 2, 0, -2, 0, -8.742278e-08, 0, 0, 0)
+
+[node name="20_petit_os_fossilise" parent="Oeuvres" unique_id=13642964 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.267635, 1.4044583, 2.9941907)
+Nom = "Petit os fossilisé"
+ValeurMin = 10000
+ValeurMax = 30000
+Poids = 2
+
+[node name="Modele" parent="Oeuvres/20_petit_os_fossilise" instance=ExtResource("23_gi11u")]
+transform = Transform3D(2, 1.6703743e-22, -7.301438e-30, 0, -8.742278e-08, -2, -1.6703743e-22, 2, -8.742278e-08, 0, 0, 0)
+
+[node name="24_socle_vide" parent="Oeuvres" unique_id=1118334956 instance=ExtResource("24_11faf")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20.348925, 0, -10.47658)
+
+[node name="25_poisson_volant" parent="Oeuvres" unique_id=1874222549 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.412209, 1.6091911, -5.3284764)
+Nom = "Le Poisson volant"
+ValeurMin = 60000
+ValeurMax = 180000
+Poids = 12
+
+[node name="Modele" parent="Oeuvres/25_poisson_volant" instance=ExtResource("25_h546x")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="23_la_grotte_oublie" parent="Oeuvres" unique_id=110517651 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.120708, 1.4846678, 7.518613)
+Nom = "La Grotte oubliée"
+ValeurMin = 50000
+ValeurMax = 150000
+Poids = 10
+
+[node name="Modele" parent="Oeuvres/23_la_grotte_oublie" instance=ExtResource("26_mp2nk")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="26_noir_profond" parent="Oeuvres" unique_id=1088077721 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.21111, 1.6314955, -11.128218)
+Nom = "Noir profond"
+ValeurMin = 55000
+ValeurMax = 165000
+Poids = 12
+
+[node name="Modele" parent="Oeuvres/26_noir_profond" instance=ExtResource("27_v3rja")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
 
 [node name="Environnement" type="WorldEnvironment" parent="." unique_id=546106781]
 environment = SubResource("Environment_monde")
@@ -83,26 +366,26 @@ shadow_enabled = true
 [node name="Musee" parent="." unique_id=497112625 instance=ExtResource("3_musee")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 
-[node name="EclairageMusee" parent="." instance=ExtResource("22_eclairage")]
+[node name="EclairageMusee" parent="." unique_id=1656709389 instance=ExtResource("22_eclairage")]
 
-[node name="Partie" type="Node" parent="." node_paths=PackedStringArray("Apparition", "Sortie", "Minuterie")]
+[node name="Partie" type="Node" parent="." unique_id=386475461 node_paths=PackedStringArray("Apparition", "Sortie", "Minuterie")]
 unique_name_in_owner = true
 script = ExtResource("6_partie")
+Difficultes = Array[Object]([ExtResource("12_debutant"), ExtResource("13_normal"), ExtResource("14_difficile"), ExtResource("15_xtreme")])
 Apparition = NodePath("../ApparitionJoueurs")
 Sortie = NodePath("../Sortie")
 Minuterie = NodePath("Minuterie")
-Difficultes = Array[Object]([ExtResource("12_debutant"), ExtResource("13_normal"), ExtResource("14_difficile"), ExtResource("15_xtreme")])
 
-[node name="Minuterie" type="Timer" parent="Partie"]
+[node name="Minuterie" type="Timer" parent="Partie" unique_id=648677819]
 one_shot = true
 
-[node name="Classement" type="Node" parent="." node_paths=PackedStringArray("Partie")]
+[node name="Classement" type="Node" parent="." unique_id=183972257 node_paths=PackedStringArray("Partie")]
 script = ExtResource("17_classement")
 Partie = NodePath("../Partie")
 
-[node name="Joueurs" type="Node3D" parent="."]
+[node name="Joueurs" type="Node3D" parent="." unique_id=518418445]
 
-[node name="ApparitionJoueurs" type="MultiplayerSpawner" parent="." node_paths=PackedStringArray("PointsApparition")]
+[node name="ApparitionJoueurs" type="MultiplayerSpawner" parent="." unique_id=313165344 node_paths=PackedStringArray("PointsApparition")]
 spawn_path = NodePath("../Joueurs")
 spawn_limit = 2
 script = ExtResource("7_apparition")
@@ -110,15 +393,15 @@ SceneJoueur = ExtResource("1_joueur")
 ModelesVoleurs = Array[PackedScene]([ExtResource("10_clovis"), ExtResource("11_agnes")])
 PointsApparition = NodePath("../PointsApparition")
 
-[node name="PointsApparition" type="Node3D" parent="."]
+[node name="PointsApparition" type="Node3D" parent="." unique_id=1825515106]
 
-[node name="PointApparitionHote" type="Marker3D" parent="PointsApparition"]
+[node name="PointApparitionHote" type="Marker3D" parent="PointsApparition" unique_id=1633209010]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.05, 4.8)
 
-[node name="PointApparitionClient" type="Marker3D" parent="PointsApparition"]
+[node name="PointApparitionClient" type="Marker3D" parent="PointsApparition" unique_id=1338245872]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.05, 4.8)
 
-[node name="Sortie" type="Area3D" parent="." node_paths=PackedStringArray("Forme")]
+[node name="Sortie" type="Area3D" parent="." unique_id=477363396 node_paths=PackedStringArray("Forme")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.2)
 collision_layer = 0
 collision_mask = 2
@@ -126,49 +409,43 @@ monitorable = false
 script = ExtResource("8_sortie")
 Forme = NodePath("FormeSortie")
 
-[node name="FormeSortie" type="CollisionShape3D" parent="Sortie"]
+[node name="FormeSortie" type="CollisionShape3D" parent="Sortie" unique_id=1587073142]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("BoxShape3D_sortie")
 
-[node name="MarquageSortie" type="MeshInstance3D" parent="Sortie"]
+[node name="MarquageSortie" type="MeshInstance3D" parent="Sortie" unique_id=1593911073]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_sortie")
 
-[node name="CameraSurveillancePrincipale" parent="." instance=ExtResource("4_camera")]
-position = Vector3(6.5, 3.8, 6.225)
+[node name="CameraSurveillancePrincipale" parent="." unique_id=413329411 instance=ExtResource("4_camera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 3.8, 6.225)
 
-[node name="CameraSurveillancePeintures" parent="." instance=ExtResource("4_camera")]
-position = Vector3(4.03, 3.8, -15.5)
-rotation = Vector3(0, 1.5707964, 0)
+[node name="CameraSurveillancePeintures" parent="." unique_id=745372362 instance=ExtResource("4_camera")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.03, 3.8, -15.5)
 AngleBalayage = 30.0
 
-[node name="CameraSurveillanceTresors" parent="." instance=ExtResource("4_camera")]
-position = Vector3(8.565, 3.8, -18.77)
-rotation = Vector3(0, 3.1415927, 0)
+[node name="CameraSurveillanceTresors" parent="." unique_id=495401558 instance=ExtResource("4_camera")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 8.565, 3.8, -18.77)
 
-[node name="CameraSurveillancePrehistoire" parent="." instance=ExtResource("4_camera")]
-position = Vector3(-11.3, 3.8, 3.6)
-rotation = Vector3(0, -1.5707964, 0)
+[node name="CameraSurveillancePrehistoire" parent="." unique_id=967171488 instance=ExtResource("4_camera")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -11.3, 3.8, 3.6)
 AngleBalayage = 30.0
 
-[node name="CameraSurveillanceStatues" parent="." instance=ExtResource("4_camera")]
-position = Vector3(21.65, 3.8, -0.5)
-rotation = Vector3(0, 1.5707964, 0)
+[node name="CameraSurveillanceStatues" parent="." unique_id=488545664 instance=ExtResource("4_camera")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 21.65, 3.8, -0.5)
 
-[node name="CameraSurveillanceSculptures" parent="." instance=ExtResource("4_camera")]
-position = Vector3(21.65, 3.8, -13)
-rotation = Vector3(0, 1.5707964, 0)
+[node name="CameraSurveillanceSculptures" parent="." unique_id=216912856 instance=ExtResource("4_camera")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 21.650818, 3.8015761, -12.997146)
 
-[node name="CameraSurveillanceAntiquites" parent="." instance=ExtResource("4_camera")]
-position = Vector3(-11.3, 3.8, -13)
-rotation = Vector3(0, -1.5707964, 0)
+[node name="CameraSurveillanceAntiquites" parent="." unique_id=387568618 instance=ExtResource("4_camera")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -11.3, 3.8, -13)
 
 [node name="CaptureSouris" type="Node" parent="." unique_id=1230026203 node_paths=PackedStringArray("Joueurs")]
 script = ExtResource("2_capture")
 Joueurs = NodePath("../Joueurs")
 
-[node name="InterfacePartie" parent="." node_paths=PackedStringArray("Partie") instance=ExtResource("17_interface_partie")]
+[node name="InterfacePartie" parent="." unique_id=1960416546 node_paths=PackedStringArray("Partie") instance=ExtResource("17_interface_partie")]
 Partie = NodePath("../Partie")
 
 [node name="MiniCarte" parent="." node_paths=PackedStringArray("Partie", "Emplacement", "Musee") instance=ExtResource("23_mini_carte")]
@@ -176,26 +453,26 @@ Partie = NodePath("../Partie")
 Emplacement = NodePath("../InterfacePartie/Racine/EmplacementMiniCarte")
 Musee = NodePath("../Musee")
 
-[node name="Cinematiques" type="Node3D" parent="." node_paths=PackedStringArray("Partie", "Victoire", "Echec")]
+[node name="Cinematiques" type="Node3D" parent="." unique_id=1042131812 node_paths=PackedStringArray("Partie", "Victoire", "Echec")]
 script = ExtResource("18_controleur")
-Partie = NodePath("../Partie")
 SceneCorde = ExtResource("19_corde")
+Partie = NodePath("../Partie")
 Victoire = NodePath("CinematiqueVictoire")
 Echec = NodePath("CinematiqueEchec")
 
-[node name="CinematiqueVictoire" parent="Cinematiques" instance=ExtResource("20_victoire")]
+[node name="CinematiqueVictoire" parent="Cinematiques" unique_id=666501567 instance=ExtResource("20_victoire")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 0, 0)
 
-[node name="CinematiqueEchec" parent="Cinematiques" instance=ExtResource("21_echec")]
+[node name="CinematiqueEchec" parent="Cinematiques" unique_id=1038129734 instance=ExtResource("21_echec")]
 
-[node name="InviteSortie" type="CanvasLayer" parent="." node_paths=PackedStringArray("Sortie", "Partie", "Racine", "Texte")]
+[node name="InviteSortie" type="CanvasLayer" parent="." unique_id=181081505 node_paths=PackedStringArray("Sortie", "Partie", "Racine", "Texte")]
 script = ExtResource("16_invite_sortie")
 Sortie = NodePath("../Sortie")
 Partie = NodePath("../Partie")
 Racine = NodePath("Panneau")
 Texte = NodePath("Panneau/Texte")
 
-[node name="Panneau" type="PanelContainer" parent="InviteSortie"]
+[node name="Panneau" type="PanelContainer" parent="InviteSortie" unique_id=505858939]
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -210,14 +487,14 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_invite")
 
-[node name="Texte" type="Label" parent="InviteSortie/Panneau"]
+[node name="Texte" type="Label" parent="InviteSortie/Panneau" unique_id=2005266732]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.95, 0.6, 1)
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="EcranFin" type="CanvasLayer" parent="." node_paths=PackedStringArray("Partie", "Racine", "Titre", "Details", "BoutonMenu")]
+[node name="EcranFin" type="CanvasLayer" parent="." unique_id=428452542 node_paths=PackedStringArray("Partie", "Racine", "Titre", "Details", "BoutonMenu")]
 layer = 10
 script = ExtResource("9_ecran_fin")
 Partie = NodePath("../Partie")
@@ -226,16 +503,16 @@ Titre = NodePath("Racine/Bandeau/Contenu/Titre")
 Details = NodePath("Racine/Bandeau/Contenu/Details")
 BoutonMenu = NodePath("Racine/Bandeau/Contenu/BoutonMenu")
 
-[node name="Racine" type="Control" parent="EcranFin"]
+[node name="Racine" type="Control" parent="EcranFin" unique_id=873240475]
 layout_mode = 3
-mouse_filter = 2
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
-[node name="Bandeau" type="PanelContainer" parent="EcranFin/Racine"]
+[node name="Bandeau" type="PanelContainer" parent="EcranFin/Racine" unique_id=2144878017]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.56
@@ -248,24 +525,24 @@ grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_invite")
 
-[node name="Contenu" type="VBoxContainer" parent="EcranFin/Racine/Bandeau"]
+[node name="Contenu" type="VBoxContainer" parent="EcranFin/Racine/Bandeau" unique_id=1852648800]
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 16
+alignment = 1
 
-[node name="Titre" type="Label" parent="EcranFin/Racine/Bandeau/Contenu"]
+[node name="Titre" type="Label" parent="EcranFin/Racine/Bandeau/Contenu" unique_id=334688380]
 layout_mode = 2
 theme_override_font_sizes/font_size = 64
 horizontal_alignment = 1
 
-[node name="Details" type="Label" parent="EcranFin/Racine/Bandeau/Contenu"]
+[node name="Details" type="Label" parent="EcranFin/Racine/Bandeau/Contenu" unique_id=818925149]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.78, 0.8, 0.75, 1)
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="BoutonMenu" type="Button" parent="EcranFin/Racine/Bandeau/Contenu"]
+[node name="BoutonMenu" type="Button" parent="EcranFin/Racine/Bandeau/Contenu" unique_id=663497537]
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.97, 0.94, 0.84, 1)

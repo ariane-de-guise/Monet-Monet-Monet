@@ -3,7 +3,7 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// Déroulement de la partie (GDD p. 5-8) : départ, minuterie, sorties et résultat. L'hôte décide et
+/// Déroulement de la partie (GDD p. 5-8) : départ, minuterie, dépôts du butin, sorties et résultat. L'hôte décide et
 /// annonce chaque décision par RPC ; les deux joueurs émettent ensuite les mêmes signaux.
 /// </summary>
 public partial class Partie : Node
@@ -43,6 +43,7 @@ public partial class Partie : Node
 	{
 		Minuterie.Timeout += SurMinuterieEcoulee;
 		Apparition.Spawned += SurJoueurApparu;
+		Sortie.VoleurLocalEntre += DemanderDepotLocal;
 		GestionnaireReseau.Instance.PairConnecte += SurPairConnecte;
 		GestionnaireReseau.Instance.PairDeconnecte += SurPairDeconnecte;
 		GestionnaireReseau.Instance.HoteDeconnecte += SurHoteDeconnecte;
@@ -127,6 +128,18 @@ public partial class Partie : Node
 			Rpc(MethodName.AnnoncerResultat, DeterminerGagnant(), "Les deux voleurs sont sortis du musée.");
 	}
 
+	/// <summary> Le voleur est dans la zone de sortie : ses œuvres sont mises à l'abri dans son butin. </summary>
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	private void DemanderDepot()
+	{
+		if (!Multiplayer.IsServer() || Etat != EtatPartie.EnCours)
+			return;
+
+		Joueur? joueur = Apparition.TrouverJoueur(Multiplayer.GetRemoteSenderId());
+		if (joueur != null && joueur.EstEnJeu && Sortie.Contient(joueur.PositionValidee.Position))
+			Rpc(MethodName.ConfirmerDepot, joueur.IdentifiantReseau);
+	}
+
 	private void SurMinuterieEcoulee()
 	{
 		if (Multiplayer.IsServer() && Etat == EtatPartie.EnCours)
@@ -172,6 +185,9 @@ public partial class Partie : Node
 		if (identifiant == _identifiantLocal)
 			EmitSignal(SignalName.JoueurLocalSorti, valeurButin);
 	}
+
+	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	private void ConfirmerDepot(long identifiant) => Apparition.TrouverJoueur(identifiant)?.InventaireJoueur?.Deposer();
 
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
 	private void AnnoncerResultat(long gagnant, string raison)
@@ -223,6 +239,12 @@ public partial class Partie : Node
 		}
 
 		EmitSignal(SignalName.VoleurMisEnJeu, joueur);
+	}
+
+	private void DemanderDepotLocal(Joueur joueur)
+	{
+		if (Etat == EtatPartie.EnCours && joueur.InventaireJoueur?.Oeuvres.Count > 0)
+			RpcId(GestionnaireReseau.IdentifiantHote, MethodName.DemanderDepot);
 	}
 
 	private void DemanderSortieLocale(Joueur joueur)

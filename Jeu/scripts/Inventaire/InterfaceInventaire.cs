@@ -1,8 +1,8 @@
 using Godot;
 
 /// <summary>
-/// Affiche l'inventaire ouvert (touche E) : les œuvres volées avec leur poids et leur valeur,
-/// l'espace restant et la valeur du butin. Ne modifie l'inventaire que pour la sélection :
+/// Affiche l'inventaire ouvert (touche E) : les œuvres transportées avec leur poids et leur valeur,
+/// l'espace restant et la valeur du butin (œuvres déposées comprises). Ne modifie l'inventaire que pour la sélection :
 /// l'œuvre sous le curseur devient l'œuvre sélectionnée, que le clic droit retire. Affiche aussi
 /// les vols refusés par l'hôte (« Inventaire plein »).
 /// <para>
