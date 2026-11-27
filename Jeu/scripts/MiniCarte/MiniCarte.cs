@@ -24,6 +24,9 @@ public partial class MiniCarte : CanvasLayer
 	/// <summary> Le musée : sert à cadrer la carte agrandie sur tout le bâtiment. </summary>
 	[Export] public Node3D Musee { get; set; } = null!;
 
+	/// <summary> Conteneur où apparaissent les gardes, en début de partie (après la mise en jeu du voleur). </summary>
+	[Export] public Node ConteneurGardes { get; set; } = null!;
+
 	[ExportGroup("Composants")]
 	[Export] public Control Cadre { get; set; } = null!;
 	[Export] public SubViewport VueRendu { get; set; } = null!;
@@ -105,6 +108,7 @@ public partial class MiniCarte : CanvasLayer
 			_voleurSorti ? TrouverAdversaire() : null,
 			Partie.Sortie,
 			_cameras,
+			ConteneurGardes.GetChildren().OfType<Garde>().ToList(),
 			_oeuvres));
 	}
 

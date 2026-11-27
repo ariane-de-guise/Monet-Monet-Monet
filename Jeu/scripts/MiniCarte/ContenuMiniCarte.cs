@@ -16,4 +16,5 @@ public readonly record struct ContenuMiniCarte(
 	Joueur? Adversaire,
 	Sortie Sortie,
 	IReadOnlyList<CameraSurveillance> Cameras,
+	IReadOnlyList<Garde> Gardes,
 	IReadOnlyList<Node3D> Oeuvres);
