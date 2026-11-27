@@ -1371,3 +1371,20 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
 - **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Rendu des poses dans Blender. Test temporaire (supprimé ensuite) à deux instances sur la vraie scène, en Xtreme : 22 vérifications réussies côté hôte et 4 côté client, 0 échouée, aucune erreur ni avertissement dans les journaux. Vérifié : 3 gardes, 4 animations importées avec les bonnes boucles, Marche en patrouille, Course en poursuite, Attraper à la capture, Repos à l'arrêt ; voleur immobilisé, inventaire conservé, pas de nouvelle poursuite pendant le délai ; course à 7 m/s à 0 et 44 lbs, marche à 3,5 m/s à 50 lbs ; chez le client, les états reçus de l'hôte et l'animation affichée concordent (162/162).
 - **Remarque :** quand le garde change d'état pendant un fondu (par exemple, il reprend sa patrouille puis repère aussitôt un voleur), l'AnimationTree finit le fondu (0,25 s au plus) avant de passer à la course. Le voleur se comporte de la même façon.
 - **À valider par l'équipe :** une partie à deux fenêtres ; le rendu des animations du gardien (Laurianne peut retoucher les actions dans `Gardien.blend` puis relancer le script ou réexporter) ; les sons du garde (« Pas », « Alerte du garde ») restent à faire.
+
+---
+
+## 2026-11-27 — Gardes sur la mini-carte (issue #31)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Godot 4.7.2 .NET.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** afficher les gardes sur la mini-carte, contrairement au GDD (p. 12) ; `feature/gardes`.
+- **Nature de l'aide :** code généré, documentation.
+- **Fichiers modifiés :**
+  - `Jeu/scripts/MiniCarte/SuperpositionMiniCarte.cs` : dessine une flèche par garde (position et direction), bleue en patrouille et rouge en poursuite.
+  - `Jeu/scripts/MiniCarte/ContenuMiniCarte.cs` : ajoute la liste des gardes à dessiner.
+  - `Jeu/scripts/MiniCarte/MiniCarte.cs` : `ConteneurGardes` (exporté) ; les gardes sont lus à chaque image, car ils apparaissent après la mise en jeu du voleur (et plus tard chez l'adversaire).
+  - `Jeu/scenes/scene_principale.tscn` : relie `ConteneurGardes` au nœud `Gardes`.
+  - `README.md` : écart au GDD et description de la couche cachée de la mini-carte.
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Partie à deux fenêtres lancée par un script temporaire (supprimé ensuite), avec captures d'écran : les gardes apparaissent sur la mini-carte, en bleu en patrouille et en rouge pendant la poursuite ; aucune erreur dans les journaux.
+- **À valider par l'équipe :** l'écart au GDD (les gardes visibles enlèvent l'effet de surprise prévu) ; les couleurs des flèches.

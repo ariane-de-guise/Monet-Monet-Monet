@@ -87,7 +87,8 @@ Instances** et mettre **2** ; F5 ouvre alors deux fenêtres. Héberger dans l'un
 | 4 | `oeuvres` | Œuvres volables, détectées par la zone de portée du clic gauche |
 
 Côté affichage, la **couche visuelle 20** regroupe ce que la mini-carte ne doit pas montrer : les voleurs
-(placés dessus par `Joueur`) et, à terme, les gardes (`CouchesVisuelles.MasquerSurMiniCarte`). Les
+(placés dessus par `Joueur`) et les modèles des gardes (`CouchesVisuelles.MasquerSurMiniCarte`) : les
+gardes y sont dessinés comme des flèches par `SuperpositionMiniCarte`, pas photographiés. Les
 caméras du jeu la voient ; seule la caméra de la mini-carte l'exclut. La mini-carte retire aussi
 d'elle-même tout ce qui est au plafond (plafond, projecteurs muraux). Les œuvres y apparaissent
 automatiquement dès qu'un nœud respecte `IOeuvreVolable` et tant que `EstDisponible` est vrai.
