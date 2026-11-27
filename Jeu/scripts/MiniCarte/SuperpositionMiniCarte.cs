@@ -4,8 +4,8 @@ using Godot;
 
 /// <summary>
 /// Dessine par-dessus l'image du musée ce qu'une caméra ne peut pas montrer : la flèche du joueur, les
-/// œuvres pas encore volées, la sortie, les caméras de surveillance avec leur zone de détection, les
-/// gardes (rouges quand ils poursuivent un voleur) et l'adversaire sur la carte agrandie. Chaque position du monde passe par la même
+/// œuvres pas encore volées, la sortie, les caméras de surveillance avec leur zone de détection, et
+/// l'adversaire sur la carte agrandie. Chaque position du monde passe par la même
 /// <see cref="VueMiniCarte"/> que la caméra de la carte.
 /// </summary>
 public partial class SuperpositionMiniCarte : Control
@@ -17,14 +17,11 @@ public partial class SuperpositionMiniCarte : Control
 	private static readonly Color CouleurOeuvre = new(1.0f, 0.82f, 0.2f);
 	private static readonly Color CouleurSortie = new(0.2f, 0.9f, 0.4f);
 	private static readonly Color CouleurCamera = new(1.0f, 0.15f, 0.1f);
-	private static readonly Color CouleurGarde = new(0.3f, 0.6f, 1.0f);
-	private static readonly Color CouleurGardeEnPoursuite = new(1.0f, 0.15f, 0.1f);
 
 	private const float AlphaRemplissageZone = 0.28f;
 	private const float RayonOeuvre = 5.0f;
 	private const float RayonCamera = 6.0f;
 	private const float TailleFleche = 14.0f;
-	private const float TailleFlecheGarde = 11.0f;
 	private const float EpaisseurTrait = 2.0f;
 	private const float EpaisseurBordure = 4.0f;
 	private const int TailleTexte = 20;
@@ -63,8 +60,6 @@ public partial class SuperpositionMiniCarte : Control
 			DessinerOeuvre(contenu.Vue, oeuvre, echelle);
 		foreach (CameraSurveillance camera in contenu.Cameras)
 			DessinerIconeCamera(contenu.Vue, camera, echelle);
-		foreach (Garde garde in contenu.Gardes)
-			DessinerGarde(contenu.Vue, garde, echelle);
 		if (contenu.Voleur != null)
 			DessinerVoleur(contenu.Vue, contenu.Voleur, CouleurVoleur, echelle);
 		if (contenu.Adversaire != null)
@@ -150,17 +145,6 @@ public partial class SuperpositionMiniCarte : Control
 		Vector2 centre = vue.Projeter(camera.GlobalPosition, Size);
 		DrawCircle(centre, RayonCamera * echelle, CouleurCamera);
 		DrawArc(centre, RayonCamera * echelle, 0.0f, Mathf.Tau, SegmentsCercle, Colors.White, EpaisseurTrait);
-	}
-
-	private void DessinerGarde(VueMiniCarte vue, Garde garde, float echelle)
-	{
-		if (!EstDessinable(garde))
-			return;
-
-		Color couleur = garde.Etat == EtatGarde.Poursuite ? CouleurGardeEnPoursuite : CouleurGarde;
-		Vector2 centre = vue.Projeter(garde.GlobalPosition, Size);
-		Vector2 direction = vue.ProjeterDirection(-garde.Modele.GlobalBasis.Z);
-		DessinerFleche(centre, direction, TailleFlecheGarde * echelle, couleur);
 	}
 
 	private void DessinerOeuvre(VueMiniCarte vue, Node3D oeuvre, float echelle)

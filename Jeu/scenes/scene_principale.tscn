@@ -480,9 +480,8 @@ Joueurs = NodePath("../Joueurs")
 [node name="InterfacePartie" parent="." unique_id=1960416546 node_paths=PackedStringArray("Partie") instance=ExtResource("17_interface_partie")]
 Partie = NodePath("../Partie")
 
-[node name="MiniCarte" parent="." node_paths=PackedStringArray("Partie", "Emplacement", "Musee", "ConteneurGardes") instance=ExtResource("23_mini_carte")]
+[node name="MiniCarte" parent="." node_paths=PackedStringArray("Partie", "Emplacement", "Musee") instance=ExtResource("23_mini_carte")]
 Partie = NodePath("../Partie")
-ConteneurGardes = NodePath("../Gardes")
 Emplacement = NodePath("../InterfacePartie/Racine/EmplacementMiniCarte")
 Musee = NodePath("../Musee")
 

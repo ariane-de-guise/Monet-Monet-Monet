@@ -1388,3 +1388,15 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
   - `README.md` : écart au GDD et description de la couche cachée de la mini-carte.
 - **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Partie à deux fenêtres lancée par un script temporaire (supprimé ensuite), avec captures d'écran : les gardes apparaissent sur la mini-carte, en bleu en patrouille et en rouge pendant la poursuite ; aucune erreur dans les journaux.
 - **À valider par l'équipe :** l'écart au GDD (les gardes visibles enlèvent l'effet de surprise prévu) ; les couleurs des flèches.
+
+---
+
+## 2026-11-27 — Retrait des gardes de la mini-carte (issue #31)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Git.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** revenir au GDD (p. 12) : les gardes n'apparaissent pas sur la mini-carte, pour garder l'effet de surprise ; `feature/gardes`.
+- **Nature de l'aide :** annulation de l'entrée précédente (`git revert`) et documentation.
+- **Fichiers modifiés :** `Jeu/scripts/MiniCarte/SuperpositionMiniCarte.cs`, `ContenuMiniCarte.cs`, `MiniCarte.cs` et `Jeu/scenes/scene_principale.tscn` (retour à l'état d'avant) ; `Jeu/scripts/MiniCarte/CouchesVisuelles.cs` (commentaire : les gardes sont bien cachés, référence à la bonne page du GDD) ; `README.md` (écart retiré).
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur ; les modèles des gardes restent sur la couche cachée de la mini-carte (`CouchesVisuelles.MasquerSurMiniCarte` dans `Garde._Ready`).
+- **À valider par l'équipe :** rien de plus que les entrées précédentes.
