@@ -48,6 +48,7 @@ public partial class Joueur : CharacterBody3D
 	{
 		// Trouvé ici, car le modèle (Clovis ou Agnès) est remplacé à l'apparition.
 		Animations = Modele.GetNode<AnimationsVoleur>(CheminAnimations);
+		CouchesVisuelles.MasquerSurMiniCarte(Modele);
 		EtatChange += Animations.SurEtatChange;
 
 		Entrees.SautDemande += Sauter;

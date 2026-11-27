@@ -1276,3 +1276,35 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
 ### À valider par l'équipe
 
 - La première entrée du 2026-11-25 décrit des valeurs fixes : elles sont remplacées par des plages dans l'entrée suivante (dépôt du butin et valeurs aléatoires).
+
+## 2026-11-24 — Mini-carte du voleur (issue #38)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Sonnet 5.5 ; Godot 4.7.2 .NET.
+- **Demandé par :** Galilee Wandji.
+- **Tâche et branche :** créer la mini-carte du coin supérieur droit (GDD p. 11) ; `feature/mini-carte`, créée à partir de `develop`.
+- **Nature de l'aide :** code généré (scripts C# et scène), revue de code par un agent, test automatisé local ; aucune modification des modèles 3D.
+- **Fichiers créés :**
+  - `Jeu/scripts/MiniCarte/MiniCarte.cs` : contrôleur ; place la caméra orthographique du SubViewport, choisit entre la petite carte et la carte agrandie (signaux de `Partie` et de `GestionnaireJeu`), retire le plafond de la carte.
+  - `Jeu/scripts/MiniCarte/VueMiniCarte.cs` : cadrage immuable (centre, rotation, taille) et projection monde → carte, partagés par la caméra et la superposition.
+  - `Jeu/scripts/MiniCarte/SuperpositionMiniCarte.cs` : dessine la flèche du joueur, les œuvres disponibles, la sortie, les caméras de surveillance avec leur zone de détection, et l'adversaire sur la carte agrandie.
+  - `Jeu/scripts/MiniCarte/ContenuMiniCarte.cs` : données fournies à la superposition à chaque image.
+  - `Jeu/scripts/MiniCarte/CouchesVisuelles.cs` : couche visuelle 20, cachée à la mini-carte (voleurs, gardes à venir).
+  - `Jeu/scenes/Interface/mini_carte.tscn` : scène (SubViewport, caméra, superposition).
+- **Fichiers modifiés :**
+  - `Jeu/scenes/scene_principale.tscn` : instance de la mini-carte, liée à `Partie`, au musée et à l'emplacement réservé du HUD.
+  - `Jeu/scripts/Joueur/Joueur.cs` : une ligne qui place le modèle du voleur sur la couche cachée de la mini-carte.
+  - `README.md` : tableau de l'organisation et note sur la couche visuelle 20.
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Test local à deux instances (hôte et client, une fenêtre chacune) sur la vraie scène principale, avec des œuvres factices non versionnées : carte centrée et tournée avec la caméra ; flèche orientée selon le voleur ; l'adversaire et son propre modèle absents de la petite carte ; œuvre volée retirée de la carte ; sortie et zones de détection des 8 caméras dessinées ; après la sortie, carte plein écran avec la position de l'adversaire ; carte masquée à la fin de la partie ; aucune erreur dans les journaux de l'hôte ni du client. Revue par un agent de revue C# : zone des caméras corrigée (coupe à hauteur de voleur au lieu de l'ombre du volume), recherches limitées à la scène de la partie, zones mises en cache ; tout le test a été relancé après ces corrections.
+- **À valider par l'équipe :** les œuvres de la demande n° 59 ne sont pas encore dans `develop` : elles apparaîtront sur la carte dès qu'une œuvre implémente `IOeuvreVolable`. Les gardes (tâche n° 31) devront appeler `CouchesVisuelles.MasquerSurMiniCarte` sur leur modèle. Le bandeau de fin de partie (`EcranFin`) recouvre le coin inférieur droit de la carte agrandie.
+
+---
+
+## 2026-11-27 — Fusion de develop dans feature/mini-carte (issue #38)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Sonnet 5.5 ; Git.
+- **Demandé par :** Galilee Wandji.
+- **Tâche et branche :** intégrer `develop` (qui contient maintenant les œuvres, #59) dans `feature/mini-carte`, pour que la demande de fusion n° 60 n'ait plus de conflit.
+- **Nature de l'aide :** résolution de conflits ; aucun nouveau code.
+- **Fichiers modifiés :** `Jeu/scenes/scene_principale.tscn` (version de `develop`, plus l'instance de la mini-carte), `README.md` et `Documents/utilisation-ai.md` (les deux côtés conservés).
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Test à deux instances sur la vraie scène avec les vraies œuvres (sans œuvres factices) : les œuvres non volées apparaissent sur la mini-carte ; une œuvre volée disparaît de la carte ; carte agrandie avec l'adversaire à la sortie ; aucune erreur dans les journaux de l'hôte.
+- **À valider par l'équipe :** une partie à deux fenêtres.

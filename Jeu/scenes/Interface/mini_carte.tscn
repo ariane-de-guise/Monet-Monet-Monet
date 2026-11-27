@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/MiniCarte/MiniCarte.cs" id="1_mini_carte"]
+[ext_resource type="Script" path="res://scripts/MiniCarte/SuperpositionMiniCarte.cs" id="2_superposition"]
+
+[sub_resource type="Environment" id="Environment_carte"]
+background_mode = 1
+background_color = Color(0.05, 0.055, 0.06, 1)
+
+[node name="MiniCarte" type="CanvasLayer" node_paths=PackedStringArray("Cadre", "VueRendu", "CameraCarte", "Superposition")]
+layer = 2
+visible = false
+script = ExtResource("1_mini_carte")
+Cadre = NodePath("Cadre")
+VueRendu = NodePath("Cadre/Conteneur/VueRendu")
+CameraCarte = NodePath("Cadre/Conteneur/VueRendu/CameraCarte")
+Superposition = NodePath("Cadre/Superposition")
+
+[node name="Cadre" type="Control" parent="."]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Conteneur" type="SubViewportContainer" parent="Cadre"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+
+[node name="VueRendu" type="SubViewport" parent="Cadre/Conteneur"]
+handle_input_locally = false
+debug_draw = 1
+size = Vector2i(320, 320)
+render_target_update_mode = 4
+
+[node name="CameraCarte" type="Camera3D" parent="Cadre/Conteneur/VueRendu"]
+environment = SubResource("Environment_carte")
+projection = 1
+current = true
+size = 20.0
+
+[node name="Superposition" type="Control" parent="Cadre"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_superposition")

@@ -44,6 +44,7 @@
 [ext_resource type="PackedScene" uid="uid://bc0byfjf0f0mu" path="res://assets/modeles/oeuvres/21_empreinte_de_dinosaure_fossilisee.glb" id="21_acppw"]
 [ext_resource type="PackedScene" path="res://scenes/Cinematiques/cinematique_echec.tscn" id="21_echec"]
 [ext_resource type="PackedScene" path="res://scenes/Musee/eclairage_musee.tscn" id="22_eclairage"]
+[ext_resource type="PackedScene" path="res://scenes/Interface/mini_carte.tscn" id="23_mini_carte"]
 [ext_resource type="PackedScene" uid="uid://dt37ep01f0gt6" path="res://assets/modeles/oeuvres/22_la_defense_du_mammouth_royal.glb" id="22_vhuyd"]
 [ext_resource type="PackedScene" uid="uid://ci00fmu7qw0fp" path="res://assets/modeles/oeuvres/20_petit_os_fossilise.glb" id="23_gi11u"]
 [ext_resource type="PackedScene" uid="uid://bq00io1ijd35h" path="res://assets/modeles/oeuvres/24_socle_vide.glb" id="24_11faf"]
@@ -446,6 +447,11 @@ Joueurs = NodePath("../Joueurs")
 
 [node name="InterfacePartie" parent="." unique_id=1960416546 node_paths=PackedStringArray("Partie") instance=ExtResource("17_interface_partie")]
 Partie = NodePath("../Partie")
+
+[node name="MiniCarte" parent="." node_paths=PackedStringArray("Partie", "Emplacement", "Musee") instance=ExtResource("23_mini_carte")]
+Partie = NodePath("../Partie")
+Emplacement = NodePath("../InterfacePartie/Racine/EmplacementMiniCarte")
+Musee = NodePath("../Musee")
 
 [node name="Cinematiques" type="Node3D" parent="." unique_id=1042131812 node_paths=PackedStringArray("Partie", "Victoire", "Echec")]
 script = ExtResource("18_controleur")
