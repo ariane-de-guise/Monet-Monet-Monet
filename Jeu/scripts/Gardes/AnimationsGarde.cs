@@ -1,18 +1,23 @@
 using Godot;
 
 /// <summary>
-/// Choisit l'animation du garde dans son AnimationTree (GDD p. 12) : la machine à états « Etats »
-/// passe du repos à la marche (patrouille), à la course (poursuite) et à « Attraper » (capture),
-/// avec des fondus. Reçoit le signal <c>EtatChange</c> du garde, émis chez les deux joueurs.
+/// Choisit l'animation du garde dans son AnimationTree (GDD p. 12) : le nœud Transition « Etat »
+/// passe du repos à la marche (patrouille), à la course (poursuite) et à « Attraper » (capture), avec
+/// un fondu. Reçoit le signal <c>EtatChange</c> du garde, émis chez les deux joueurs.
+/// <para>
+/// Un nœud Transition plutôt qu'une machine à états : le garde peut changer d'état pendant un fondu
+/// (reprendre sa patrouille puis repérer aussitôt un voleur). Le Transition change tout de suite
+/// d'animation, alors qu'une machine à états attend la fin du fondu.
+/// </para>
 /// </summary>
 public partial class AnimationsGarde : AnimationTree
 {
-	private static readonly StringName LectureEtats = "parameters/Etats/playback";
+	private static readonly StringName DemandeTransition = "parameters/Etat/transition_request";
 
-	private static readonly StringName AnimationRepos = "Repos";
-	private static readonly StringName AnimationMarche = "Marche";
-	private static readonly StringName AnimationCourse = "Course";
-	private static readonly StringName AnimationAttraper = "Attraper";
+	private const string AnimationRepos = "Repos";
+	private const string AnimationMarche = "Marche";
+	private const string AnimationCourse = "Course";
+	private const string AnimationAttraper = "Attraper";
 
 	private EtatGarde _etat = EtatGarde.Arret;
 
@@ -26,13 +31,9 @@ public partial class AnimationsGarde : AnimationTree
 			AfficherEtat();
 	}
 
-	private void AfficherEtat()
-	{
-		var lecture = (AnimationNodeStateMachinePlayback)Get(LectureEtats);
-		lecture.Travel(NomAnimation(_etat));
-	}
+	private void AfficherEtat() => Set(DemandeTransition, NomAnimation(_etat));
 
-	private static StringName NomAnimation(EtatGarde etat) => etat switch
+	private static string NomAnimation(EtatGarde etat) => etat switch
 	{
 		EtatGarde.Patrouille => AnimationMarche,
 		EtatGarde.Poursuite => AnimationCourse,

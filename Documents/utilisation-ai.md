@@ -1400,3 +1400,20 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
 - **Fichiers modifiés :** `Jeu/scripts/MiniCarte/SuperpositionMiniCarte.cs`, `ContenuMiniCarte.cs`, `MiniCarte.cs` et `Jeu/scenes/scene_principale.tscn` (retour à l'état d'avant) ; `Jeu/scripts/MiniCarte/CouchesVisuelles.cs` (commentaire : les gardes sont bien cachés, référence à la bonne page du GDD) ; `README.md` (écart retiré).
 - **Vérification :** `dotnet build` : 0 avertissement, 0 erreur ; les modèles des gardes restent sur la couche cachée de la mini-carte (`CouchesVisuelles.MasquerSurMiniCarte` dans `Garde._Ready`).
 - **À valider par l'équipe :** rien de plus que les entrées précédentes.
+
+---
+
+## 2026-11-27 — Gardes : évitement entre gardes et animation sans délai (issue #31)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Godot 4.7.2 .NET.
+- **Demandé par :** Ariane De Guise.
+- **Tâche et branche :** activer l'évitement entre les gardes et supprimer le délai d'animation quand le garde change d'état pendant un fondu ; `feature/gardes`.
+- **Nature de l'aide :** code généré, tests automatisés locaux.
+- **Fichiers modifiés :**
+  - `Jeu/scenes/Gardes/garde.tscn` : `avoidance_enabled` sur le `NavigationAgent3D`.
+  - `Jeu/scripts/Gardes/DeplacementGarde.cs` : le garde donne sa vitesse voulue à l'agent et reçoit la vitesse corrigée (`velocity_computed`, relayé par le signal `VitesseSureCalculee`). Un garde immobile sort de l'évitement (sinon celui qui arrive peut rester bloqué). Un garde freiné par un autre serre à droite (`SeuilFreinage`, `EcartDroite`) : deux gardes face à face se bloquaient l'un l'autre.
+  - `Jeu/scripts/Gardes/Garde.cs` : applique la vitesse corrigée (`MoveAndSlide`) dans le signal, comme le prévoit l'évitement de Godot.
+  - `Jeu/scenes/Gardes/arbre_animation_garde.tres` et `Jeu/scripts/Gardes/AnimationsGarde.cs` : l'AnimationTree utilise un nœud Transition au lieu d'une machine à états. Une machine à états attend la fin du fondu en cours (0,25 s au plus) avant de changer d'animation ; le Transition change tout de suite.
+  - `README.md` : description des composants des gardes.
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Test temporaire (supprimé ensuite) à deux instances sur la vraie scène, lancé 3 fois : 24 vérifications réussies côté hôte et 4 côté client à chaque essai, aucune erreur dans les journaux. Vérifié en plus : deux gardes qui marchent l'un vers l'autre sur une même ligne se contournent (0,78 m entre leurs centres au plus près) et vont jusqu'au bout (7,2 m chacun) ; un changement d'état pendant un fondu affiche la nouvelle animation à l'image suivante. Les vérifications précédentes (patrouille, poursuite, capture, animations, course limitée à 45 lbs, réplication) passent toujours.
+- **À valider par l'équipe :** une partie à deux fenêtres ; l'allure du croisement de deux gardes dans les passages étroits (portes).

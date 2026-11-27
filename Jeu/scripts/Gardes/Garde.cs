@@ -6,7 +6,7 @@ using Godot;
 /// Garde de sécurité (GDD p. 9). Machine à états : il patrouille entre des points de passage, poursuit
 /// en courant le voleur qu'il aperçoit, puis le capture au contact ; s'il le perd de vue pendant 3 s,
 /// il retourne à sa patrouille. Le garde décide et déplace son corps ; ses composants font le reste :
-/// <see cref="DeplacementGarde"/> trouve le chemin, <see cref="VisionGarde"/> repère le voleur et
+/// <see cref="DeplacementGarde"/> trouve le chemin et contourne les autres gardes, <see cref="VisionGarde"/> repère le voleur et
 /// <see cref="CaptureGarde"/> l'immobilise.
 /// <para>
 /// Seul l'hôte décide. <see cref="Etat"/> est répliqué par le MultiplayerSynchronizer : chez les deux
@@ -64,7 +64,13 @@ public partial class Garde : CharacterBody3D
 
 	private static double Maintenant => Time.GetTicksMsec() / 1000.0;
 
-	public override void _Ready() => CouchesVisuelles.MasquerSurMiniCarte(Modele);
+	public override void _Ready()
+	{
+		CouchesVisuelles.MasquerSurMiniCarte(Modele);
+		Deplacement.VitesseSureCalculee += Avancer;
+	}
+
+	public override void _ExitTree() => Deplacement.VitesseSureCalculee -= Avancer;
 
 	/// <summary> Hôte seulement, avant l'ajout à la scène : donne au garde sa partie, son parcours et sa vitesse. </summary>
 	public void Initialiser(Partie partie, IReadOnlyList<Vector3> points, float multiplicateurVitesse)
@@ -92,7 +98,7 @@ public partial class Garde : CharacterBody3D
 			_ => Vector3.Zero,
 		};
 
-		Deplacer(vitesse, (float)delta);
+		Deplacement.DemanderVitesse(vitesse * _multiplicateurVitesse);
 	}
 
 	/// <returns> Vitesse horizontale voulue. </returns>
@@ -189,15 +195,20 @@ public partial class Garde : CharacterBody3D
 		Deplacement.RecalculerAuProchainAppel();
 	}
 
-	private void Deplacer(Vector3 vitesse, float dt)
+	/// <summary> Applique la vitesse corrigée par l'évitement (hôte seulement : les copies sont synchronisées). </summary>
+	private void Avancer(Vector3 vitesseSure)
 	{
-		Vector3 horizontale = vitesse * _multiplicateurVitesse;
+		if (_partie == null)
+			return;
+
+		float dt = (float)GetPhysicsProcessDeltaTime();
+		Vector3 horizontale = new(vitesseSure.X, 0.0f, vitesseSure.Z);
 		Velocity = new Vector3(horizontale.X, Velocity.Y, horizontale.Z);
 		if (!IsOnFloor())
 			Velocity += GetGravity() * dt;
 
 		MoveAndSlide();
-		if (horizontale != Vector3.Zero)
+		if (horizontale.LengthSquared() > Mathf.Epsilon)
 			Orienter(horizontale.Normalized(), dt);
 	}
 

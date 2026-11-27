@@ -12,61 +12,35 @@ animation = &"Course"
 [sub_resource type="AnimationNodeAnimation" id="Animation_Attraper"]
 animation = &"Attraper"
 
-[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Start_Repos"]
-advance_mode = 2
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Repos_Marche"]
+[sub_resource type="AnimationNodeTransition" id="Transition_etat"]
 xfade_time = 0.2
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Repos_Course"]
-xfade_time = 0.15
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Repos_Attraper"]
-xfade_time = 0.1
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Marche_Repos"]
-xfade_time = 0.2
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Marche_Course"]
-xfade_time = 0.15
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Marche_Attraper"]
-xfade_time = 0.1
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Course_Repos"]
-xfade_time = 0.2
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Course_Marche"]
-xfade_time = 0.25
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Course_Attraper"]
-xfade_time = 0.1
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Attraper_Repos"]
-xfade_time = 0.2
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Attraper_Marche"]
-xfade_time = 0.25
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="Transition_Attraper_Course"]
-xfade_time = 0.2
-
-[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_etats"]
-states/Attraper/node = SubResource("Animation_Attraper")
-states/Attraper/position = Vector2(550, 220)
-states/Course/node = SubResource("Animation_Course")
-states/Course/position = Vector2(800, 0)
-states/End/position = Vector2(1000, 0)
-states/Marche/node = SubResource("Animation_Marche")
-states/Marche/position = Vector2(550, -150)
-states/Repos/node = SubResource("Animation_Repos")
-states/Repos/position = Vector2(300, 0)
-states/Start/position = Vector2(100, 0)
-transitions = ["Start", "Repos", SubResource("Transition_Start_Repos"), "Repos", "Marche", SubResource("Transition_Repos_Marche"), "Repos", "Course", SubResource("Transition_Repos_Course"), "Repos", "Attraper", SubResource("Transition_Repos_Attraper"), "Marche", "Repos", SubResource("Transition_Marche_Repos"), "Marche", "Course", SubResource("Transition_Marche_Course"), "Marche", "Attraper", SubResource("Transition_Marche_Attraper"), "Course", "Repos", SubResource("Transition_Course_Repos"), "Course", "Marche", SubResource("Transition_Course_Marche"), "Course", "Attraper", SubResource("Transition_Course_Attraper"), "Attraper", "Repos", SubResource("Transition_Attraper_Repos"), "Attraper", "Marche", SubResource("Transition_Attraper_Marche"), "Attraper", "Course", SubResource("Transition_Attraper_Course")]
-graph_offset = Vector2(0, -250)
+input_0/name = "Repos"
+input_0/auto_advance = false
+input_0/break_loop_at_end = false
+input_0/reset = true
+input_1/name = "Marche"
+input_1/auto_advance = false
+input_1/break_loop_at_end = false
+input_1/reset = true
+input_2/name = "Course"
+input_2/auto_advance = false
+input_2/break_loop_at_end = false
+input_2/reset = true
+input_3/name = "Attraper"
+input_3/auto_advance = false
+input_3/break_loop_at_end = false
+input_3/reset = true
 
 [resource]
-nodes/output/position = Vector2(400, 100)
-nodes/Etats/node = SubResource("AnimationNodeStateMachine_etats")
-nodes/Etats/position = Vector2(100, 80)
-node_connections = [&"output", 0, &"Etats"]
+nodes/output/position = Vector2(700, 140)
+nodes/Repos/node = SubResource("Animation_Repos")
+nodes/Repos/position = Vector2(100, 0)
+nodes/Marche/node = SubResource("Animation_Marche")
+nodes/Marche/position = Vector2(100, 120)
+nodes/Course/node = SubResource("Animation_Course")
+nodes/Course/position = Vector2(100, 240)
+nodes/Attraper/node = SubResource("Animation_Attraper")
+nodes/Attraper/position = Vector2(100, 360)
+nodes/Etat/node = SubResource("Transition_etat")
+nodes/Etat/position = Vector2(400, 140)
+node_connections = [&"output", 0, &"Etat", &"Etat", 0, &"Repos", &"Etat", 1, &"Marche", &"Etat", 2, &"Course", &"Etat", 3, &"Attraper"]
