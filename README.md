@@ -13,7 +13,7 @@ Document de conception : [`Documents/GDD-TP2.pdf`](Documents/GDD-TP2.pdf).
 |---|---|
 | Eva Beaulieu | Modèles du musée, des œuvres d'art et de la caméra de surveillance (Blender) |
 | Artemii Bondar | *À compléter* |
-| Ariane De Guise | Projet Godot, InputMap, déplacement du joueur, immobilisation, caméra à la troisième personne, multijoueur en réseau, clic gauche (pousser ou voler), niveaux de difficulté, minuterie, sortie et fin de partie, HUD, cinématiques |
+| Ariane De Guise | Projet Godot, InputMap, déplacement du joueur, immobilisation, caméra à la troisième personne, multijoueur en réseau, clic gauche (pousser ou voler), œuvres volables (valeur, poids, collision, dépôt du butin), niveaux de difficulté, minuterie, sortie et fin de partie, HUD, cinématiques |
 | Laurianne Loiselle | Modèles, armatures et animations de Clovis, d'Agnès et du gardien (Blender) |
 | Galilee Wandji | *À compléter* |
 
@@ -45,7 +45,7 @@ Instances** et mettre **2** ; F5 ouvre alors deux fenêtres. Héberger dans l'un
 | `courir` | Shift (maintenu) | Fait courir le joueur |
 | `basculer_inventaire` | E | Ouvre ou ferme l'inventaire |
 | `interagir` | Clic gauche | Prend l'œuvre ou pousse le joueur devant soi |
-| `retirer_oeuvre` | Clic droit | Retire l'œuvre sélectionnée (inventaire ouvert) |
+| `retirer_oeuvre` | Clic droit | Retire l'œuvre sélectionnée (inventaire ouvert) ; elle retourne à sa place dans le musée |
 | `confirmer_sortie` | F | Confirme la sortie du musée dans la zone de sortie |
 | `liberer_souris` | Échap | Rend le curseur ; un clic le capture de nouveau |
 | — | Souris | Fait pivoter la caméra |
@@ -61,9 +61,10 @@ Instances** et mettre **2** ; F5 ouvre alors deux fenêtres. Héberger dans l'un
 | `Jeu/scripts/Joueur/` | Déplacement, états et immobilisation du joueur |
 | `Jeu/scripts/Camera/` | Caméra à la troisième personne et caméras de surveillance |
 | `Jeu/scripts/Reseau/` | Connexion ENet (`GestionnaireReseau`, Autoload), apparition des voleurs (`ApparitionJoueurs`) et position validée par l'hôte (`PositionValidee`) |
-| `Jeu/scripts/Partie/` | Déroulement de la partie (`Partie`) : départ, minuterie, sortie, résultat ; niveaux de difficulté |
+| `Jeu/scripts/Partie/` | Déroulement de la partie (`Partie`) : départ, minuterie, dépôt du butin, sortie, résultat ; niveaux de difficulté |
 | `Jeu/scripts/Joueur/Interaction.cs` | Clic gauche : pousser un joueur ou voler une œuvre, validé par l'hôte |
-| `Jeu/scripts/Oeuvres/` | Contrat `IOeuvreVolable` des œuvres que le clic gauche peut voler |
+| `Jeu/scripts/Oeuvres/` | `Oeuvre` (nom, plage de valeur, poids, collision et étiquette du poids) et son contrat `IOeuvreVolable` |
+| `Jeu/scripts/Inventaire/` | Inventaire du voleur (`Inventaire` : 50 lbs, retrait et dépôt validés par l'hôte), son affichage (`InterfaceInventaire`) et le message de vol refusé (`AvisVol`) |
 | `Jeu/scripts/Interface/` | HUD (`InterfacePartie` : minuterie, butin, espace libre, immobilisation, emplacement de la mini-carte), invite de sortie (« Appuie sur F… ») et bandeau de sortie et de fin de partie |
 | `Jeu/scripts/Gardes/` | Gardes de sécurité : `Garde` (machine à états patrouille, poursuite, capture, décidée par l'hôte), `VisionGarde` (champ de vision de 10 m et 90°), `ApparitionGardes` (nombre et vitesse selon la difficulté), `NavigationMusee` (fabrique la carte de navigation du musée au chargement) |
 | `Jeu/scenes/Gardes/` | Scène du garde et parcours de patrouille (`patrouilles_musee.tscn` : un nœud par parcours, ses `Marker3D` sont les points de passage) |
@@ -72,6 +73,7 @@ Instances** et mettre **2** ; F5 ouvre alors deux fenêtres. Héberger dans l'un
 | `Jeu/scenes/Musee/` | Éclairage du musée : verrières, projecteurs sur rail et plafonniers, placés salle par salle (`eclairage_musee.tscn`) |
 | `Jeu/scenes/Cinematiques/` | Une scène par cinématique, chacune avec sa chronologie (`AnimationPlayer`) et, au besoin, sa caméra |
 | `Jeu/ressources/difficultes/` | Paramètres de chaque niveau de difficulté (durée, caméras, gardes) |
+| `Jeu/scenes/Oeuvres/` | Scène réutilisable d'une œuvre (`oeuvre.tscn`), instanciée pour chaque œuvre de la scène principale |
 | `Jeu/scenes/` | Scène principale et scène du joueur |
 | `Jeu/assets/modeles/` | Modèles exportés de Blender (`.glb`) |
 
@@ -79,7 +81,7 @@ Instances** et mettre **2** ; F5 ouvre alors deux fenêtres. Héberger dans l'un
 
 | Couche | Nom | Utilisation |
 |---|---|---|
-| 1 | `decor` | Murs, sol et objets fixes ; seule couche détectée par la caméra |
+| 1 | `decor` | Murs, sol, objets fixes et corps des œuvres pas encore volées ; seule couche détectée par la caméra |
 | 2 | `joueurs` | Voleurs |
 | 3 | `gardes` | Gardes de sécurité |
 | 4 | `oeuvres` | Œuvres volables, détectées par la zone de portée du clic gauche |
@@ -90,9 +92,29 @@ caméras du jeu la voient ; seule la caméra de la mini-carte l'exclut. La mini-
 d'elle-même tout ce qui est au plafond (plafond, projecteurs muraux). Les œuvres y apparaissent
 automatiquement dès qu'un nœud respecte `IOeuvreVolable` et tant que `EstDisponible` est vrai.
 
-Le réglage `physics/jolt_physics_3d/simulation/areas_detect_static_bodies` est activé pour que les
-zones (Area3D) détectent les œuvres en StaticBody3D. Avec Jolt, une zone qui doit détecter des
-StaticBody3D doit aussi rester `monitorable`.
+Une œuvre est un Area3D sur la couche 4 (groupe `oeuvres`), que la zone de portée du joueur
+détecte, avec un StaticBody3D enfant sur la couche 1 qui empêche de la traverser. Le réglage
+`physics/jolt_physics_3d/simulation/areas_detect_static_bodies` reste activé pour qu'une zone puisse
+aussi détecter un StaticBody3D ; avec Jolt, une telle zone doit rester `monitorable`.
+
+### Œuvres
+
+Chaque œuvre de `scene_principale.tscn` est une instance de `oeuvre.tscn` placée à son
+emplacement, avec le modèle `.glb` en enfant (`Modele`, qui porte l'échelle et la rotation). Son
+nom affiché, sa plage de valeur (`ValeurMin`, `ValeurMax`) et son poids sont des propriétés
+exportées, modifiables dans l'inspecteur. Au départ de chaque partie, la valeur est tirée dans sa
+plage avec la graine de la partie, comme les caméras aléatoires : les deux joueurs voient donc la
+même valeur. Le poids ne change pas. Quand le voleur local s'approche à moins de 2,5 m, une
+étiquette affiche le nom et le poids de l'œuvre. Un corps statique (couche `decor`), dont la boîte
+est calculée d'après le modèle au démarrage, empêche de traverser l'œuvre ; la zone d'interaction est
+centrée sur cette boîte. Volée, l'œuvre est cachée et ne bloque plus le passage ; retirée de l'inventaire (clic
+droit), elle revient à sa place, chez tous les peers. Le socle vide (`24_socle_vide`) est un décor
+et ne se vole pas.
+
+En revenant dans la zone de sortie (le rectangle vert), le voleur dépose les œuvres qu'il
+transporte : elles restent dans son butin, mais ne pèsent plus dans son inventaire. Il peut ainsi
+repartir voler d'autres œuvres. L'hôte valide le dépôt (`Partie.DemanderDepot`). Comme le veut le
+GDD, le butin, déposé ou non, ne compte que si le voleur sort du musée avant la fin de la minuterie.
 
 ### Affichage
 
@@ -106,7 +128,9 @@ L'hôte agit comme serveur. Chaque joueur a l'autorité sur le déplacement et l
 voleur, répliqués par le MultiplayerSynchronizer `SynchroJoueur`. Les actions déterminantes sont
 demandées à l'hôte, qui les valide puis les applique chez les deux joueurs par RPC : vol d'une
 œuvre et poussée (`Interaction`), immobilisation (`Immobilisation.ImmobiliserPourTous`, à utiliser
-aussi par les gardes), sortie confirmée avec F et résultat de la partie (`Partie`). Les autres systèmes écoutent
+aussi par les gardes), retrait d'une œuvre de l'inventaire (`Inventaire`), dépôt du butin, sortie
+confirmée avec F et résultat de la partie (`Partie`). La valeur des œuvres est tirée chez chaque
+joueur avec la même graine, envoyée par l'hôte au départ : aucune valeur n'est transmise. Les autres systèmes écoutent
 les signaux de `Partie` (`PartieDemarree`, `JoueurLocalSorti`, `PartieTerminee`).
 
 Pour ces validations, l'hôte n'utilise pas directement la position envoyée par le client, mais une
@@ -143,6 +167,14 @@ par une demande de fusion révisée par un autre membre. `develop` est fusionné
   la zone de sortie (marquée en vert) avant de pouvoir sortir. De retour dans la zone, il doit
   confirmer avec l'action `confirmer_sortie` (F), ajoutée aux commandes, pour ne pas quitter le
   musée par accident.
+
+- **Œuvres** : le GDD ne donne ni valeur ni poids. Chaque œuvre a un poids fixe et une valeur tirée
+  au hasard dans une plage à chaque partie. Une étiquette affiche le nom et le poids d'une œuvre
+  quand on s'en approche, pour aider à « repérer » (GDD p. 7). Une œuvre retirée de l'inventaire
+  retourne à sa place dans le musée.
+- **Dépôt du butin** : ajouté par l'équipe. En revenant dans la zone de sortie, le voleur dépose ses
+  œuvres pour libérer son inventaire et repartir voler ; elles restent dans son butin, qui ne compte
+  toujours que s'il sort avant la fin de la minuterie.
 
 ## Utilisation de l'intelligence artificielle
 

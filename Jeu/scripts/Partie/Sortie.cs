@@ -3,11 +3,15 @@ using Godot;
 
 /// <summary>
 /// Zone de sortie, qui est aussi le point de départ (GDD p. 5). Un voleur doit l'avoir quittée une
-/// fois avant de pouvoir sortir ; il confirme ensuite avec l'action « confirmer_sortie ».
+/// fois avant de pouvoir sortir ; il confirme ensuite avec l'action « confirmer_sortie ». Il peut aussi
+/// y revenir pour déposer ses œuvres et libérer son inventaire (<see cref="Partie"/>).
 /// </summary>
 public partial class Sortie : Area3D
 {
 	[Signal] public delegate void InviteSortieChangeeEventHandler(bool visible);
+
+	/// <summary> Émis quand le voleur local entre dans la zone pendant la partie. </summary>
+	[Signal] public delegate void VoleurLocalEntreEventHandler(Joueur voleur);
 
 	[Export] public CollisionShape3D Forme { get; set; } = null!;
 
@@ -38,7 +42,7 @@ public partial class Sortie : Area3D
 	public bool PeutSortir(Joueur joueur) =>
 		_active && joueur.EstEnJeu && _joueursPartis.Contains(joueur) && Contient(joueur.PositionValidee.Position);
 
-	private bool Contient(Vector3 position)
+	public bool Contient(Vector3 position)
 	{
 		Vector3 locale = (Forme.GlobalTransform.AffineInverse() * position).Abs();
 		Vector3 limite = ((BoxShape3D)Forme.Shape).Size / 2 + Vector3.One * MargeValidation;
@@ -57,7 +61,11 @@ public partial class Sortie : Area3D
 
 	private void SurCorpsEntre(Node3D corps)
 	{
-		if (_active && corps is Joueur joueur && joueur.IsMultiplayerAuthority() && PeutSortir(joueur))
+		if (!_active || corps is not Joueur joueur || !joueur.IsMultiplayerAuthority())
+			return;
+
+		EmitSignal(SignalName.VoleurLocalEntre, joueur);
+		if (PeutSortir(joueur))
 			EmitSignal(SignalName.InviteSortieChangee, true);
 	}
 }
