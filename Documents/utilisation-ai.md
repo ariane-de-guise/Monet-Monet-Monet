@@ -1504,3 +1504,29 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
 - **Fichiers :** le commit contient les fichiers décrits dans les entrées audio précédentes (scripts, scènes, `default_bus_layout.tres`, sons de `Jeu/audio/` et leurs `.import`). Laissés hors du commit : les fichiers `.mov` de `Jeu/audio/music/` (sources non utilisées par le jeu) et `Jeu/scenes/Gardes/arbre_animation_garde.tres` (seulement réordonné par Godot).
 - **Vérification :** `dotnet build` : 0 avertissement, 0 erreur ; importation sans interface sans erreur. L'UID de `CauseImmobilisation.cs.uid`, signalé plus tôt comme invalide, est en fait valide : Godot l'a régénéré à l'identique ; l'erreur venait de son cache.
 - **À valider par l'équipe :** une partie à deux fenêtres avant la demande de fusion.
+
+---
+
+## 2026-11-28 — Demande de fusion de l'intégration audio (#40)
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5 ; GitHub CLI.
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** ouvrir la demande de fusion #62 de `feature/implementation-audio` vers `develop`, liée à l'issue #40.
+- **Nature de l'aide :** rédaction de la description de la demande de fusion.
+- **Fichiers modifiés :** cette entrée du journal.
+- **Vérification :** critères de l'issue #40 comparés au travail fait.
+- **À valider par l'équipe :** l'alarme de fin de minuterie et le son de sortie réussie, qui manquent encore pour fermer #40.
+
+---
+
+## 2026-11-28 — Son de sortie réussie et alarme de fin de minuterie (#40)
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5 ; Godot 4.7.2 .NET (sans interface).
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** jouer `success` quand le voleur local sort du musée (et non plus à la victoire) ; faire jouer `timer_alarm.wav` en boucle pendant les 10 dernières secondes de la minuterie ; `feature/implementation-audio` (demande de fusion #62).
+- **Nature de l'aide :** code généré, modifié directement dans le projet à la demande d'A. Bondar.
+- **Fichiers modifiés :**
+  - `Jeu/scripts/Audio/GestionnaireAudio.cs` : écoute `Partie.JoueurLocalSorti` (son de sortie, arrêt de l'alarme) et `Partie.SecondesRestantesChangees` (alarme à partir de `SecondesAlarmeMinuterie`, propriété exportée, 10 s par défaut) ; à la fin de la partie, la musique de fin attend la fin du son de sortie s'il joue encore.
+  - `Jeu/scenes/Audio/GestionnaireAudio.tscn` : lecteur `AlarmeMinuterie` (bus `Effets`). La boucle de `timer_alarm.wav` était déjà réglée à l'importation.
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Test temporaire sans interface sur la vraie scène (supprimé ensuite) : musique du menu au chargement ; musique de partie au départ ; pas d'alarme à 12 s, alarme à 10 s ; à la sortie, `success` joue et l'alarme s'arrête ; à la fin, la musique de fin attend la fin de `success` puis démarre.
+- **À valider par l'équipe :** une partie à deux fenêtres ; le volume de l'alarme par rapport à la musique.
