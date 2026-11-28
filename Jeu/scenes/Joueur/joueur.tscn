@@ -1,25 +1,30 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bbmixdl56ja7k"]
 
-[ext_resource type="Script" path="res://scripts/Joueur/Joueur.cs" id="1_joueur"]
-[ext_resource type="Script" path="res://scripts/Entrees/EntreesJoueur.cs" id="2_entrees"]
-[ext_resource type="Script" path="res://scripts/Joueur/Immobilisation.cs" id="3_immobilisation"]
+[ext_resource type="Script" uid="uid://2rckdlluguyi" path="res://scripts/Joueur/Joueur.cs" id="1_joueur"]
+[ext_resource type="Script" uid="uid://d1ycfbth1kosp" path="res://scripts/Entrees/EntreesJoueur.cs" id="2_entrees"]
+[ext_resource type="Script" uid="uid://lkqf3opkaqxo" path="res://scripts/Joueur/Immobilisation.cs" id="3_immobilisation"]
 [ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/clovis.tscn" id="4_voleur"]
-[ext_resource type="Script" path="res://scripts/Camera/CameraTroisiemePersonne.cs" id="5_camera"]
-[ext_resource type="Script" path="res://scripts/Inventaire/Inventaire.cs" id="8_inventaire"]
+[ext_resource type="Script" uid="uid://cocquit3qi64b" path="res://scripts/Camera/CameraTroisiemePersonne.cs" id="5_camera"]
+[ext_resource type="Script" uid="uid://dfswef37wjmgb" path="res://scripts/Joueur/Interaction.cs" id="6_interaction"]
+[ext_resource type="Script" uid="uid://rqj0q48i35cj" path="res://scripts/Reseau/PositionValidee.cs" id="7_position_validee"]
+[ext_resource type="Script" uid="uid://ccgcci56nyj2q" path="res://scripts/Inventaire/Inventaire.cs" id="8_inventaire"]
 [ext_resource type="PackedScene" path="res://scenes/Interface/interface_inventaire.tscn" id="9_interface_inventaire"]
-[ext_resource type="Script" path="res://scripts/Joueur/Interaction.cs" id="6_interaction"]
-[ext_resource type="Script" path="res://scripts/Reseau/PositionValidee.cs" id="7_position_validee"]
+[ext_resource type="Script" uid="uid://cuxpgmpxj2fi3" path="res://scripts/Audio/SonsVoleur.cs" id="10_rf2s0"]
+[ext_resource type="AudioStream" uid="uid://conyw4i7cu5e1" path="res://audio/sfx/steps.wav" id="11_4jerr"]
+[ext_resource type="AudioStream" uid="uid://dcase5qi7n42r" path="res://audio/sfx/punch.wav" id="12_6u4if"]
+[ext_resource type="AudioStream" uid="uid://cnssugaocb76x" path="res://audio/sfx/take_object.wav" id="13_lrpr2"]
+[ext_resource type="AudioStream" uid="uid://blwdakb7yx5m6" path="res://audio/sfx/place_object.wav" id="14_fqsnu"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corps"]
 radius = 0.35
 height = 1.3
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_bras"]
-radius = 0.2
-
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_portee"]
 radius = 0.8
 height = 3.0
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_bras"]
+radius = 0.2
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_joueur"]
 properties/0/path = NodePath(".:position")
@@ -35,7 +40,7 @@ properties/3/path = NodePath("Modele/Voleur/ArbreAnimation:NumeroCoup")
 properties/3/spawn = true
 properties/3/replication_mode = 2
 
-[node name="Joueur" type="CharacterBody3D" node_paths=PackedStringArray("Entrees", "Immobilisation", "Modele", "PositionValidee", "Inventaire", "ReferenceOrientation")]
+[node name="Joueur" type="CharacterBody3D" unique_id=1327813026 node_paths=PackedStringArray("Entrees", "Immobilisation", "Modele", "PositionValidee", "Inventaire", "ReferenceOrientation")]
 collision_layer = 2
 collision_mask = 7
 script = ExtResource("1_joueur")
@@ -46,44 +51,44 @@ PositionValidee = NodePath("PositionValidee")
 Inventaire = NodePath("Inventaire")
 ReferenceOrientation = NodePath("CameraJoueur")
 
-[node name="CollisionCorps" type="CollisionShape3D" parent="."]
+[node name="CollisionCorps" type="CollisionShape3D" parent="." unique_id=1739557126]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 shape = SubResource("CapsuleShape3D_corps")
 
-[node name="Modele" type="Node3D" parent="."]
+[node name="Modele" type="Node3D" parent="." unique_id=1444429238]
 
-[node name="Voleur" parent="Modele" instance=ExtResource("4_voleur")]
+[node name="Voleur" parent="Modele" unique_id=160119559 instance=ExtResource("4_voleur")]
 
-[node name="ZonePortee" type="Area3D" parent="Modele"]
+[node name="ZonePortee" type="Area3D" parent="Modele" unique_id=2085372680]
 collision_layer = 0
 collision_mask = 10
 
-[node name="FormePortee" type="CollisionShape3D" parent="Modele/ZonePortee"]
+[node name="FormePortee" type="CollisionShape3D" parent="Modele/ZonePortee" unique_id=734229668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.7)
 shape = SubResource("CapsuleShape3D_portee")
 
-[node name="EntreesJoueur" type="Node" parent="."]
+[node name="EntreesJoueur" type="Node" parent="." unique_id=1619944211]
 script = ExtResource("2_entrees")
 ControleLocal = false
 
-[node name="Immobilisation" type="Node" parent="." node_paths=PackedStringArray("Minuterie")]
+[node name="Immobilisation" type="Node" parent="." unique_id=1324159718 node_paths=PackedStringArray("Minuterie")]
 script = ExtResource("3_immobilisation")
 Minuterie = NodePath("MinuterieImmobilisation")
 
-[node name="MinuterieImmobilisation" type="Timer" parent="Immobilisation"]
+[node name="MinuterieImmobilisation" type="Timer" parent="Immobilisation" unique_id=333198494]
 one_shot = true
 
-[node name="Inventaire" type="Node" parent="." node_paths=PackedStringArray("Joueur", "Entrees")]
+[node name="Inventaire" type="Node" parent="." unique_id=976486352 node_paths=PackedStringArray("Joueur", "Entrees")]
 script = ExtResource("8_inventaire")
 Joueur = NodePath("..")
 Entrees = NodePath("../EntreesJoueur")
 
-[node name="InterfaceInventaire" parent="." node_paths=PackedStringArray("Inventaire", "Entrees", "Interaction") instance=ExtResource("9_interface_inventaire")]
+[node name="InterfaceInventaire" parent="." unique_id=37543417 node_paths=PackedStringArray("Inventaire", "Entrees", "Interaction") instance=ExtResource("9_interface_inventaire")]
 Inventaire = NodePath("../Inventaire")
 Entrees = NodePath("../EntreesJoueur")
 Interaction = NodePath("../Interaction")
 
-[node name="CameraJoueur" type="Node3D" parent="." node_paths=PackedStringArray("Cible", "Entrees", "PivotVertical", "Bras", "Camera")]
+[node name="CameraJoueur" type="Node3D" parent="." unique_id=208440745 node_paths=PackedStringArray("Cible", "Entrees", "PivotVertical", "Bras", "Camera")]
 top_level = true
 script = ExtResource("5_camera")
 Cible = NodePath("..")
@@ -92,25 +97,54 @@ PivotVertical = NodePath("PivotVertical")
 Bras = NodePath("PivotVertical/BrasCamera")
 Camera = NodePath("PivotVertical/BrasCamera/Camera")
 
-[node name="PivotVertical" type="Node3D" parent="CameraJoueur"]
+[node name="PivotVertical" type="Node3D" parent="CameraJoueur" unique_id=196068239]
 
-[node name="BrasCamera" type="SpringArm3D" parent="CameraJoueur/PivotVertical"]
-collision_mask = 1
+[node name="BrasCamera" type="SpringArm3D" parent="CameraJoueur/PivotVertical" unique_id=1480923001]
 shape = SubResource("SphereShape3D_bras")
 spring_length = 2.8
 margin = 0.05
 
-[node name="Camera" type="Camera3D" parent="CameraJoueur/PivotVertical/BrasCamera"]
+[node name="Camera" type="Camera3D" parent="CameraJoueur/PivotVertical/BrasCamera" unique_id=777866698]
 
-[node name="Interaction" type="Node" parent="." node_paths=PackedStringArray("Joueur", "Entrees", "ZonePortee")]
+[node name="Interaction" type="Node" parent="." unique_id=692075808 node_paths=PackedStringArray("Joueur", "Entrees", "ZonePortee")]
 script = ExtResource("6_interaction")
 Joueur = NodePath("..")
 Entrees = NodePath("../EntreesJoueur")
 ZonePortee = NodePath("../Modele/ZonePortee")
 
-[node name="PositionValidee" type="Node" parent="." node_paths=PackedStringArray("Joueur")]
+[node name="PositionValidee" type="Node" parent="." unique_id=670007926 node_paths=PackedStringArray("Joueur")]
 script = ExtResource("7_position_validee")
 Joueur = NodePath("..")
 
-[node name="SynchroJoueur" type="MultiplayerSynchronizer" parent="."]
+[node name="SynchroJoueur" type="MultiplayerSynchronizer" parent="." unique_id=1775950073]
 replication_config = SubResource("SceneReplicationConfig_joueur")
+
+[node name="SonsVoleur" type="Node3D" parent="." unique_id=1085975052 node_paths=PackedStringArray("Joueur", "Interaction", "Inventaire", "Pas", "CoupDePoing", "PriseOeuvre", "DepotOeuvre")]
+script = ExtResource("10_rf2s0")
+Joueur = NodePath("..")
+Interaction = NodePath("../Interaction")
+Inventaire = NodePath("../Inventaire")
+Pas = NodePath("Pas")
+CoupDePoing = NodePath("CoupDePoing")
+PriseOeuvre = NodePath("PriseOeuvre")
+DepotOeuvre = NodePath("DepotOeuvre")
+
+[node name="Pas" type="AudioStreamPlayer3D" parent="SonsVoleur" unique_id=874436815]
+stream = ExtResource("11_4jerr")
+max_distance = 20.0
+bus = &"Effets"
+
+[node name="CoupDePoing" type="AudioStreamPlayer3D" parent="SonsVoleur" unique_id=2044576753]
+stream = ExtResource("12_6u4if")
+max_distance = 20.0
+bus = &"Effets"
+
+[node name="PriseOeuvre" type="AudioStreamPlayer3D" parent="SonsVoleur" unique_id=1436484728]
+stream = ExtResource("13_lrpr2")
+max_distance = 20.0
+bus = &"Effets"
+
+[node name="DepotOeuvre" type="AudioStreamPlayer3D" parent="SonsVoleur" unique_id=172734135]
+stream = ExtResource("14_fqsnu")
+max_distance = 20.0
+bus = &"Effets"

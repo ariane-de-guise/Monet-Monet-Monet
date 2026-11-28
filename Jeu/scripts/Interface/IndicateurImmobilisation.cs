@@ -45,7 +45,7 @@ public partial class IndicateurImmobilisation : Control
 		Barre.Value = reste;
 	}
 
-	private void SurDebutee(double duree)
+	private void SurDebutee(double duree, CauseImmobilisation cause)
 	{
 		Barre.MaxValue = duree;
 		Show();

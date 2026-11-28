@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://bxcjp0wwlijjt"]
 
-[ext_resource type="PackedScene" path="res://scenes/Joueur/joueur.tscn" id="1_joueur"]
-[ext_resource type="PackedScene" path="res://scenes/Oeuvres/oeuvre.tscn" id="28_oeuvre"]
+[ext_resource type="PackedScene" uid="uid://bbmixdl56ja7k" path="res://scenes/Joueur/joueur.tscn" id="1_joueur"]
 [ext_resource type="Script" uid="uid://cn4fwpwif3a4b" path="res://scripts/Entrees/CaptureSouris.cs" id="2_capture"]
 [ext_resource type="Script" uid="uid://bdeynx1rpv7ey" path="res://scripts/Menu/MenuPrincipal.cs" id="2_menu"]
 [ext_resource type="PackedScene" uid="uid://c8fqkrtigk1m5" path="res://assets/modeles/oeuvres/17_le_vase_du_dragon.glb" id="2_s2v6q"]
@@ -44,29 +43,20 @@
 [ext_resource type="PackedScene" uid="uid://bc0byfjf0f0mu" path="res://assets/modeles/oeuvres/21_empreinte_de_dinosaure_fossilisee.glb" id="21_acppw"]
 [ext_resource type="PackedScene" path="res://scenes/Cinematiques/cinematique_echec.tscn" id="21_echec"]
 [ext_resource type="PackedScene" path="res://scenes/Musee/eclairage_musee.tscn" id="22_eclairage"]
-[ext_resource type="PackedScene" path="res://scenes/Interface/mini_carte.tscn" id="23_mini_carte"]
-[ext_resource type="Script" path="res://scripts/Gardes/NavigationMusee.cs" id="24_navigation"]
-[ext_resource type="Script" path="res://scripts/Gardes/ApparitionGardes.cs" id="25_apparition_gardes"]
-[ext_resource type="PackedScene" path="res://scenes/Gardes/garde.tscn" id="26_garde"]
-[ext_resource type="PackedScene" path="res://scenes/Gardes/patrouilles_musee.tscn" id="27_patrouilles"]
 [ext_resource type="PackedScene" uid="uid://dt37ep01f0gt6" path="res://assets/modeles/oeuvres/22_la_defense_du_mammouth_royal.glb" id="22_vhuyd"]
 [ext_resource type="PackedScene" uid="uid://ci00fmu7qw0fp" path="res://assets/modeles/oeuvres/20_petit_os_fossilise.glb" id="23_gi11u"]
+[ext_resource type="PackedScene" path="res://scenes/Interface/mini_carte.tscn" id="23_mini_carte"]
 [ext_resource type="PackedScene" uid="uid://bq00io1ijd35h" path="res://assets/modeles/oeuvres/24_socle_vide.glb" id="24_11faf"]
+[ext_resource type="Script" uid="uid://bs8hjxjrylk3" path="res://scripts/Gardes/NavigationMusee.cs" id="24_navigation"]
+[ext_resource type="Script" uid="uid://2qcxupcafobx" path="res://scripts/Gardes/ApparitionGardes.cs" id="25_apparition_gardes"]
 [ext_resource type="PackedScene" uid="uid://bnv27mwg62eow" path="res://assets/modeles/oeuvres/25_poisson_volant.glb" id="25_h546x"]
+[ext_resource type="PackedScene" path="res://scenes/Gardes/garde.tscn" id="26_garde"]
 [ext_resource type="PackedScene" uid="uid://de2cbd8ecpg61" path="res://assets/modeles/oeuvres/23_la_grotte_oublie.glb" id="26_mp2nk"]
+[ext_resource type="PackedScene" path="res://scenes/Gardes/patrouilles_musee.tscn" id="27_patrouilles"]
 [ext_resource type="PackedScene" uid="uid://c046wvvayxwdi" path="res://assets/modeles/oeuvres/26_noir_profond.glb" id="27_v3rja"]
-
-[sub_resource type="NavigationMesh" id="NavigationMesh_musee"]
-geometry_parsed_geometry_type = 1
-geometry_collision_mask = 1
-geometry_source_geometry_mode = 1
-geometry_source_group_name = &"navigation_musee"
-cell_size = 0.2
-cell_height = 0.2
-agent_height = 1.6
-agent_radius = 0.4
-agent_max_climb = 0.2
-filter_baking_aabb = AABB(-30, -1, -40, 70, 3.5, 80)
+[ext_resource type="PackedScene" path="res://scenes/Oeuvres/oeuvre.tscn" id="28_oeuvre"]
+[ext_resource type="Script" uid="uid://82den6lpcogu" path="res://scripts/Partie/ParametresDifficulte.cs" id="36_2oebd"]
+[ext_resource type="PackedScene" uid="uid://b0uyc7il8dm0s" path="res://scenes/Audio/GestionnaireAudio.tscn" id="57_60f6v"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ciel"]
 
@@ -84,6 +74,18 @@ ssr_enabled = true
 ssao_enabled = true
 glow_enabled = true
 glow_intensity = 0.4
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_musee"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+geometry_source_geometry_mode = 1
+geometry_source_group_name = &"navigation_musee"
+cell_size = 0.2
+cell_height = 0.2
+agent_height = 1.6
+agent_radius = 0.4
+agent_max_climb = 0.2
+filter_baking_aabb = AABB(-30, -1, -40, 70, 3.5, 80)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_sortie"]
 size = Vector3(5, 2, 2.4)
@@ -126,7 +128,7 @@ ValeurMin = 110000
 ValeurMax = 330000
 Poids = 14
 
-[node name="Modele" parent="Oeuvres/17_le_vase_du_dragon" instance=ExtResource("2_s2v6q")]
+[node name="Modele" parent="Oeuvres/17_le_vase_du_dragon" unique_id=1218308066 instance=ExtResource("2_s2v6q")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="10_danse_des_etoiles" parent="Oeuvres" unique_id=363213121 instance=ExtResource("28_oeuvre")]
@@ -136,7 +138,7 @@ ValeurMin = 90000
 ValeurMax = 270000
 Poids = 12
 
-[node name="Modele" parent="Oeuvres/10_danse_des_etoiles" instance=ExtResource("3_b4dhn")]
+[node name="Modele" parent="Oeuvres/10_danse_des_etoiles" unique_id=169767728 instance=ExtResource("3_b4dhn")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
 
 [node name="07_le_grand_chien_dor" parent="Oeuvres" unique_id=1922674168 instance=ExtResource("28_oeuvre")]
@@ -146,7 +148,7 @@ ValeurMin = 100000
 ValeurMax = 300000
 Poids = 18
 
-[node name="Modele" parent="Oeuvres/07_le_grand_chien_dor" instance=ExtResource("4_xncx1")]
+[node name="Modele" parent="Oeuvres/07_le_grand_chien_dor" unique_id=1681188041 instance=ExtResource("4_xncx1")]
 transform = Transform3D(-2, 0, -1.7484555e-07, 0, 2, 0, 1.7484555e-07, 0, -2, 0, 0, 0)
 
 [node name="06_statue_du_chat_dor" parent="Oeuvres" unique_id=1950346042 instance=ExtResource("28_oeuvre")]
@@ -156,7 +158,7 @@ ValeurMin = 75000
 ValeurMax = 225000
 Poids = 10
 
-[node name="Modele" parent="Oeuvres/06_statue_du_chat_dor" instance=ExtResource("5_yjooo")]
+[node name="Modele" parent="Oeuvres/06_statue_du_chat_dor" unique_id=1273282436 instance=ExtResource("5_yjooo")]
 transform = Transform3D(-1.09278474e-07, 0, -2.5, 0, 2.5, 0, 2.5, 0, -1.09278474e-07, 0, 0, 0)
 
 [node name="03_le_code_de_hammurabi" parent="Oeuvres" unique_id=1391721279 instance=ExtResource("28_oeuvre")]
@@ -166,8 +168,7 @@ ValeurMin = 375000
 ValeurMax = 1125000
 Poids = 40
 
-[node name="Modele" parent="Oeuvres/03_le_code_de_hammurabi" instance=ExtResource("6_funb5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+[node name="Modele" parent="Oeuvres/03_le_code_de_hammurabi" unique_id=1739929157 instance=ExtResource("6_funb5")]
 
 [node name="01_la_joconde" parent="Oeuvres" unique_id=1169015892 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.604273, 1.9266192, -16.641766)
@@ -176,7 +177,7 @@ ValeurMin = 450000
 ValeurMax = 1350000
 Poids = 20
 
-[node name="Modele" parent="Oeuvres/01_la_joconde" instance=ExtResource("7_ebk1q")]
+[node name="Modele" parent="Oeuvres/01_la_joconde" unique_id=584151041 instance=ExtResource("7_ebk1q")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
 
 [node name="01_statue_de_vol_au_vent" parent="Oeuvres" unique_id=8726303 instance=ExtResource("28_oeuvre")]
@@ -186,7 +187,7 @@ ValeurMin = 200000
 ValeurMax = 600000
 Poids = 35
 
-[node name="Modele" parent="Oeuvres/01_statue_de_vol_au_vent" instance=ExtResource("8_tssxy")]
+[node name="Modele" parent="Oeuvres/01_statue_de_vol_au_vent" unique_id=294249636 instance=ExtResource("8_tssxy")]
 transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0)
 
 [node name="04_statue_de_vol_vent" parent="Oeuvres" unique_id=1824751488 instance=ExtResource("28_oeuvre")]
@@ -196,7 +197,7 @@ ValeurMin = 125000
 ValeurMax = 375000
 Poids = 20
 
-[node name="Modele" parent="Oeuvres/04_statue_de_vol_vent" instance=ExtResource("9_v2j4k")]
+[node name="Modele" parent="Oeuvres/04_statue_de_vol_vent" unique_id=81174189 instance=ExtResource("9_v2j4k")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="05_le_petit_cheval_dor" parent="Oeuvres" unique_id=1454998415 instance=ExtResource("28_oeuvre")]
@@ -206,7 +207,7 @@ ValeurMin = 60000
 ValeurMax = 180000
 Poids = 8
 
-[node name="Modele" parent="Oeuvres/05_le_petit_cheval_dor" instance=ExtResource("10_2oebd")]
+[node name="Modele" parent="Oeuvres/05_le_petit_cheval_dor" unique_id=1571768210 instance=ExtResource("10_2oebd")]
 transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0)
 
 [node name="08_la_sourie_dor" parent="Oeuvres" unique_id=905870851 instance=ExtResource("28_oeuvre")]
@@ -216,7 +217,7 @@ ValeurMin = 40000
 ValeurMax = 120000
 Poids = 4
 
-[node name="Modele" parent="Oeuvres/08_la_sourie_dor" instance=ExtResource("11_60f6v")]
+[node name="Modele" parent="Oeuvres/08_la_sourie_dor" unique_id=1095934705 instance=ExtResource("11_60f6v")]
 transform = Transform3D(-3.059797e-07, 0, -7, 0, 7, 0, 7, 0, -3.059797e-07, 0, 0, 0)
 
 [node name="09_le_serpent_dor" parent="Oeuvres" unique_id=707959891 instance=ExtResource("28_oeuvre")]
@@ -226,7 +227,7 @@ ValeurMin = 55000
 ValeurMax = 165000
 Poids = 6
 
-[node name="Modele" parent="Oeuvres/09_le_serpent_dor" instance=ExtResource("12_woptd")]
+[node name="Modele" parent="Oeuvres/09_le_serpent_dor" unique_id=992032402 instance=ExtResource("12_woptd")]
 transform = Transform3D(-1.6069691, 0, -1.9151111, 0, 2.5, 0, 1.9151111, 0, -1.6069691, 0, 0, 0)
 
 [node name="11_la_chambre_oubliee" parent="Oeuvres" unique_id=1636478888 instance=ExtResource("28_oeuvre")]
@@ -236,8 +237,7 @@ ValeurMin = 70000
 ValeurMax = 210000
 Poids = 12
 
-[node name="Modele" parent="Oeuvres/11_la_chambre_oubliee" instance=ExtResource("13_cn4ug")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+[node name="Modele" parent="Oeuvres/11_la_chambre_oubliee" unique_id=1427969594 instance=ExtResource("13_cn4ug")]
 
 [node name="12_un_hiver_sans_fin" parent="Oeuvres" unique_id=50389738 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4323425, 1.788143, -7.6208744)
@@ -246,7 +246,7 @@ ValeurMin = 80000
 ValeurMax = 240000
 Poids = 12
 
-[node name="Modele" parent="Oeuvres/12_un_hiver_sans_fin" instance=ExtResource("14_28rlv")]
+[node name="Modele" parent="Oeuvres/12_un_hiver_sans_fin" unique_id=780951596 instance=ExtResource("14_28rlv")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
 
 [node name="13_horloge_du_temps" parent="Oeuvres" unique_id=977909812 instance=ExtResource("28_oeuvre")]
@@ -256,7 +256,7 @@ ValeurMin = 150000
 ValeurMax = 450000
 Poids = 25
 
-[node name="Modele" parent="Oeuvres/13_horloge_du_temps" instance=ExtResource("15_xit53")]
+[node name="Modele" parent="Oeuvres/13_horloge_du_temps" unique_id=1532770153 instance=ExtResource("15_xit53")]
 transform = Transform3D(-0.7500001, 0, 1.299038, 0, 1.5, 0, -1.299038, 0, -0.7500001, 0, 0, 0)
 
 [node name="14_la_couronne_des_rois" parent="Oeuvres" unique_id=1462173224 instance=ExtResource("28_oeuvre")]
@@ -266,7 +266,7 @@ ValeurMin = 225000
 ValeurMax = 675000
 Poids = 10
 
-[node name="Modele" parent="Oeuvres/14_la_couronne_des_rois" instance=ExtResource("16_msasa")]
+[node name="Modele" parent="Oeuvres/14_la_couronne_des_rois" unique_id=426052510 instance=ExtResource("16_msasa")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="15_le_diamant_de_minuit" parent="Oeuvres" unique_id=1421918731 instance=ExtResource("28_oeuvre")]
@@ -276,8 +276,7 @@ ValeurMin = 250000
 ValeurMax = 750000
 Poids = 2
 
-[node name="Modele" parent="Oeuvres/15_le_diamant_de_minuit" instance=ExtResource("17_d3u0a")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+[node name="Modele" parent="Oeuvres/15_le_diamant_de_minuit" unique_id=1076104440 instance=ExtResource("17_d3u0a")]
 
 [node name="16_le_masque_du_pharaon" parent="Oeuvres" unique_id=1281421998 instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45538, 0, -15.549873)
@@ -286,7 +285,7 @@ ValeurMin = 175000
 ValeurMax = 525000
 Poids = 15
 
-[node name="Modele" parent="Oeuvres/16_le_masque_du_pharaon" instance=ExtResource("18_370sr")]
+[node name="Modele" parent="Oeuvres/16_le_masque_du_pharaon" unique_id=1775636241 instance=ExtResource("18_370sr")]
 transform = Transform3D(-6.556708e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.556708e-08, 0, 0, 0)
 
 [node name="18_dent_de_megalodon_geante" parent="Oeuvres" unique_id=1410914027 instance=ExtResource("28_oeuvre")]
@@ -296,7 +295,7 @@ ValeurMin = 30000
 ValeurMax = 90000
 Poids = 5
 
-[node name="Modele" parent="Oeuvres/18_dent_de_megalodon_geante" instance=ExtResource("19_k6p5t")]
+[node name="Modele" parent="Oeuvres/18_dent_de_megalodon_geante" unique_id=1054386403 instance=ExtResource("19_k6p5t")]
 transform = Transform3D(2.1213202, 0, 2.1213202, 0, 3, 0, -2.1213202, 0, 2.1213202, 0, 0, 0)
 
 [node name="19_hache_en_pierre_ancienne" parent="Oeuvres" unique_id=595465988 instance=ExtResource("28_oeuvre")]
@@ -306,7 +305,7 @@ ValeurMin = 20000
 ValeurMax = 60000
 Poids = 6
 
-[node name="Modele" parent="Oeuvres/19_hache_en_pierre_ancienne" instance=ExtResource("20_3887e")]
+[node name="Modele" parent="Oeuvres/19_hache_en_pierre_ancienne" unique_id=1942427287 instance=ExtResource("20_3887e")]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 0, 0)
 
 [node name="21_empreinte_de_dinosaure_fossilisee" parent="Oeuvres" unique_id=1335803349 instance=ExtResource("28_oeuvre")]
@@ -316,7 +315,7 @@ ValeurMin = 45000
 ValeurMax = 135000
 Poids = 30
 
-[node name="Modele" parent="Oeuvres/21_empreinte_de_dinosaure_fossilisee" instance=ExtResource("21_acppw")]
+[node name="Modele" parent="Oeuvres/21_empreinte_de_dinosaure_fossilisee" unique_id=1808857550 instance=ExtResource("21_acppw")]
 transform = Transform3D(-1, 8.742278e-08, 0, -2.1359317e-09, -0.02443221, 0.9997015, 8.739668e-08, 0.9997015, 0.02443221, 0, 0, 0)
 
 [node name="22_la_defense_du_mammouth_royal" parent="Oeuvres" unique_id=358209339 instance=ExtResource("28_oeuvre")]
@@ -326,7 +325,7 @@ ValeurMin = 65000
 ValeurMax = 195000
 Poids = 28
 
-[node name="Modele" parent="Oeuvres/22_la_defense_du_mammouth_royal" instance=ExtResource("22_vhuyd")]
+[node name="Modele" parent="Oeuvres/22_la_defense_du_mammouth_royal" unique_id=1527050610 instance=ExtResource("22_vhuyd")]
 transform = Transform3D(-8.742278e-08, 0, 2, 0, 2, 0, -2, 0, -8.742278e-08, 0, 0, 0)
 
 [node name="20_petit_os_fossilise" parent="Oeuvres" unique_id=13642964 instance=ExtResource("28_oeuvre")]
@@ -336,7 +335,7 @@ ValeurMin = 10000
 ValeurMax = 30000
 Poids = 2
 
-[node name="Modele" parent="Oeuvres/20_petit_os_fossilise" instance=ExtResource("23_gi11u")]
+[node name="Modele" parent="Oeuvres/20_petit_os_fossilise" unique_id=715008055 instance=ExtResource("23_gi11u")]
 transform = Transform3D(2, 1.6703743e-22, -7.301438e-30, 0, -8.742278e-08, -2, -1.6703743e-22, 2, -8.742278e-08, 0, 0, 0)
 
 [node name="24_socle_vide" parent="Oeuvres" unique_id=1118334956 instance=ExtResource("24_11faf")]
@@ -349,7 +348,7 @@ ValeurMin = 60000
 ValeurMax = 180000
 Poids = 12
 
-[node name="Modele" parent="Oeuvres/25_poisson_volant" instance=ExtResource("25_h546x")]
+[node name="Modele" parent="Oeuvres/25_poisson_volant" unique_id=1141521987 instance=ExtResource("25_h546x")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
 [node name="23_la_grotte_oublie" parent="Oeuvres" unique_id=110517651 instance=ExtResource("28_oeuvre")]
@@ -359,7 +358,7 @@ ValeurMin = 50000
 ValeurMax = 150000
 Poids = 10
 
-[node name="Modele" parent="Oeuvres/23_la_grotte_oublie" instance=ExtResource("26_mp2nk")]
+[node name="Modele" parent="Oeuvres/23_la_grotte_oublie" unique_id=311070551 instance=ExtResource("26_mp2nk")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
 [node name="26_noir_profond" parent="Oeuvres" unique_id=1088077721 instance=ExtResource("28_oeuvre")]
@@ -369,7 +368,7 @@ ValeurMin = 55000
 ValeurMax = 165000
 Poids = 12
 
-[node name="Modele" parent="Oeuvres/26_noir_profond" instance=ExtResource("27_v3rja")]
+[node name="Modele" parent="Oeuvres/26_noir_profond" unique_id=1706177467 instance=ExtResource("27_v3rja")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
 
 [node name="Environnement" type="WorldEnvironment" parent="." unique_id=546106781]
@@ -384,15 +383,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 
 [node name="EclairageMusee" parent="." unique_id=1656709389 instance=ExtResource("22_eclairage")]
 
-[node name="NavigationMusee" type="NavigationRegion3D" parent="."]
+[node name="NavigationMusee" type="NavigationRegion3D" parent="." unique_id=103449633]
 navigation_mesh = SubResource("NavigationMesh_musee")
 script = ExtResource("24_navigation")
 
-[node name="Gardes" type="Node3D" parent="."]
+[node name="Gardes" type="Node3D" parent="." unique_id=1543164859]
 
-[node name="Patrouilles" parent="." instance=ExtResource("27_patrouilles")]
+[node name="Patrouilles" parent="." unique_id=1941957336 instance=ExtResource("27_patrouilles")]
 
-[node name="ApparitionGardes" type="MultiplayerSpawner" parent="." node_paths=PackedStringArray("Partie", "Parcours")]
+[node name="ApparitionGardes" type="MultiplayerSpawner" parent="." unique_id=1431900628 node_paths=PackedStringArray("Partie", "Parcours")]
 _spawnable_scenes = PackedStringArray("res://scenes/Gardes/garde.tscn")
 spawn_path = NodePath("../Gardes")
 script = ExtResource("25_apparition_gardes")
@@ -403,10 +402,10 @@ Parcours = [NodePath("../Patrouilles/ParcoursEst"), NodePath("../Patrouilles/Par
 [node name="Partie" type="Node" parent="." unique_id=386475461 node_paths=PackedStringArray("Apparition", "Sortie", "Minuterie")]
 unique_name_in_owner = true
 script = ExtResource("6_partie")
-Difficultes = Array[Object]([ExtResource("12_debutant"), ExtResource("13_normal"), ExtResource("14_difficile"), ExtResource("15_xtreme")])
 Apparition = NodePath("../ApparitionJoueurs")
 Sortie = NodePath("../Sortie")
 Minuterie = NodePath("Minuterie")
+Difficultes = Array[ExtResource("36_2oebd")]([ExtResource("12_debutant"), ExtResource("13_normal"), ExtResource("14_difficile"), ExtResource("15_xtreme")])
 
 [node name="Minuterie" type="Timer" parent="Partie" unique_id=648677819]
 one_shot = true
@@ -480,15 +479,15 @@ Joueurs = NodePath("../Joueurs")
 [node name="InterfacePartie" parent="." unique_id=1960416546 node_paths=PackedStringArray("Partie") instance=ExtResource("17_interface_partie")]
 Partie = NodePath("../Partie")
 
-[node name="MiniCarte" parent="." node_paths=PackedStringArray("Partie", "Emplacement", "Musee") instance=ExtResource("23_mini_carte")]
+[node name="MiniCarte" parent="." unique_id=2120177056 node_paths=PackedStringArray("Partie", "Emplacement", "Musee") instance=ExtResource("23_mini_carte")]
 Partie = NodePath("../Partie")
 Emplacement = NodePath("../InterfacePartie/Racine/EmplacementMiniCarte")
 Musee = NodePath("../Musee")
 
 [node name="Cinematiques" type="Node3D" parent="." unique_id=1042131812 node_paths=PackedStringArray("Partie", "Victoire", "Echec")]
 script = ExtResource("18_controleur")
-SceneCorde = ExtResource("19_corde")
 Partie = NodePath("../Partie")
+SceneCorde = ExtResource("19_corde")
 Victoire = NodePath("CinematiqueVictoire")
 Echec = NodePath("CinematiqueEchec")
 
@@ -581,5 +580,9 @@ theme_override_colors/font_color = Color(0.97, 0.94, 0.84, 1)
 theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_bouton")
 text = "RETOUR AU MENU"
+
+[node name="GestionnaireAudio" parent="." unique_id=2088833282 node_paths=PackedStringArray("Partie", "Gardes") instance=ExtResource("57_60f6v")]
+Partie = NodePath("../Partie")
+Gardes = NodePath("../Gardes")
 
 [editable path="Musee"]

@@ -11,7 +11,8 @@ using Godot;
 /// </para>
 /// </summary>
 public partial class AnimationsVoleur : AnimationTree
-{
+{	[Signal] public delegate void EtatAfficheChangeEventHandler(EtatJoueur etat);
+
 	/// <summary> Nom de ce nœud dans les scènes de Clovis et d'Agnès. </summary>
 	public const string NomNoeud = "ArbreAnimation";
 
@@ -37,6 +38,7 @@ public partial class AnimationsVoleur : AnimationTree
 		{
 			if (_etatAffiche == value) return;
 			_etatAffiche = value;
+			EmitSignal(SignalName.EtatAfficheChange, Variant.From(value));
 			if (IsNodeReady()) AfficherEtat();
 		}
 	}

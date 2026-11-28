@@ -27,7 +27,7 @@ public partial class CaptureGarde : Area3D
 	{
 		foreach (Joueur voleur in GetOverlappingBodies().OfType<Joueur>())
 		{
-			if (!EstCapturable(voleur) || !voleur.Immobilisation.ImmobiliserPourTous(DureeImmobilisation))
+			if (!EstCapturable(voleur) || !voleur.Immobilisation.ImmobiliserPourTous(DureeImmobilisation, CauseImmobilisation.Garde))
 				continue;
 
 			_delaisGrace.Proteger(voleur, DureeImmobilisation + DelaiNouvelleCapture);

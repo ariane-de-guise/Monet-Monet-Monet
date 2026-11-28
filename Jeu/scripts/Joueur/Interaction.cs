@@ -74,7 +74,7 @@ public partial class Interaction : Node
 			return;
 
 		// Faux si la victime est déjà immobilisée (GDD p. 11).
-		if (victime.Immobilisation.ImmobiliserPourTous(DureePoussee))
+		if (victime.Immobilisation.ImmobiliserPourTous(DureePoussee, CauseImmobilisation.Poussee))
 			Rpc(MethodName.ConfirmerPoussee, identifiantVictime);
 	}
 

@@ -1417,3 +1417,90 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
   - `README.md` : description des composants des gardes.
 - **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Test temporaire (supprimé ensuite) à deux instances sur la vraie scène, lancé 3 fois : 24 vérifications réussies côté hôte et 4 côté client à chaque essai, aucune erreur dans les journaux. Vérifié en plus : deux gardes qui marchent l'un vers l'autre sur une même ligne se contournent (0,78 m entre leurs centres au plus près) et vont jusqu'au bout (7,2 m chacun) ; un changement d'état pendant un fondu affiche la nouvelle animation à l'image suivante. Les vérifications précédentes (patrouille, poursuite, capture, animations, course limitée à 45 lbs, réplication) passent toujours.
 - **À valider par l'équipe :** une partie à deux fenêtres ; l'allure du croisement de deux gardes dans les passages étroits (portes).
+
+---
+
+## 2026-11-27 — Plan d'intégration de l'audio (conseils seulement)
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5.
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** proposer comment brancher les sons de `Jeu/audio/` (musique, détection par caméra, alarme des gardes, victoire, coups, pas, prise et dépôt d'œuvre) avec un gestionnaire audio centralisé qui écoute les signaux des systèmes de jeu ; `develop`.
+- **Nature de l'aide :** revue du code existant et plan d'implémentation (nœuds, signaux à écouter, petits ajouts de signaux), sans modifier le code.
+- **Fichiers modifiés :** aucun fichier du jeu ; seulement cette entrée du journal.
+- **Vérification :** aucune (pas de code produit) ; le plan s'appuie sur la lecture de `Partie.cs`, `Garde.cs`, `Immobilisation.cs`, `Interaction.cs`, `Inventaire.cs`, `AnimationsVoleur.cs`, `CameraSurveillance.cs`, `CaptureGarde.cs` et des scènes `scene_principale.tscn` et `joueur.tscn`.
+- **À valider par l'équipe :** le choix des sons globaux ou positionnels ; l'ajout d'une cause à l'immobilisation (nécessaire pour distinguer caméra et coup) ; le son `timer_alarm.wav`, qui n'a pas encore d'usage.
+
+---
+
+## 2026-11-27 — Extraits de code pour l'intégration de l'audio (suite)
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5.
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** suite de l'entrée précédente : extraits de code proposés pour la cause d'immobilisation (`CauseImmobilisation`, `Immobilisation.cs` et ses appelants), le signal `EtatAfficheChange` d'`AnimationsVoleur`, le signal `OeuvresDeposees` d'`Inventaire`, et deux nouveaux scripts, `GestionnaireAudio` (sons globaux, musique) et `SonsVoleur` (sons positionnels) ; `develop`.
+- **Nature de l'aide :** code généré par Claude, donné dans la conversation, puis copié dans le projet par A. Bondar ; instructions pas à pas pour créer les nœuds audio dans l'éditeur Godot.
+- **Fichiers créés ou modifiés (code fourni par Claude) :**
+  - `Jeu/scripts/Joueur/CauseImmobilisation.cs` (nouveau) : énumération de l'origine d'une immobilisation (poussée, caméra, garde).
+  - `Jeu/scripts/Joueur/Immobilisation.cs` : le signal `Debutee`, `ImmobiliserPourTous`, `Immobiliser` et le RPC transmettent la cause.
+  - `Jeu/scripts/Camera/CameraSurveillance.cs`, `Jeu/scripts/Gardes/CaptureGarde.cs`, `Jeu/scripts/Joueur/Interaction.cs` : passent leur cause à `ImmobiliserPourTous`.
+  - `Jeu/scripts/Joueur/Joueur.cs`, `Jeu/scripts/Interface/IndicateurImmobilisation.cs` : signature des écouteurs de `Debutee` mise à jour.
+  - `Jeu/scripts/Joueur/AnimationsVoleur.cs` : signal `EtatAfficheChange`, émis chez les deux joueurs (sons de pas).
+  - `Jeu/scripts/Inventaire/Inventaire.cs` : signal `OeuvresDeposees`, émis au dépôt dans la zone de sortie.
+  - `Jeu/scripts/Audio/GestionnaireAudio.cs` (nouveau) : gestionnaire audio centralisé (musique, détection par caméra, alarme des gardes, victoire, coup reçu).
+  - `Jeu/scripts/Audio/SonsVoleur.cs` (nouveau) : sons positionnels du voleur (pas, coup de poing, prise et dépôt d'œuvre).
+- **Fichiers créés dans l'éditeur par A. Bondar, selon les instructions :** `Jeu/scenes/GestionnaireAudio.tscn`, les nœuds `SonsVoleur` de `Jeu/scenes/Joueur/joueur.tscn`, l'instance du gestionnaire dans `Jeu/scenes/scene_principale.tscn`, `Jeu/default_bus_layout.tres` (bus `Musique` et `Effets`), réglages d'importation de `game_song.ogg` et `steps.wav` (boucle).
+- **Vérification :** `dotnet build` réussi après l'intégration ; essais dans Godot en cours.
+- **À valider par l'équipe :** une partie à deux fenêtres pour entendre chaque son ; vérifier que les pas s'arrêtent quand le voleur est figé (`NotificationDisabled`) ; régler la portée des sons 3D.
+
+---
+
+## 2026-11-27 — Aide au dépannage de l'intégration audio
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5.
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** diagnostiquer les erreurs de Godot pendant l'intégration de l'audio ; `develop`.
+- **Nature de l'aide :** diagnostic et explications ; A. Bondar a appliqué les corrections lui-même.
+- **Problèmes trouvés :**
+  - `CauseImmobilisation` créé sans l'extension `.cs`, donc ignoré par la compilation.
+  - Scripts « not compiling » à l'ouverture de Godot : l'assembly C# n'était pas encore compilée.
+  - `Unrecognized UID` : le fichier `CauseImmobilisation.cs.uid` contenait un UID invalide ; le supprimer pour que Godot le régénère.
+  - La scène principale, enregistrée pendant que le C# ne compilait pas, a perdu la propriété `Parcours` d'`ApparitionGardes` (aucun garde ne pouvait apparaître) ; la ligne d'origine a été remise dans `scene_principale.tscn`.
+- **Fichiers modifiés :** `Jeu/scenes/scene_principale.tscn` (ligne `Parcours` restaurée par A. Bondar).
+- **Vérification :** lecture du `git diff` des scènes ; `dotnet build` réussi.
+- **À valider par l'équipe :** le comportement des caméras de surveillance après la restauration de `Parcours` ; relire le `git diff` de `Jeu/scenes/Gardes/arbre_animation_garde.tres`, réenregistré par Godot, avant de le valider.
+
+---
+
+## 2026-11-28 — Diagnostic des caméras de surveillance inactives
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5 ; Godot 4.7.2 .NET (sans interface).
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** les caméras ne réagissaient plus depuis l'intégration de l'audio ; trouver la cause ; `develop`.
+- **Nature de l'aide :** diagnostic par un test automatisé temporaire (script et scène dans `Jeu/scripts/TestTemp/`, supprimés ensuite).
+- **Cause trouvée :** la propriété `Parcours` d'`ApparitionGardes`, perdue quand la scène principale a été enregistrée pendant que le C# ne compilait pas. Avec `Parcours` vide, `ApparitionGardes.Creer` lève une `DivideByZeroException` au départ de la partie. Les abonnés C# d'un signal sont appelés à la suite : l'exception empêche les caméras, abonnées après, de recevoir `PartieDemarree` (pas de rayon rouge, détection désactivée, aucun garde).
+- **Fichiers modifiés :** aucun fichier du jeu (la ligne `Parcours` avait déjà été restaurée par A. Bondar) ; cette entrée du journal.
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Test sans interface sur la vraie scène : avec `Parcours` restauré, la caméra détecte le voleur placé dans son cône et l'immobilise, et un garde apparaît ; avec `Parcours` vidé, l'exception se reproduit, la caméra reste inactive et aucun garde n'apparaît. Les changements audio dans `CameraSurveillance.cs`, `CaptureGarde.cs` et `Immobilisation.cs` ne sont pas en cause : ils n'ont donc pas été annulés.
+- **À valider par l'équipe :** une partie à deux fenêtres pour confirmer.
+
+---
+
+## 2026-11-28 — Musiques du menu et de fin de partie (conseils et extraits de code)
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5.
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** faire jouer en boucle `Upbeat-menu.ogg` dans le menu principal et `PartyTonight-fin.ogg` à la fin de la partie ; `develop`.
+- **Nature de l'aide :** extraits de code pour `Jeu/scripts/Audio/GestionnaireAudio.cs` (deux lecteurs de plus, menu au chargement de la scène, fin après le son de victoire) et instructions pour l'éditeur (boucle à l'importation, nœuds `AudioStreamPlayer`) ; le code est écrit dans le projet par A. Bondar.
+- **Fichiers modifiés :** aucun fichier du jeu ; cette entrée du journal.
+- **Vérification :** aucune pour l'instant (code donné dans la conversation).
+- **À valider par l'équipe :** compiler après l'intégration ; écouter l'enchaînement menu → partie → fin → retour au menu.
+
+---
+
+## 2026-11-28 — Branche et commit de l'intégration audio
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5 ; Git, Godot 4.7.2 .NET (sans interface).
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** créer `feature/implementation-audio` à partir de `develop` et y valider le travail audio.
+- **Nature de l'aide :** gestion de version (branche, commit).
+- **Fichiers :** le commit contient les fichiers décrits dans les entrées audio précédentes (scripts, scènes, `default_bus_layout.tres`, sons de `Jeu/audio/` et leurs `.import`). Laissés hors du commit : les fichiers `.mov` de `Jeu/audio/music/` (sources non utilisées par le jeu) et `Jeu/scenes/Gardes/arbre_animation_garde.tres` (seulement réordonné par Godot).
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur ; importation sans interface sans erreur. L'UID de `CauseImmobilisation.cs.uid`, signalé plus tôt comme invalide, est en fait valide : Godot l'a régénéré à l'identique ; l'erreur venait de son cache.
+- **À valider par l'équipe :** une partie à deux fenêtres avant la demande de fusion.
