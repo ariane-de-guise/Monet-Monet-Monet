@@ -28,6 +28,9 @@ public partial class Inventaire : Node, IInventaire
 	/// <summary> Émis chez tous les peers, une fois l'œuvre replacée dans le musée. </summary>
 	[Signal] public delegate void OeuvreRetireeEventHandler(Node oeuvre);
 
+	/// <summary> Émis chez tous les peers quand des œuvres sont mises à l'abri dans la zone de sortie. </summary>
+	[Signal] public delegate void OeuvresDeposeesEventHandler();
+
 	/// <param name="index"> Index dans <see cref="Oeuvres"/>, ou <see cref="AucuneSelection"/>. </param>
 	[Signal] public delegate void SelectionChangeEventHandler(int index);
 
@@ -102,8 +105,11 @@ public partial class Inventaire : Node, IInventaire
 	/// <summary> Appelé chez tous les peers une fois le dépôt validé par l'hôte (<see cref="Partie"/>). </summary>
 	public void Deposer()
 	{
+		bool aDesOeuvres = _oeuvres.Count > 0;
 		_oeuvresDeposees.AddRange(_oeuvres);
 		Vider();
+		if (aDesOeuvres)
+			EmitSignal(SignalName.OeuvresDeposees);
 	}
 
 	public void Vider()

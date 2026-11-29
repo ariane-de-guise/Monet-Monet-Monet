@@ -169,7 +169,7 @@ public partial class Joueur : CharacterBody3D
 		Velocity = new Vector3(Velocity.X, VitesseSaut, Velocity.Z);
 	}
 
-	private void SurImmobilisationDebutee(double duree)
+	private void SurImmobilisationDebutee(double duree, CauseImmobilisation cause)
 	{
 		Entrees.Suspendues = true;
 		Velocity = new Vector3(0.0f, Velocity.Y, 0.0f);

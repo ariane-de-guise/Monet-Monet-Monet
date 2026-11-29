@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://b0uyc7il8dm0s"]
+
+[ext_resource type="Script" uid="uid://cmuh1td4yn3bs" path="res://scripts/Audio/GestionnaireAudio.cs" id="1_4eir7"]
+[ext_resource type="AudioStream" uid="uid://dfu2qdin84bot" path="res://audio/music/game_song.ogg" id="2_po2vb"]
+[ext_resource type="AudioStream" uid="uid://dip7nyxpdpnl0" path="res://audio/environment/camera_detection.wav" id="3_c60rg"]
+[ext_resource type="AudioStream" uid="uid://bv22te42ya6e4" path="res://audio/environment/guard_alarm.wav" id="4_4eir7"]
+[ext_resource type="AudioStream" uid="uid://dwmwo77vxc4fi" path="res://audio/environment/success.wav" id="5_nbvrm"]
+[ext_resource type="AudioStream" uid="uid://8kp77vshec1r" path="res://audio/sfx/get_hit.wav" id="6_y3cs2"]
+[ext_resource type="AudioStream" uid="uid://d0pmgjm6vnw4b" path="res://audio/music/Upbeat-menu.ogg" id="7_xpfur"]
+[ext_resource type="AudioStream" uid="uid://cx6r1x6e2t0ux" path="res://audio/music/PartyTonight-fin.ogg" id="8_vtlir"]
+[ext_resource type="AudioStream" uid="uid://b2srvarq2supc" path="res://audio/environment/timer_alarm.wav" id="9_alarme"]
+
+[node name="GestionnaireAudio" type="Node" unique_id=2088833282 node_paths=PackedStringArray("Musique", "MusiqueMenu", "MusiqueFin", "DetectionCamera", "AlarmeGarde", "AlarmeMinuterie", "Succes", "Coup")]
+script = ExtResource("1_4eir7")
+Musique = NodePath("Musique")
+MusiqueMenu = NodePath("MusiqueMenu")
+MusiqueFin = NodePath("MusiqueFin")
+DetectionCamera = NodePath("DetectionCamera")
+AlarmeGarde = NodePath("AlarmeGarde")
+AlarmeMinuterie = NodePath("AlarmeMinuterie")
+Succes = NodePath("Succes")
+Coup = NodePath("Coup")
+
+[node name="Musique" type="AudioStreamPlayer" parent="." unique_id=731258405]
+stream = ExtResource("2_po2vb")
+volume_db = 10.5
+bus = &"Musique"
+
+[node name="DetectionCamera" type="AudioStreamPlayer" parent="." unique_id=1944949124]
+stream = ExtResource("3_c60rg")
+volume_db = 8.5
+bus = &"Effets"
+
+[node name="AlarmeGarde" type="AudioStreamPlayer" parent="." unique_id=792348045]
+stream = ExtResource("4_4eir7")
+volume_db = 18.0
+bus = &"Effets"
+
+[node name="Succes" type="AudioStreamPlayer" parent="." unique_id=326312598]
+stream = ExtResource("5_nbvrm")
+volume_db = 11.5
+bus = &"Effets"
+
+[node name="Coup" type="AudioStreamPlayer" parent="." unique_id=313996174]
+stream = ExtResource("6_y3cs2")
+volume_db = 4.5
+bus = &"Effets"
+
+[node name="MusiqueMenu" type="AudioStreamPlayer" parent="." unique_id=1032183074]
+stream = ExtResource("7_xpfur")
+volume_db = 12.5
+bus = &"Musique"
+
+[node name="MusiqueFin" type="AudioStreamPlayer" parent="." unique_id=148835860]
+stream = ExtResource("8_vtlir")
+volume_db = 9.5
+bus = &"Musique"
+
+[node name="AlarmeMinuterie" type="AudioStreamPlayer" parent="." unique_id=1084255499]
+stream = ExtResource("9_alarme")
+volume_db = -2.0
+bus = &"Effets"

@@ -1417,3 +1417,211 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
   - `README.md` : description des composants des gardes.
 - **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Test temporaire (supprimé ensuite) à deux instances sur la vraie scène, lancé 3 fois : 24 vérifications réussies côté hôte et 4 côté client à chaque essai, aucune erreur dans les journaux. Vérifié en plus : deux gardes qui marchent l'un vers l'autre sur une même ligne se contournent (0,78 m entre leurs centres au plus près) et vont jusqu'au bout (7,2 m chacun) ; un changement d'état pendant un fondu affiche la nouvelle animation à l'image suivante. Les vérifications précédentes (patrouille, poursuite, capture, animations, course limitée à 45 lbs, réplication) passent toujours.
 - **À valider par l'équipe :** une partie à deux fenêtres ; l'allure du croisement de deux gardes dans les passages étroits (portes).
+
+---
+
+## 2026-11-27 — Plan d'intégration de l'audio (conseils seulement)
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5.
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** proposer comment brancher les sons de `Jeu/audio/` (musique, détection par caméra, alarme des gardes, victoire, coups, pas, prise et dépôt d'œuvre) avec un gestionnaire audio centralisé qui écoute les signaux des systèmes de jeu ; `develop`.
+- **Nature de l'aide :** revue du code existant et plan d'implémentation (nœuds, signaux à écouter, petits ajouts de signaux), sans modifier le code.
+- **Fichiers modifiés :** aucun fichier du jeu ; seulement cette entrée du journal.
+- **Vérification :** aucune (pas de code produit) ; le plan s'appuie sur la lecture de `Partie.cs`, `Garde.cs`, `Immobilisation.cs`, `Interaction.cs`, `Inventaire.cs`, `AnimationsVoleur.cs`, `CameraSurveillance.cs`, `CaptureGarde.cs` et des scènes `scene_principale.tscn` et `joueur.tscn`.
+- **À valider par l'équipe :** le choix des sons globaux ou positionnels ; l'ajout d'une cause à l'immobilisation (nécessaire pour distinguer caméra et coup) ; le son `timer_alarm.wav`, qui n'a pas encore d'usage.
+
+---
+
+## 2026-11-27 — Extraits de code pour l'intégration de l'audio (suite)
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5.
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** suite de l'entrée précédente : extraits de code proposés pour la cause d'immobilisation (`CauseImmobilisation`, `Immobilisation.cs` et ses appelants), le signal `EtatAfficheChange` d'`AnimationsVoleur`, le signal `OeuvresDeposees` d'`Inventaire`, et deux nouveaux scripts, `GestionnaireAudio` (sons globaux, musique) et `SonsVoleur` (sons positionnels) ; `develop`.
+- **Nature de l'aide :** code généré par Claude, donné dans la conversation, puis copié dans le projet par A. Bondar ; instructions pas à pas pour créer les nœuds audio dans l'éditeur Godot.
+- **Fichiers créés ou modifiés (code fourni par Claude) :**
+  - `Jeu/scripts/Joueur/CauseImmobilisation.cs` (nouveau) : énumération de l'origine d'une immobilisation (poussée, caméra, garde).
+  - `Jeu/scripts/Joueur/Immobilisation.cs` : le signal `Debutee`, `ImmobiliserPourTous`, `Immobiliser` et le RPC transmettent la cause.
+  - `Jeu/scripts/Camera/CameraSurveillance.cs`, `Jeu/scripts/Gardes/CaptureGarde.cs`, `Jeu/scripts/Joueur/Interaction.cs` : passent leur cause à `ImmobiliserPourTous`.
+  - `Jeu/scripts/Joueur/Joueur.cs`, `Jeu/scripts/Interface/IndicateurImmobilisation.cs` : signature des écouteurs de `Debutee` mise à jour.
+  - `Jeu/scripts/Joueur/AnimationsVoleur.cs` : signal `EtatAfficheChange`, émis chez les deux joueurs (sons de pas).
+  - `Jeu/scripts/Inventaire/Inventaire.cs` : signal `OeuvresDeposees`, émis au dépôt dans la zone de sortie.
+  - `Jeu/scripts/Audio/GestionnaireAudio.cs` (nouveau) : gestionnaire audio centralisé (musique, détection par caméra, alarme des gardes, victoire, coup reçu).
+  - `Jeu/scripts/Audio/SonsVoleur.cs` (nouveau) : sons positionnels du voleur (pas, coup de poing, prise et dépôt d'œuvre).
+- **Fichiers créés dans l'éditeur par A. Bondar, selon les instructions :** `Jeu/scenes/GestionnaireAudio.tscn`, les nœuds `SonsVoleur` de `Jeu/scenes/Joueur/joueur.tscn`, l'instance du gestionnaire dans `Jeu/scenes/scene_principale.tscn`, `Jeu/default_bus_layout.tres` (bus `Musique` et `Effets`), réglages d'importation de `game_song.ogg` et `steps.wav` (boucle).
+- **Vérification :** `dotnet build` réussi après l'intégration ; essais dans Godot en cours.
+- **À valider par l'équipe :** une partie à deux fenêtres pour entendre chaque son ; vérifier que les pas s'arrêtent quand le voleur est figé (`NotificationDisabled`) ; régler la portée des sons 3D.
+
+---
+
+## 2026-11-27 — Aide au dépannage de l'intégration audio
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5.
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** diagnostiquer les erreurs de Godot pendant l'intégration de l'audio ; `develop`.
+- **Nature de l'aide :** diagnostic et explications ; A. Bondar a appliqué les corrections lui-même.
+- **Problèmes trouvés :**
+  - `CauseImmobilisation` créé sans l'extension `.cs`, donc ignoré par la compilation.
+  - Scripts « not compiling » à l'ouverture de Godot : l'assembly C# n'était pas encore compilée.
+  - `Unrecognized UID` : le fichier `CauseImmobilisation.cs.uid` contenait un UID invalide ; le supprimer pour que Godot le régénère.
+  - La scène principale, enregistrée pendant que le C# ne compilait pas, a perdu la propriété `Parcours` d'`ApparitionGardes` (aucun garde ne pouvait apparaître) ; la ligne d'origine a été remise dans `scene_principale.tscn`.
+- **Fichiers modifiés :** `Jeu/scenes/scene_principale.tscn` (ligne `Parcours` restaurée par A. Bondar).
+- **Vérification :** lecture du `git diff` des scènes ; `dotnet build` réussi.
+- **À valider par l'équipe :** le comportement des caméras de surveillance après la restauration de `Parcours` ; relire le `git diff` de `Jeu/scenes/Gardes/arbre_animation_garde.tres`, réenregistré par Godot, avant de le valider.
+
+---
+
+## 2026-11-28 — Diagnostic des caméras de surveillance inactives
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5 ; Godot 4.7.2 .NET (sans interface).
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** les caméras ne réagissaient plus depuis l'intégration de l'audio ; trouver la cause ; `develop`.
+- **Nature de l'aide :** diagnostic par un test automatisé temporaire (script et scène dans `Jeu/scripts/TestTemp/`, supprimés ensuite).
+- **Cause trouvée :** la propriété `Parcours` d'`ApparitionGardes`, perdue quand la scène principale a été enregistrée pendant que le C# ne compilait pas. Avec `Parcours` vide, `ApparitionGardes.Creer` lève une `DivideByZeroException` au départ de la partie. Les abonnés C# d'un signal sont appelés à la suite : l'exception empêche les caméras, abonnées après, de recevoir `PartieDemarree` (pas de rayon rouge, détection désactivée, aucun garde).
+- **Fichiers modifiés :** aucun fichier du jeu (la ligne `Parcours` avait déjà été restaurée par A. Bondar) ; cette entrée du journal.
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Test sans interface sur la vraie scène : avec `Parcours` restauré, la caméra détecte le voleur placé dans son cône et l'immobilise, et un garde apparaît ; avec `Parcours` vidé, l'exception se reproduit, la caméra reste inactive et aucun garde n'apparaît. Les changements audio dans `CameraSurveillance.cs`, `CaptureGarde.cs` et `Immobilisation.cs` ne sont pas en cause : ils n'ont donc pas été annulés.
+- **À valider par l'équipe :** une partie à deux fenêtres pour confirmer.
+
+---
+
+## 2026-11-28 — Musiques du menu et de fin de partie (conseils et extraits de code)
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5.
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** faire jouer en boucle `Upbeat-menu.ogg` dans le menu principal et `PartyTonight-fin.ogg` à la fin de la partie ; `develop`.
+- **Nature de l'aide :** extraits de code pour `Jeu/scripts/Audio/GestionnaireAudio.cs` (deux lecteurs de plus, menu au chargement de la scène, fin après le son de victoire) et instructions pour l'éditeur (boucle à l'importation, nœuds `AudioStreamPlayer`) ; le code est écrit dans le projet par A. Bondar.
+- **Fichiers modifiés :** aucun fichier du jeu ; cette entrée du journal.
+- **Vérification :** aucune pour l'instant (code donné dans la conversation).
+- **À valider par l'équipe :** compiler après l'intégration ; écouter l'enchaînement menu → partie → fin → retour au menu.
+
+---
+
+## 2026-11-28 — Branche et commit de l'intégration audio
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5 ; Git, Godot 4.7.2 .NET (sans interface).
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** créer `feature/implementation-audio` à partir de `develop` et y valider le travail audio.
+- **Nature de l'aide :** gestion de version (branche, commit).
+- **Fichiers :** le commit contient les fichiers décrits dans les entrées audio précédentes (scripts, scènes, `default_bus_layout.tres`, sons de `Jeu/audio/` et leurs `.import`). Laissés hors du commit : les fichiers `.mov` de `Jeu/audio/music/` (sources non utilisées par le jeu) et `Jeu/scenes/Gardes/arbre_animation_garde.tres` (seulement réordonné par Godot).
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur ; importation sans interface sans erreur. L'UID de `CauseImmobilisation.cs.uid`, signalé plus tôt comme invalide, est en fait valide : Godot l'a régénéré à l'identique ; l'erreur venait de son cache.
+- **À valider par l'équipe :** une partie à deux fenêtres avant la demande de fusion.
+
+---
+
+## 2026-11-28 — Demande de fusion de l'intégration audio (#40)
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5 ; GitHub CLI.
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** ouvrir la demande de fusion #62 de `feature/implementation-audio` vers `develop`, liée à l'issue #40.
+- **Nature de l'aide :** rédaction de la description de la demande de fusion.
+- **Fichiers modifiés :** cette entrée du journal.
+- **Vérification :** critères de l'issue #40 comparés au travail fait.
+- **À valider par l'équipe :** l'alarme de fin de minuterie et le son de sortie réussie, qui manquent encore pour fermer #40.
+
+---
+
+## 2026-11-28 — Son de sortie réussie et alarme de fin de minuterie (#40)
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5 ; Godot 4.7.2 .NET (sans interface).
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** jouer `success` quand le voleur local sort du musée (et non plus à la victoire) ; faire jouer `timer_alarm.wav` en boucle pendant les 10 dernières secondes de la minuterie ; `feature/implementation-audio` (demande de fusion #62).
+- **Nature de l'aide :** code généré, modifié directement dans le projet à la demande d'A. Bondar.
+- **Fichiers modifiés :**
+  - `Jeu/scripts/Audio/GestionnaireAudio.cs` : écoute `Partie.JoueurLocalSorti` (son de sortie, arrêt de l'alarme) et `Partie.SecondesRestantesChangees` (alarme à partir de `SecondesAlarmeMinuterie`, propriété exportée, 10 s par défaut) ; à la fin de la partie, la musique de fin attend la fin du son de sortie s'il joue encore.
+  - `Jeu/scenes/Audio/GestionnaireAudio.tscn` : lecteur `AlarmeMinuterie` (bus `Effets`). La boucle de `timer_alarm.wav` était déjà réglée à l'importation.
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Test temporaire sans interface sur la vraie scène (supprimé ensuite) : musique du menu au chargement ; musique de partie au départ ; pas d'alarme à 12 s, alarme à 10 s ; à la sortie, `success` joue et l'alarme s'arrête ; à la fin, la musique de fin attend la fin de `success` puis démarre.
+- **À valider par l'équipe :** une partie à deux fenêtres ; le volume de l'alarme par rapport à la musique.
+
+---
+
+## 2026-11-28 — Volume des bus, poussée et mise à jour de la demande de fusion #62
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5 ; Git, GitHub CLI.
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** expliquer comment baisser le volume de la musique par son bus ; valider le réglage, pousser `feature/implementation-audio` et mettre à jour la demande de fusion #62 (elle ferme maintenant #40).
+- **Nature de l'aide :** explications, gestion de version, description de la demande de fusion.
+- **Fichiers modifiés :** `Jeu/default_bus_layout.tres` (volumes réglés par A. Bondar dans l'éditeur : `Musique` à environ −14 dB, `Effets` à environ −3 dB) ; `Jeu/scenes/Audio/GestionnaireAudio.tscn` (`unique_id` ajouté par Godot) ; cette entrée du journal. Le reformatage de `arbre_animation_garde.tres` par Godot a été annulé.
+- **Vérification :** relecture du `git diff`.
+- **À valider par l'équipe :** l'équilibre des volumes pendant une partie à deux fenêtres.
+
+---
+
+## 2026-11-28 — Sons des cinématiques (corde, prison, victoire) et équilibrage des volumes (#40)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; FFmpeg 9.0.2 ; Godot 4.7.2 .NET (sans interface).
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** intégrer trois enregistrements d'A. De Guise (`corde`, `prison`, `win`) aux cinématiques et équilibrer les volumes de la musique et des effets ; `feature/implementation-audio`.
+- **Nature de l'aide :** traitement audio (découpe des silences, filtre passe-haut à 80 Hz, réduction du bruit de fond, fondus, normalisation à −18 LUFS, crête ≤ −1 dBFS) et modification directe des scènes.
+- **Fichiers modifiés :**
+  - `Jeu/audio/cinematiques/` : `corde.ogg`, `prison.ogg`, `victoire.ogg`. Dans `prison.ogg`, le « haha loser » est baissé de 9 dB sous le bruit de la prison qui tombe, et le silence entre les deux est raccourci à 0,6 s.
+  - `cinematique_corde.tscn` : lecteur 3D `Accroche/Son`, lancé par la chronologie au début de la descente et de la remontée (l'adversaire l'entend selon la distance).
+  - `cinematique_echec.tscn` : lecteur `Son`, lancé à 2,6 s, quand les barreaux commencent à tomber.
+  - `cinematique_victoire.tscn` : lecteur `Son`, lancé au début de l'entrée (étoile).
+  - Volumes : mesurés en LUFS, puis compensés par le `volume_db` de chaque lecteur (`GestionnaireAudio.tscn`, `joueur.tscn`) ; cibles : effets −18 LUFS, musique −21 LUFS, pas −24 LUFS (boucle), sans dépasser −1 dBFS en crête. Les bus `Musique` et `Effets` reviennent à 0 dB et servent de réglage global ; un limiteur (plafond −1 dB) sur `Master` évite la saturation quand plusieurs sons se superposent.
+- **Vérification :** `dotnet build` : 0 erreur ; importation sans interface ; test temporaire (supprimé) : chaque son se lance au bon moment de sa chronologie, sur le bus `Effets`.
+- **À valider par l'équipe :** l'équilibre à l'écoute pendant une partie à deux fenêtres ; le coup de poing et le dépôt d'œuvre restent un peu plus bas (crêtes déjà proches de 0 dBFS).
+
+---
+
+## 2026-11-28 — Sons de ramassage, de dépôt, de vente et de frappe ; musique de fin après le son de fin (#40)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; FFmpeg 9.0.2 ; Godot 4.7.2 .NET (sans interface).
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** remplacer les sons du voleur par quatre enregistrements d'A. De Guise et lancer la musique de fin seulement après le son de victoire, de défaite ou de prison ; `feature/implementation-audio`.
+- **Nature de l'aide :** traitement audio (même chaîne que l'entrée précédente, −18 LUFS) et code généré, modifié directement dans le projet.
+- **Fichiers modifiés :**
+  - `Jeu/audio/sfx/` : `ramasse.ogg` (œuvre ramassée), `depot.ogg` (œuvre retirée de l'inventaire), `vente.ogg` (inventaire vidé sur la case verte), `frappe.ogg` (coup de poing qui touche). `Jeu/audio/cinematiques/haha.ogg` : le rire seul, tiré de `prison.ogg` au même niveau.
+  - `joueur.tscn`, `SonsVoleur.cs` : nouveaux flux ; nouveau lecteur `VenteOeuvres`, joué par `OeuvresDeposees` (auparavant le même son que le dépôt).
+  - `CinematiqueVictoire.cs` et sa scène : `SonVictoire` ou `SonDefaite` (le rire, sans la prison) selon le résultat ; le voleur sorti qui perd au butin entend le rire. Signal `SonTermine`.
+  - `CinematiqueEchec.cs` et sa scène : signal `SonTermine` à la fin du son de prison.
+  - `ControleurCinematiques.cs` : signal `SonFinTermine`, relayé depuis la cinématique de fin, ou émis tout de suite si aucune ne joue.
+  - `GestionnaireAudio.cs`, `scene_principale.tscn` : la musique de fin démarre sur `SonFinTermine` (et attend toujours la fin du son de sortie).
+- **Vérification :** `dotnet build` : 0 erreur ; test temporaire sans interface (supprimé) : signaux `SonTermine` des deux cinématiques, flux et volumes des lecteurs du voleur, musique de fin lancée tout de suite quand aucune cinématique de fin ne joue.
+- **À valider par l'équipe :** l'écoute en partie ; `punch.wav`, `take_object.wav` et `place_object.wav` ne sont plus utilisés et peuvent être supprimés.
+
+---
+
+## 2026-11-28 — Deuxième partie du son de frappe en chuchotement (#40)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; FFmpeg 9.0.2.
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** rendre la deuxième partie de `frappe.ogg` moins forte, comme un chuchotement ; `feature/implementation-audio`.
+- **Nature de l'aide :** traitement audio : deuxième partie baissée de 10 dB et allégée de ses graves (passe-haut à 350 Hz), soit environ 14 dB sous la première ; la première partie ne change pas.
+- **Fichiers modifiés :** `Jeu/audio/sfx/frappe.ogg` ; cette entrée du journal.
+- **Vérification :** enveloppe de volume mesurée ; importation sans interface sans erreur.
+- **À valider par l'équipe :** l'écoute en partie.
+
+---
+
+## 2026-11-28 — « Tiens-toi » de nouveau compréhensible dans le son de frappe (#40)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; FFmpeg 9.0.2.
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** la deuxième partie de `frappe.ogg` (« tiens-toi ») n'était pas compréhensible ; `feature/implementation-audio`.
+- **Nature de l'aide :** traitement audio. La découpe précédente coupait la fin du « toi » et le passe-haut à 350 Hz enlevait le corps de la voix. Nouvelle découpe jusqu'à la fin du mot, sans passe-haut ; la voix est seulement baissée d'environ 7 dB sous le coup.
+- **Fichiers modifiés :** `Jeu/audio/sfx/frappe.ogg` ; cette entrée du journal.
+- **Vérification :** enveloppe de volume mesurée (« tiens » et « toi » présents en entier) ; importation sans interface sans erreur.
+- **À valider par l'équipe :** l'écoute en partie.
+
+---
+
+## 2026-11-28 — Son de frappe : coup d'origine suivi de « tiens-toi » (#40)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; FFmpeg 9.0.2.
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** garder le son de coup qui existait déjà (`punch.wav`) et placer le « tiens-toi » d'A. De Guise juste après ; `feature/implementation-audio`.
+- **Nature de l'aide :** traitement audio : `punch.wav` sans ses 0,64 s de silence du début, crête à −1 dBFS ; « tiens-toi » 0,38 s après le coup, environ 2 dB sous lui. La première partie de l'enregistrement `frappe` n'est plus utilisée.
+- **Fichiers modifiés :** `Jeu/audio/sfx/frappe.ogg` ; cette entrée du journal. `punch.wav` reste la source du coup : il ne faut plus le supprimer.
+- **Vérification :** enveloppe de volume mesurée ; importation sans interface sans erreur.
+- **À valider par l'équipe :** l'écoute en partie.
+
+---
+
+## 2026-11-28 — Claque plus forte dans le son de frappe (#40)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; FFmpeg 9.0.2.
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** rendre le coup (`punch.wav`) plus fort que le « tiens-toi » ; `feature/implementation-audio`.
+- **Nature de l'aide :** traitement audio : coup monté de 14 dB dans un limiteur (crête toujours à −1 dBFS), soit environ 6 dB de plus perçus ; le reste du silence du début est retiré (le coup part tout de suite). Le « tiens-toi » ne change pas.
+- **Fichiers modifiés :** `Jeu/audio/sfx/frappe.ogg` ; cette entrée du journal.
+- **Vérification :** enveloppe de volume mesurée ; importation sans interface sans erreur.
+- **À valider par l'équipe :** l'écoute en partie.

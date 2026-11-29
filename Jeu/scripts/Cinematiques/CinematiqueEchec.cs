@@ -10,10 +10,24 @@ public partial class CinematiqueEchec : CanvasLayer
 {
 	private static readonly StringName AnimationEchec = "echec";
 
+	/// <summary> Le son de la prison est terminé ; il dépasse la fin de la chronologie. </summary>
+	[Signal] public delegate void SonTermineEventHandler();
+
 	[ExportGroup("Composants")]
 	[Export] public AnimationPlayer Chronologie { get; set; } = null!;
 
-	public override void _Ready() => Hide();
+	/// <summary> Prison qui tombe, puis rire ; lancé par la chronologie quand les barreaux tombent. </summary>
+	[Export] public AudioStreamPlayer Son { get; set; } = null!;
+
+	public override void _Ready()
+	{
+		Hide();
+		Son.Finished += SurSonTermine;
+	}
+
+	public override void _ExitTree() => Son.Finished -= SurSonTermine;
+
+	private void SurSonTermine() => EmitSignal(SignalName.SonTermine);
 
 	public async Task Jouer()
 	{

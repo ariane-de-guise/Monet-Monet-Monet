@@ -18,6 +18,12 @@ using Godot;
 /// </summary>
 public partial class ControleurCinematiques : Node3D
 {
+	/// <summary>
+	/// Le son de la cinématique de fin (victoire, rire ou prison) est terminé, ou aucune cinématique
+	/// de fin ne joue : la musique de fin peut commencer.
+	/// </summary>
+	[Signal] public delegate void SonFinTermineEventHandler();
+
 	[Export] public Partie Partie { get; set; } = null!;
 
 	[ExportGroup("Cinématiques")]
@@ -35,6 +41,8 @@ public partial class ControleurCinematiques : Node3D
 		Partie.VoleurMisEnJeu += SurVoleurMisEnJeu;
 		Partie.VoleurSorti += SurVoleurSorti;
 		Partie.PartieTerminee += SurPartieTerminee;
+		Victoire.SonTermine += SurSonFinTermine;
+		Echec.SonTermine += SurSonFinTermine;
 	}
 
 	public override void _ExitTree()
@@ -42,6 +50,8 @@ public partial class ControleurCinematiques : Node3D
 		Partie.VoleurMisEnJeu -= SurVoleurMisEnJeu;
 		Partie.VoleurSorti -= SurVoleurSorti;
 		Partie.PartieTerminee -= SurPartieTerminee;
+		Victoire.SonTermine -= SurSonFinTermine;
+		Echec.SonTermine -= SurSonFinTermine;
 		// L'autoload survit au retour au menu, qui recharge la scène.
 		GestionnaireJeu.Instance.Changer(EtatJeu.Jeu);
 	}
@@ -57,15 +67,19 @@ public partial class ControleurCinematiques : Node3D
 
 	private void SurPartieTerminee(ResultatPartie resultat, bool sorti, int valeurButin, string raison)
 	{
-		if (_voleurLocal == null)
-			return;
-
-		Joueur voleur = _voleurLocal;
-		if (sorti)
-			Enchainer(() => Victoire.Jouer(voleur.CreerDoublure(), voleur.InventaireJoueur?.Butin ?? [], valeurButin));
-		else if (resultat != ResultatPartie.Victoire)
+		Joueur? voleur = _voleurLocal;
+		if (voleur != null && sorti)
+		{
+			bool gagne = resultat != ResultatPartie.Defaite;
+			Enchainer(() => Victoire.Jouer(voleur.CreerDoublure(), voleur.InventaireJoueur?.Butin ?? [], valeurButin, gagne));
+		}
+		else if (voleur != null && resultat != ResultatPartie.Victoire)
 			Enchainer(Echec.Jouer);
+		else
+			SurSonFinTermine();
 	}
+
+	private void SurSonFinTermine() => EmitSignal(SignalName.SonFinTermine);
 
 	private void JouerCorde(Joueur voleur, SensCorde sens)
 	{

@@ -91,7 +91,7 @@ public partial class CameraSurveillance : Node3D
 			if (_delaisGrace.EstProtege(joueur))
 				continue;
 
-			if (joueur.Immobilisation.ImmobiliserPourTous(DureeImmobilisation))
+			if (joueur.Immobilisation.ImmobiliserPourTous(DureeImmobilisation, CauseImmobilisation.Camera))
 				_delaisGrace.Proteger(joueur, DureeImmobilisation + DelaiGrace);
 		}
 	}
