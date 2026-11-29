@@ -1589,3 +1589,15 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
 - **Fichiers modifiés :** `Jeu/audio/sfx/frappe.ogg` ; cette entrée du journal.
 - **Vérification :** enveloppe de volume mesurée ; importation sans interface sans erreur.
 - **À valider par l'équipe :** l'écoute en partie.
+
+---
+
+## 2026-11-28 — « Tiens-toi » de nouveau compréhensible dans le son de frappe (#40)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; FFmpeg 9.0.2.
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** la deuxième partie de `frappe.ogg` (« tiens-toi ») n'était pas compréhensible ; `feature/implementation-audio`.
+- **Nature de l'aide :** traitement audio. La découpe précédente coupait la fin du « toi » et le passe-haut à 350 Hz enlevait le corps de la voix. Nouvelle découpe jusqu'à la fin du mot, sans passe-haut ; la voix est seulement baissée d'environ 7 dB sous le coup.
+- **Fichiers modifiés :** `Jeu/audio/sfx/frappe.ogg` ; cette entrée du journal.
+- **Vérification :** enveloppe de volume mesurée (« tiens » et « toi » présents en entier) ; importation sans interface sans erreur.
+- **À valider par l'équipe :** l'écoute en partie.
