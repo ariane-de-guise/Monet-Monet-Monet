@@ -8,52 +8,45 @@ using Godot;
 /// </summary>
 public partial class CameraSurveillance : Node3D
 {
-	/// <summary> GDD p. 9 : un voleur détecté est immobilisé 5 secondes. </summary>
+	/// <summary> GDD p. 9 : un voleur détecté est immobilisé 5 secondes (s). </summary>
 	[Export] public double DureeImmobilisation { get; set; } = 5.0;
 
-	/// <summary> Temps laissé au voleur (en secondes), après son immobilisation, pour quitter le cône. </summary>
+	/// <summary> Temps laissé au voleur, après son immobilisation, pour quitter le cône (s). </summary>
 	[Export] public double DelaiGrace { get; set; } = 2.0;
 
+	/// <summary> Angle maximal de chaque côté de la position de départ (degrés). </summary>
+	[ExportGroup("Mouvement")]
+	[Export] public float AngleBalayage { get; set; } = 60.0f;
+
+	/// <summary> Vitesse de rotation de la tête (degrés/s). </summary>
+	[Export] public float VitesseBalayage { get; set; } = 35.0f;
+
 	[ExportGroup("Composants")]
+	[Export] public Partie Partie { get; set; } = null!;
 	[Export] public Area3D ZoneDetection { get; set; } = null!;
 	[Export] public Node3D TeteMobile { get; set; } = null!;
 	[Export] public MeshInstance3D RayonRouge { get; set; } = null!;
 	[Export] public Timer MinuterieAleatoire { get; set; } = null!;
 
-	[ExportGroup("Mouvement")]
-	/// <summary> Angle maximal, en degrés, de chaque côté de la position de départ. </summary>
-	[Export] public float AngleBalayage { get; set; } = 60.0f;
-	/// <summary> En degrés par seconde. </summary>
-	[Export] public float VitesseBalayage { get; set; } = 35.0f;
-
 	private readonly RandomNumberGenerator _generateurAleatoire = new();
-	private Partie _partie = null!;
-	private ModeCameras _mode;
-	private bool _partieCommencee;
-	private float _directionBalayage = 1.0f;
-	private float _angleAleatoireCible;
 
 	/// <summary> Hôte : voleurs détectés récemment, ignorés le temps de quitter le cône. </summary>
 	private readonly DelaisGrace _delaisGrace = new();
+	private ModeCameras _mode;
+	private float _directionBalayage = 1.0f;
+	private float _angleAleatoireCible;
 
 	public override void _Ready()
 	{
 		MinuterieAleatoire.Timeout += ChoisirNouvelAngleAleatoire;
-
-		_partie = GetNode<Partie>("%Partie");
-		_partie.PartieDemarree += SurPartieDemarree;
+		Partie.PartieDemarree += SurPartieDemarree;
 	}
 
-	public override void _ExitTree()
-	{
-		MinuterieAleatoire.Timeout -= ChoisirNouvelAngleAleatoire;
-
-		_partie.PartieDemarree -= SurPartieDemarree;
-	}
+	public override void _ExitTree() => Partie.PartieDemarree -= SurPartieDemarree;
 
 	public override void _Process(double delta)
 	{
-		if (!_partieCommencee)
+		if (Partie.Etat != EtatPartie.EnCours)
 			return;
 
 		// Comme le pattern State du cours 3 : un comportement par mode.
@@ -74,10 +67,27 @@ public partial class CameraSurveillance : Node3D
 		}
 	}
 
+	/// <summary> L'hôte valide les détections et les applique chez les deux joueurs. </summary>
+	public override void _PhysicsProcess(double delta)
+	{
+		if (Partie.Etat != EtatPartie.EnCours || !Multiplayer.IsServer())
+			return;
+
+		foreach (Node3D corps in ZoneDetection.GetOverlappingBodies())
+		{
+			if (corps is not Joueur joueur || !joueur.EstEnJeu || joueur.Immobilisation.EstActive)
+				continue;
+			if (_delaisGrace.EstProtege(joueur))
+				continue;
+
+			if (joueur.Immobilisation.ImmobiliserPourTous(DureeImmobilisation, CauseImmobilisation.Camera))
+				_delaisGrace.Proteger(joueur, DureeImmobilisation + DelaiGrace);
+		}
+	}
+
 	private void SurPartieDemarree(ParametresDifficulte parametres)
 	{
 		_mode = parametres.ModeCameras;
-		_partieCommencee = true;
 		ZoneDetection.Monitoring = true;
 		RayonRouge.Show();
 
@@ -85,26 +95,8 @@ public partial class CameraSurveillance : Node3D
 		{
 			// Même graine chez les deux joueurs : les caméras visent les mêmes angles que chez l'hôte,
 			// qui valide les détections.
-			_generateurAleatoire.Seed = _partie.GraineAleatoire + (ulong)GetIndex();
+			_generateurAleatoire.Seed = Partie.GraineAleatoire + (ulong)GetIndex();
 			ChoisirNouvelAngleAleatoire();
-		}
-	}
-
-	// L'hôte valide les détections et les applique chez les deux joueurs.
-	public override void _PhysicsProcess(double delta)
-	{
-		if (!_partieCommencee || !Multiplayer.IsServer())
-			return;
-
-		foreach (Node3D corps in ZoneDetection.GetOverlappingBodies())
-		{
-			if (corps is not Joueur { EstEnJeu: true } joueur || joueur.Immobilisation.EstActive)
-				continue;
-			if (_delaisGrace.EstProtege(joueur))
-				continue;
-
-			if (joueur.Immobilisation.ImmobiliserPourTous(DureeImmobilisation, CauseImmobilisation.Camera))
-				_delaisGrace.Proteger(joueur, DureeImmobilisation + DelaiGrace);
 		}
 	}
 

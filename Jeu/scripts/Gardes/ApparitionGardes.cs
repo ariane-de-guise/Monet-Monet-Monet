@@ -10,11 +10,15 @@ using Godot.Collections;
 /// </summary>
 public partial class ApparitionGardes : MultiplayerSpawner
 {
-	[Export] public Partie Partie { get; set; } = null!;
 	[Export] public PackedScene SceneGarde { get; set; } = null!;
 
-	/// <summary> Un nœud par parcours ; ses enfants Node3D sont les points de passage, dans l'ordre. </summary>
+	[ExportGroup("Composants")]
+	[Export] public Partie Partie { get; set; } = null!;
+
+	/// <summary> Un nœud par parcours ; ses enfants (des Marker3D posés au sol) sont les points de passage, dans l'ordre. </summary>
 	[Export] public Array<Node3D> Parcours { get; set; } = new();
+
+	private Node Conteneur => GetNode(SpawnPath);
 
 	public override void _Ready()
 	{
@@ -28,8 +32,6 @@ public partial class ApparitionGardes : MultiplayerSpawner
 		Partie.PartieTerminee -= SurPartieTerminee;
 	}
 
-	private Node Conteneur => GetNode(SpawnPath);
-
 	private void SurPartieDemarree(ParametresDifficulte parametres)
 	{
 		if (!Multiplayer.IsServer())
@@ -42,7 +44,7 @@ public partial class ApparitionGardes : MultiplayerSpawner
 	private void Creer(int numero, float multiplicateurVitesse)
 	{
 		Node3D[] points = PointsDuParcours(Parcours[numero % Parcours.Count]);
-		var garde = SceneGarde.Instantiate<Garde>();
+		Garde garde = SceneGarde.Instantiate<Garde>();
 		garde.Name = $"Garde{numero}";
 		// Placé avant l'ajout : la position de départ est envoyée avec l'apparition.
 		garde.Position = points[0].GlobalPosition;
@@ -56,13 +58,16 @@ public partial class ApparitionGardes : MultiplayerSpawner
 			return;
 
 		foreach (Node noeud in Conteneur.GetChildren())
-			(noeud as Garde)?.Arreter();
+		{
+			if (noeud is Garde garde)
+				garde.Arreter();
+		}
 	}
 
-	/// <summary> Points de passage du parcours : ses enfants Marker3D, posés au sol, dans l'ordre. </summary>
+	/// <summary> Points de passage du parcours : ses enfants (Marker3D posés au sol), dans l'ordre. </summary>
 	private static Node3D[] PointsDuParcours(Node3D parcours)
 	{
-		var points = new List<Node3D>();
+		List<Node3D> points = new();
 		foreach (Node enfant in parcours.GetChildren())
 		{
 			if (enfant is Node3D point)

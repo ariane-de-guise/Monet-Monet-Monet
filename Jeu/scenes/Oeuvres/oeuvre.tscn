@@ -27,7 +27,7 @@ height = 0.05
 radial_segments = 24
 rings = 0
 
-[node name="Oeuvre" type="Area3D" groups=["oeuvres"] node_paths=PackedStringArray("FormeInteraction", "FormeCorps", "Etiquette", "Proximite")]
+[node name="Oeuvre" type="Area3D" node_paths=PackedStringArray("FormeInteraction", "FormeCorps", "Etiquette", "Proximite")]
 collision_layer = 8
 collision_mask = 0
 monitoring = false

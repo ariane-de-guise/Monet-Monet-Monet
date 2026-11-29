@@ -52,5 +52,9 @@ public partial class CinematiqueCorde : Node3D
 	}
 
 	/// <summary> Appelée par la chronologie : la doublure prend la pose de cet état. </summary>
-	public void JouerPose(EtatJoueur pose) => _animationsDoublure?.SurEtatChange(pose);
+	public void JouerPose(EtatJoueur pose)
+	{
+		if (_animationsDoublure != null)
+			_animationsDoublure.SurEtatChange(pose);
+	}
 }

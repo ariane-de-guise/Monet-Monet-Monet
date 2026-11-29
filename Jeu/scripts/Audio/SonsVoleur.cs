@@ -1,22 +1,26 @@
 using Godot;
 
 /// <summary>
-/// Sons positionnels d'un voleur (pas, coup de poing, prise et dépôt d'œuvre, vente du butin à la
-/// case verte), entendus par les deux joueurs selon la distance. Il n'écoute que les signaux du
-/// voleur et de ses composants, émis chez les deux joueurs, et demande chaque son à
-/// <see cref="GestionnaireAudio"/> à la position du voleur (cours 6).
+/// Sons d'un voleur (cours 6). Il n'écoute que les signaux du voleur et de ses composants, émis chez les deux
+/// joueurs, et demande chaque son à <see cref="GestionnaireAudio"/> :
+/// <list type="bullet">
+/// <item>pas, coup de poing, prise et dépôt d'œuvre, vente du butin à la case verte : sons positionnels, à la
+/// position du voleur, entendus par les deux joueurs selon la distance ;</item>
+/// <item>détection par une caméra et coup reçu : sons non positionnels, que seul le joueur de ce voleur entend.</item>
+/// </list>
 /// </summary>
 public partial class SonsVoleur : Node3D
 {
-	/// <summary> Les pas s'accélèrent pendant la course. </summary>
-	[Export(PropertyHint.Range, "0.5,2,0.05")] public float TonPasCourse { get; set; } = 1.4f;
-
 	private const float TonPasMarche = 1.0f;
+
+	/// <summary> Les pas s'accélèrent pendant la course (1 = ton normal). </summary>
+	[Export] public float TonPasCourse { get; set; } = 1.4f;
 
 	[ExportGroup("Composants")]
 	[Export] public Joueur Joueur { get; set; } = null!;
 	[Export] public Interaction Interaction { get; set; } = null!;
 	[Export] public Inventaire Inventaire { get; set; } = null!;
+	[Export] public Immobilisation Immobilisation { get; set; } = null!;
 
 	/// <summary> Son positionnel local (cours 6) : les pas, en boucle, suivent le voleur. </summary>
 	[Export] public AudioStreamPlayer3D Pas { get; set; } = null!;
@@ -26,6 +30,8 @@ public partial class SonsVoleur : Node3D
 	[Export] public SignalSonore? PriseOeuvre { get; set; }
 	[Export] public SignalSonore? DepotOeuvre { get; set; }
 	[Export] public SignalSonore? VenteOeuvres { get; set; }
+	[Export] public SignalSonore? DetectionCamera { get; set; }
+	[Export] public SignalSonore? CoupRecu { get; set; }
 
 	private AnimationsVoleur? _animations;
 
@@ -35,6 +41,7 @@ public partial class SonsVoleur : Node3D
 		Inventaire.OeuvreAjoutee += SurOeuvreAjoutee;
 		Inventaire.OeuvreRetiree += SurOeuvreRetiree;
 		Inventaire.OeuvresDeposees += SurOeuvresDeposees;
+		Immobilisation.Debutee += SurImmobilisationDebutee;
 		// Joueur.Animations n'est trouvé que dans le _Ready du joueur, qui suit celui de ses enfants.
 		Joueur.Ready += BrancherAnimations;
 	}
@@ -45,6 +52,7 @@ public partial class SonsVoleur : Node3D
 		Inventaire.OeuvreAjoutee -= SurOeuvreAjoutee;
 		Inventaire.OeuvreRetiree -= SurOeuvreRetiree;
 		Inventaire.OeuvresDeposees -= SurOeuvresDeposees;
+		Immobilisation.Debutee -= SurImmobilisationDebutee;
 		Joueur.Ready -= BrancherAnimations;
 		if (_animations != null)
 			_animations.EtatAfficheChange -= SurEtatAfficheChange;
@@ -77,14 +85,37 @@ public partial class SonsVoleur : Node3D
 	}
 
 	/// <summary> Émis seulement quand l'hôte a validé le coup : le poing a bien touché. </summary>
-	private void SurJoueurPousse(Joueur victime) => Jouer(CoupDePoing);
+	private void SurJoueurPousse(Joueur victime) => JouerIci(CoupDePoing);
 
-	private void SurOeuvreAjoutee() => Jouer(PriseOeuvre);
+	private void SurOeuvreAjoutee() => JouerIci(PriseOeuvre);
 
-	private void SurOeuvreRetiree() => Jouer(DepotOeuvre);
+	private void SurOeuvreRetiree() => JouerIci(DepotOeuvre);
 
 	/// <summary> Inventaire vidé sur la case verte : le butin est vendu. </summary>
-	private void SurOeuvresDeposees() => Jouer(VenteOeuvres);
+	private void SurOeuvresDeposees() => JouerIci(VenteOeuvres);
 
-	private void Jouer(SignalSonore? signal) => GestionnaireAudio.Instance.JouerEffet(signal, GlobalPosition);
+	/// <summary> Seul le joueur de cet écran entend sa propre immobilisation (son non positionnel). </summary>
+	private void SurImmobilisationDebutee(double duree, CauseImmobilisation cause)
+	{
+		if (!Joueur.IsMultiplayerAuthority())
+			return;
+
+		switch (cause)
+		{
+			case CauseImmobilisation.Camera:
+				GestionnaireAudio.Instance.JouerEffet(DetectionCamera);
+				break;
+
+			case CauseImmobilisation.Poussee:
+				GestionnaireAudio.Instance.JouerEffet(CoupRecu);
+				break;
+
+			case CauseImmobilisation.Garde:
+				// L'alerte du garde (SonsGarde) a déjà prévenu le joueur.
+				break;
+		}
+	}
+
+	/// <summary> Son positionnel, à la position du voleur. </summary>
+	private void JouerIci(SignalSonore? signal) => GestionnaireAudio.Instance.JouerEffet(signal, GlobalPosition);
 }

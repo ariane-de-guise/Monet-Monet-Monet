@@ -64,6 +64,7 @@
 [ext_resource type="PackedScene" uid="uid://d38lxm4t5hk8b" path="res://assets/modeles/oeuvres/28_la_foret_silencieuse.glb" id="60_foret"]
 [ext_resource type="PackedScene" uid="uid://cu1abmj2rpdjl" path="res://assets/modeles/oeuvres/29_memoire_dun_ocean.glb" id="61_ocean"]
 [ext_resource type="Material" path="res://ressources/mini_carte/marqueur_sortie.tres" id="65_marqueur_sortie"]
+[ext_resource type="Script" path="res://scripts/Audio/SonsPartie.cs" id="66_sons_partie"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ciel"]
 
@@ -117,8 +118,9 @@ bg_color = Color(0.42, 0.31, 0.13, 1)
 [node name="Oeuvres" type="Node3D" parent="." unique_id=1921528183 groups=["navigation_musee"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 
-[node name="17_le_vase_du_dragon" parent="Oeuvres" unique_id=167825208 instance=ExtResource("28_oeuvre")]
+[node name="17_le_vase_du_dragon" parent="Oeuvres" unique_id=167825208 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.26964, 0, -6.956419)
+Partie = NodePath("../../Partie")
 Nom = "Le Vase du Dragon"
 ValeurMin = 110000
 ValeurMax = 330000
@@ -127,8 +129,9 @@ Poids = 14
 [node name="Modele" parent="Oeuvres/17_le_vase_du_dragon" unique_id=1218308066 instance=ExtResource("2_s2v6q")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
 
-[node name="10_danse_des_etoiles" parent="Oeuvres" unique_id=363213121 instance=ExtResource("28_oeuvre")]
+[node name="10_danse_des_etoiles" parent="Oeuvres" unique_id=363213121 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8950586, 2.136661, -7.5242367)
+Partie = NodePath("../../Partie")
 Nom = "Danse des étoiles"
 ValeurMin = 90000
 ValeurMax = 270000
@@ -137,8 +140,9 @@ Poids = 12
 [node name="Modele" parent="Oeuvres/10_danse_des_etoiles" unique_id=169767728 instance=ExtResource("3_b4dhn")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
 
-[node name="07_le_grand_chien_dor" parent="Oeuvres" unique_id=1922674168 instance=ExtResource("28_oeuvre")]
+[node name="07_le_grand_chien_dor" parent="Oeuvres" unique_id=1922674168 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.929488, 0, 6.6880274)
+Partie = NodePath("../../Partie")
 Nom = "Le Grand Chien d'Or"
 ValeurMin = 100000
 ValeurMax = 300000
@@ -147,8 +151,9 @@ Poids = 18
 [node name="Modele" parent="Oeuvres/07_le_grand_chien_dor" unique_id=1681188041 instance=ExtResource("4_xncx1")]
 transform = Transform3D(-2, 0, -1.7484555e-07, 0, 2, 0, 1.7484555e-07, 0, -2, 0, 0, 0)
 
-[node name="06_statue_du_chat_dor" parent="Oeuvres" unique_id=1950346042 instance=ExtResource("28_oeuvre")]
+[node name="06_statue_du_chat_dor" parent="Oeuvres" unique_id=1950346042 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.237465, 0, -3.078929)
+Partie = NodePath("../../Partie")
 Nom = "Statue du Chat d'Or"
 ValeurMin = 75000
 ValeurMax = 225000
@@ -157,8 +162,9 @@ Poids = 10
 [node name="Modele" parent="Oeuvres/06_statue_du_chat_dor" unique_id=1273282436 instance=ExtResource("5_yjooo")]
 transform = Transform3D(-1.09278474e-07, 0, -2.5, 0, 2.5, 0, 2.5, 0, -1.09278474e-07, 0, 0, 0)
 
-[node name="03_le_code_de_hammurabi" parent="Oeuvres" unique_id=1391721279 instance=ExtResource("28_oeuvre")]
+[node name="03_le_code_de_hammurabi" parent="Oeuvres" unique_id=1391721279 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25239903, -0.036262512, -18.358824)
+Partie = NodePath("../../Partie")
 Nom = "Le Code de Hammurabi"
 ValeurMin = 375000
 ValeurMax = 1125000
@@ -166,8 +172,9 @@ Poids = 40
 
 [node name="Modele" parent="Oeuvres/03_le_code_de_hammurabi" unique_id=1739929157 instance=ExtResource("6_funb5")]
 
-[node name="01_la_joconde" parent="Oeuvres" unique_id=1169015892 instance=ExtResource("28_oeuvre")]
+[node name="01_la_joconde" parent="Oeuvres" unique_id=1169015892 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.604273, 1.9266192, -16.641766)
+Partie = NodePath("../../Partie")
 Nom = "La Joconde"
 ValeurMin = 450000
 ValeurMax = 1350000
@@ -176,8 +183,9 @@ Poids = 20
 [node name="Modele" parent="Oeuvres/01_la_joconde" unique_id=584151041 instance=ExtResource("7_ebk1q")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
 
-[node name="01_statue_de_vol_au_vent" parent="Oeuvres" unique_id=8726303 instance=ExtResource("28_oeuvre")]
+[node name="01_statue_de_vol_au_vent" parent="Oeuvres" unique_id=8726303 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.090264, 0, -0.9214437)
+Partie = NodePath("../../Partie")
 Nom = "Grande statue de Vol-au-Vent"
 ValeurMin = 200000
 ValeurMax = 600000
@@ -186,8 +194,9 @@ Poids = 35
 [node name="Modele" parent="Oeuvres/01_statue_de_vol_au_vent" unique_id=294249636 instance=ExtResource("8_tssxy")]
 transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0)
 
-[node name="04_statue_de_vol_vent" parent="Oeuvres" unique_id=1824751488 instance=ExtResource("28_oeuvre")]
+[node name="04_statue_de_vol_vent" parent="Oeuvres" unique_id=1824751488 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4865327, 0, -3.62327)
+Partie = NodePath("../../Partie")
 Nom = "Statue de Vol-au-Vent"
 ValeurMin = 125000
 ValeurMax = 375000
@@ -196,8 +205,9 @@ Poids = 20
 [node name="Modele" parent="Oeuvres/04_statue_de_vol_vent" unique_id=81174189 instance=ExtResource("9_v2j4k")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
 
-[node name="05_le_petit_cheval_dor" parent="Oeuvres" unique_id=1454998415 instance=ExtResource("28_oeuvre")]
+[node name="05_le_petit_cheval_dor" parent="Oeuvres" unique_id=1454998415 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.3293, 0, -3.3571997)
+Partie = NodePath("../../Partie")
 Nom = "Le Petit Cheval d'Or"
 ValeurMin = 60000
 ValeurMax = 180000
@@ -206,8 +216,9 @@ Poids = 8
 [node name="Modele" parent="Oeuvres/05_le_petit_cheval_dor" unique_id=1571768210 instance=ExtResource("10_2oebd")]
 transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0)
 
-[node name="08_la_sourie_dor" parent="Oeuvres" unique_id=905870851 instance=ExtResource("28_oeuvre")]
+[node name="08_la_sourie_dor" parent="Oeuvres" unique_id=905870851 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.209595, 0, 1.5253264)
+Partie = NodePath("../../Partie")
 Nom = "La Sourie d'Or"
 ValeurMin = 40000
 ValeurMax = 120000
@@ -216,8 +227,9 @@ Poids = 4
 [node name="Modele" parent="Oeuvres/08_la_sourie_dor" unique_id=1095934705 instance=ExtResource("11_60f6v")]
 transform = Transform3D(-3.059797e-07, 0, -7, 0, 7, 0, 7, 0, -3.059797e-07, 0, 0, 0)
 
-[node name="09_le_serpent_dor" parent="Oeuvres" unique_id=707959891 instance=ExtResource("28_oeuvre")]
+[node name="09_le_serpent_dor" parent="Oeuvres" unique_id=707959891 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.877832, 0, 6.463087)
+Partie = NodePath("../../Partie")
 Nom = "Le Serpent d'Or"
 ValeurMin = 55000
 ValeurMax = 165000
@@ -226,8 +238,9 @@ Poids = 6
 [node name="Modele" parent="Oeuvres/09_le_serpent_dor" unique_id=992032402 instance=ExtResource("12_woptd")]
 transform = Transform3D(-1.6069691, 0, -1.9151111, 0, 2.5, 0, 1.9151111, 0, -1.6069691, 0, 0, 0)
 
-[node name="11_la_chambre_oubliee" parent="Oeuvres" unique_id=1636478888 instance=ExtResource("28_oeuvre")]
+[node name="11_la_chambre_oubliee" parent="Oeuvres" unique_id=1636478888 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8639507, 1.5131226, -16.631565)
+Partie = NodePath("../../Partie")
 Nom = "La Chambre oubliée"
 ValeurMin = 70000
 ValeurMax = 210000
@@ -235,8 +248,9 @@ Poids = 12
 
 [node name="Modele" parent="Oeuvres/11_la_chambre_oubliee" unique_id=1427969594 instance=ExtResource("13_cn4ug")]
 
-[node name="12_un_hiver_sans_fin" parent="Oeuvres" unique_id=50389738 instance=ExtResource("28_oeuvre")]
+[node name="12_un_hiver_sans_fin" parent="Oeuvres" unique_id=50389738 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4323425, 1.788143, -7.6208744)
+Partie = NodePath("../../Partie")
 Nom = "Un hiver sans fin"
 ValeurMin = 80000
 ValeurMax = 240000
@@ -245,8 +259,9 @@ Poids = 12
 [node name="Modele" parent="Oeuvres/12_un_hiver_sans_fin" unique_id=780951596 instance=ExtResource("14_28rlv")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
 
-[node name="13_horloge_du_temps" parent="Oeuvres" unique_id=977909812 instance=ExtResource("28_oeuvre")]
+[node name="13_horloge_du_temps" parent="Oeuvres" unique_id=977909812 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2465703, 0, -11.299925)
+Partie = NodePath("../../Partie")
 Nom = "Horloge du Temps"
 ValeurMin = 150000
 ValeurMax = 450000
@@ -255,8 +270,9 @@ Poids = 25
 [node name="Modele" parent="Oeuvres/13_horloge_du_temps" unique_id=1532770153 instance=ExtResource("15_xit53")]
 transform = Transform3D(-0.7500001, 0, 1.299038, 0, 1.5, 0, -1.299038, 0, -0.7500001, 0, 0, 0)
 
-[node name="14_la_couronne_des_rois" parent="Oeuvres" unique_id=1462173224 instance=ExtResource("28_oeuvre")]
+[node name="14_la_couronne_des_rois" parent="Oeuvres" unique_id=1462173224 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.32858, 0, -15.727489)
+Partie = NodePath("../../Partie")
 Nom = "La Couronne des Rois"
 ValeurMin = 225000
 ValeurMax = 675000
@@ -265,8 +281,9 @@ Poids = 10
 [node name="Modele" parent="Oeuvres/14_la_couronne_des_rois" unique_id=426052510 instance=ExtResource("16_msasa")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
 
-[node name="15_le_diamant_de_minuit" parent="Oeuvres" unique_id=1421918731 instance=ExtResource("28_oeuvre")]
+[node name="15_le_diamant_de_minuit" parent="Oeuvres" unique_id=1421918731 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.295314, 0, -6.8125515)
+Partie = NodePath("../../Partie")
 Nom = "Le Diamant de Minuit"
 ValeurMin = 250000
 ValeurMax = 750000
@@ -274,8 +291,9 @@ Poids = 2
 
 [node name="Modele" parent="Oeuvres/15_le_diamant_de_minuit" unique_id=1076104440 instance=ExtResource("17_d3u0a")]
 
-[node name="16_le_masque_du_pharaon" parent="Oeuvres" unique_id=1281421998 instance=ExtResource("28_oeuvre")]
+[node name="16_le_masque_du_pharaon" parent="Oeuvres" unique_id=1281421998 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45538, 0, -15.549873)
+Partie = NodePath("../../Partie")
 Nom = "Le Masque du Pharaon"
 ValeurMin = 175000
 ValeurMax = 525000
@@ -284,8 +302,9 @@ Poids = 15
 [node name="Modele" parent="Oeuvres/16_le_masque_du_pharaon" unique_id=1775636241 instance=ExtResource("18_370sr")]
 transform = Transform3D(-6.556708e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.556708e-08, 0, 0, 0)
 
-[node name="18_dent_de_megalodon_geante" parent="Oeuvres" unique_id=1410914027 instance=ExtResource("28_oeuvre")]
+[node name="18_dent_de_megalodon_geante" parent="Oeuvres" unique_id=1410914027 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.103424, 0, 4.9257317)
+Partie = NodePath("../../Partie")
 Nom = "Dent de Mégalodon géante"
 ValeurMin = 30000
 ValeurMax = 90000
@@ -294,8 +313,9 @@ Poids = 5
 [node name="Modele" parent="Oeuvres/18_dent_de_megalodon_geante" unique_id=1054386403 instance=ExtResource("19_k6p5t")]
 transform = Transform3D(2.1213202, 0, 2.1213202, 0, 3, 0, -2.1213202, 0, 2.1213202, 0, 0, 0)
 
-[node name="19_hache_en_pierre_ancienne" parent="Oeuvres" unique_id=595465988 instance=ExtResource("28_oeuvre")]
+[node name="19_hache_en_pierre_ancienne" parent="Oeuvres" unique_id=595465988 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5435214, 0, 7.4002724)
+Partie = NodePath("../../Partie")
 Nom = "Hache en pierre ancienne"
 ValeurMin = 20000
 ValeurMax = 60000
@@ -304,8 +324,9 @@ Poids = 6
 [node name="Modele" parent="Oeuvres/19_hache_en_pierre_ancienne" unique_id=1942427287 instance=ExtResource("20_3887e")]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 0, 0)
 
-[node name="21_empreinte_de_dinosaure_fossilisee" parent="Oeuvres" unique_id=1335803349 instance=ExtResource("28_oeuvre")]
+[node name="21_empreinte_de_dinosaure_fossilisee" parent="Oeuvres" unique_id=1335803349 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.494489, 1.4657986, 2.9745278)
+Partie = NodePath("../../Partie")
 Nom = "Empreinte de dinosaure fossilisée"
 ValeurMin = 45000
 ValeurMax = 135000
@@ -314,8 +335,9 @@ Poids = 30
 [node name="Modele" parent="Oeuvres/21_empreinte_de_dinosaure_fossilisee" unique_id=1808857550 instance=ExtResource("21_acppw")]
 transform = Transform3D(-1, 8.742278e-08, 0, -2.1359317e-09, -0.02443221, 0.9997015, 8.739668e-08, 0.9997015, 0.02443221, 0, 0, 0)
 
-[node name="22_la_defense_du_mammouth_royal" parent="Oeuvres" unique_id=358209339 instance=ExtResource("28_oeuvre")]
+[node name="22_la_defense_du_mammouth_royal" parent="Oeuvres" unique_id=358209339 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.804783, 0, 5.7502074)
+Partie = NodePath("../../Partie")
 Nom = "La Défense du Mammouth Royal"
 ValeurMin = 65000
 ValeurMax = 195000
@@ -324,8 +346,9 @@ Poids = 28
 [node name="Modele" parent="Oeuvres/22_la_defense_du_mammouth_royal" unique_id=1527050610 instance=ExtResource("22_vhuyd")]
 transform = Transform3D(-8.742278e-08, 0, 2, 0, 2, 0, -2, 0, -8.742278e-08, 0, 0, 0)
 
-[node name="20_petit_os_fossilise" parent="Oeuvres" unique_id=13642964 instance=ExtResource("28_oeuvre")]
+[node name="20_petit_os_fossilise" parent="Oeuvres" unique_id=13642964 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.267635, 1.4044583, 2.9941907)
+Partie = NodePath("../../Partie")
 Nom = "Petit os fossilisé"
 ValeurMin = 10000
 ValeurMax = 30000
@@ -337,8 +360,9 @@ transform = Transform3D(2, 1.6703743e-22, -7.301438e-30, 0, -8.742278e-08, -2, -
 [node name="24_socle_vide" parent="Oeuvres" unique_id=1118334956 instance=ExtResource("24_11faf")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20.348925, 0, -10.47658)
 
-[node name="25_poisson_volant" parent="Oeuvres" unique_id=1874222549 instance=ExtResource("28_oeuvre")]
+[node name="25_poisson_volant" parent="Oeuvres" unique_id=1874222549 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.412209, 1.6091911, -5.3284764)
+Partie = NodePath("../../Partie")
 Nom = "Le Poisson volant"
 ValeurMin = 60000
 ValeurMax = 180000
@@ -347,8 +371,9 @@ Poids = 12
 [node name="Modele" parent="Oeuvres/25_poisson_volant" unique_id=1141521987 instance=ExtResource("25_h546x")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
-[node name="23_la_grotte_oublie" parent="Oeuvres" unique_id=110517651 instance=ExtResource("28_oeuvre")]
+[node name="23_la_grotte_oublie" parent="Oeuvres" unique_id=110517651 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.120708, 1.4846678, 7.518613)
+Partie = NodePath("../../Partie")
 Nom = "La Grotte oubliée"
 ValeurMin = 50000
 ValeurMax = 150000
@@ -357,8 +382,9 @@ Poids = 10
 [node name="Modele" parent="Oeuvres/23_la_grotte_oublie" unique_id=311070551 instance=ExtResource("26_mp2nk")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
-[node name="26_noir_profond" parent="Oeuvres" unique_id=1088077721 instance=ExtResource("28_oeuvre")]
+[node name="26_noir_profond" parent="Oeuvres" unique_id=1088077721 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.21111, 1.6314955, -11.128218)
+Partie = NodePath("../../Partie")
 Nom = "Noir profond"
 ValeurMin = 55000
 ValeurMax = 165000
@@ -367,8 +393,9 @@ Poids = 12
 [node name="Modele" parent="Oeuvres/26_noir_profond" unique_id=1706177467 instance=ExtResource("27_v3rja")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
 
-[node name="02_la_venus_de_milo" parent="Oeuvres" unique_id=1203948571 instance=ExtResource("28_oeuvre")]
+[node name="02_la_venus_de_milo" parent="Oeuvres" unique_id=1203948571 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, -14.5)
+Partie = NodePath("../../Partie")
 Nom = "La Vénus de Milo"
 ValeurMin = 400000
 ValeurMax = 1200000
@@ -377,8 +404,9 @@ Poids = 38
 [node name="Modele" parent="Oeuvres/02_la_venus_de_milo" unique_id=1849302716 instance=ExtResource("58_venus")]
 transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
 
-[node name="27_le_cri_des_ombres" parent="Oeuvres" unique_id=1734820193 instance=ExtResource("28_oeuvre")]
+[node name="27_le_cri_des_ombres" parent="Oeuvres" unique_id=1734820193 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.67, 1.9, -14.5)
+Partie = NodePath("../../Partie")
 Nom = "Le Cri des Ombres"
 ValeurMin = 85000
 ValeurMax = 255000
@@ -387,8 +415,9 @@ Poids = 12
 [node name="Modele" parent="Oeuvres/27_le_cri_des_ombres" unique_id=402918377 instance=ExtResource("59_cri")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
 
-[node name="28_la_foret_silencieuse" parent="Oeuvres" unique_id=918273645 instance=ExtResource("28_oeuvre")]
+[node name="28_la_foret_silencieuse" parent="Oeuvres" unique_id=918273645 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.58, 1.9, -15.5)
+Partie = NodePath("../../Partie")
 Nom = "La Forêt silencieuse"
 ValeurMin = 65000
 ValeurMax = 195000
@@ -397,8 +426,9 @@ Poids = 12
 [node name="Modele" parent="Oeuvres/28_la_foret_silencieuse" unique_id=1564738291 instance=ExtResource("60_foret")]
 transform = Transform3D(-3.7154682e-08, 0, -0.85, 0, 0.85, 0, 0.85, 0, -3.7154682e-08, 0, 0, 0)
 
-[node name="29_memoire_dun_ocean" parent="Oeuvres" unique_id=1293847561 instance=ExtResource("28_oeuvre")]
+[node name="29_memoire_dun_ocean" parent="Oeuvres" unique_id=1293847561 node_paths=PackedStringArray("Partie") instance=ExtResource("28_oeuvre")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.46, 1.9, -11.35)
+Partie = NodePath("../../Partie")
 Nom = "Mémoire d'un océan"
 ValeurMin = 75000
 ValeurMax = 225000
@@ -435,18 +465,21 @@ SceneGarde = ExtResource("26_garde")
 Parcours = [NodePath("../Patrouilles/ParcoursEst"), NodePath("../Patrouilles/ParcoursOuest"), NodePath("../Patrouilles/ParcoursCentre")]
 
 [node name="Partie" type="Node" parent="." unique_id=386475461 node_paths=PackedStringArray("Apparition", "Sortie", "Minuterie")]
-unique_name_in_owner = true
 script = ExtResource("6_partie")
 Apparition = NodePath("../ApparitionJoueurs")
 Sortie = NodePath("../Sortie")
 Minuterie = NodePath("Minuterie")
 Difficultes = Array[ExtResource("36_2oebd")]([ExtResource("12_debutant"), ExtResource("13_normal"), ExtResource("14_difficile"), ExtResource("15_xtreme")])
-MusiquePartie = ExtResource("57_musique_partie")
-SonSortie = ExtResource("62_sortie_reussie")
-AlarmeMinuterie = ExtResource("63_alarme")
 
 [node name="Minuterie" type="Timer" parent="Partie" unique_id=648677819]
 one_shot = true
+
+[node name="SonsPartie" type="Node" parent="." unique_id=1764093518 node_paths=PackedStringArray("Partie")]
+script = ExtResource("66_sons_partie")
+Partie = NodePath("../Partie")
+MusiquePartie = ExtResource("57_musique_partie")
+SonSortie = ExtResource("62_sortie_reussie")
+AlarmeMinuterie = ExtResource("63_alarme")
 
 [node name="Classement" type="Node" parent="." unique_id=183972257 node_paths=PackedStringArray("Partie")]
 script = ExtResource("17_classement")
@@ -454,12 +487,13 @@ Partie = NodePath("../Partie")
 
 [node name="Joueurs" type="Node3D" parent="." unique_id=518418445]
 
-[node name="ApparitionJoueurs" type="MultiplayerSpawner" parent="." unique_id=313165344 node_paths=PackedStringArray("PointsApparition")]
+[node name="ApparitionJoueurs" type="MultiplayerSpawner" parent="." unique_id=313165344 node_paths=PackedStringArray("Partie", "PointsApparition")]
 _spawnable_scenes = PackedStringArray("res://scenes/Joueur/joueur_clovis.tscn", "res://scenes/Joueur/joueur_agnes.tscn")
 spawn_path = NodePath("../Joueurs")
 spawn_limit = 2
 script = ExtResource("7_apparition")
 ScenesVoleurs = Array[PackedScene]([ExtResource("10_clovis"), ExtResource("11_agnes")])
+Partie = NodePath("../Partie")
 PointsApparition = NodePath("../PointsApparition")
 
 [node name="PointsApparition" type="Node3D" parent="." unique_id=1825515106]
@@ -470,12 +504,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.05, 4.8)
 [node name="PointApparitionClient" type="Marker3D" parent="PointsApparition" unique_id=1338245872]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.05, 4.8)
 
-[node name="Sortie" type="Area3D" parent="." unique_id=477363396 node_paths=PackedStringArray("Forme")]
+[node name="Sortie" type="Area3D" parent="." unique_id=477363396 node_paths=PackedStringArray("Partie", "Forme")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.2)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("8_sortie")
+Partie = NodePath("../Partie")
 Forme = NodePath("FormeSortie")
 
 [node name="FormeSortie" type="CollisionShape3D" parent="Sortie" unique_id=1587073142]
@@ -505,32 +540,39 @@ text = "SORTIE"
 font_size = 40
 outline_size = 12
 
-[node name="CameraSurveillancePrincipale" parent="." unique_id=413329411 instance=ExtResource("4_camera")]
+[node name="CameraSurveillancePrincipale" parent="." unique_id=413329411 node_paths=PackedStringArray("Partie") instance=ExtResource("4_camera")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 3.8, 6.225)
+Partie = NodePath("../Partie")
 
-[node name="CameraSurveillancePeintures" parent="." unique_id=745372362 instance=ExtResource("4_camera")]
+[node name="CameraSurveillancePeintures" parent="." unique_id=745372362 node_paths=PackedStringArray("Partie") instance=ExtResource("4_camera")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.03, 3.8, -15.5)
+Partie = NodePath("../Partie")
 AngleBalayage = 30.0
 
-[node name="CameraSurveillanceTresors" parent="." unique_id=495401558 instance=ExtResource("4_camera")]
+[node name="CameraSurveillanceTresors" parent="." unique_id=495401558 node_paths=PackedStringArray("Partie") instance=ExtResource("4_camera")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 8.565, 3.8, -18.77)
+Partie = NodePath("../Partie")
 
-[node name="CameraSurveillancePrehistoire" parent="." unique_id=967171488 instance=ExtResource("4_camera")]
+[node name="CameraSurveillancePrehistoire" parent="." unique_id=967171488 node_paths=PackedStringArray("Partie") instance=ExtResource("4_camera")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -11.3, 3.8, 3.6)
+Partie = NodePath("../Partie")
 AngleBalayage = 30.0
 
-[node name="CameraSurveillanceStatues" parent="." unique_id=488545664 instance=ExtResource("4_camera")]
+[node name="CameraSurveillanceStatues" parent="." unique_id=488545664 node_paths=PackedStringArray("Partie") instance=ExtResource("4_camera")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 21.65, 3.8, -0.5)
+Partie = NodePath("../Partie")
 
-[node name="CameraSurveillanceSculptures" parent="." unique_id=216912856 instance=ExtResource("4_camera")]
+[node name="CameraSurveillanceSculptures" parent="." unique_id=216912856 node_paths=PackedStringArray("Partie") instance=ExtResource("4_camera")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 21.650818, 3.8015761, -12.997146)
+Partie = NodePath("../Partie")
 
-[node name="CameraSurveillanceAntiquites" parent="." unique_id=387568618 instance=ExtResource("4_camera")]
+[node name="CameraSurveillanceAntiquites" parent="." unique_id=387568618 node_paths=PackedStringArray("Partie") instance=ExtResource("4_camera")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -11.3, 3.8, -13)
+Partie = NodePath("../Partie")
 
-[node name="CaptureSouris" type="Node" parent="." unique_id=1230026203 node_paths=PackedStringArray("Joueurs")]
+[node name="CaptureSouris" type="Node" parent="." unique_id=1230026203 node_paths=PackedStringArray("Partie")]
 script = ExtResource("2_capture")
-Joueurs = NodePath("../Joueurs")
+Partie = NodePath("../Partie")
 
 [node name="InterfacePartie" parent="." unique_id=1960416546 node_paths=PackedStringArray("Partie") instance=ExtResource("17_interface_partie")]
 Partie = NodePath("../Partie")
@@ -552,10 +594,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 0, 0)
 
 [node name="CinematiqueEchec" parent="Cinematiques" unique_id=1038129734 instance=ExtResource("21_echec")]
 
-[node name="InviteSortie" type="CanvasLayer" parent="." unique_id=181081505 node_paths=PackedStringArray("Sortie", "Partie", "Racine", "Texte")]
+[node name="InviteSortie" type="CanvasLayer" parent="." unique_id=181081505 node_paths=PackedStringArray("Sortie", "Racine", "Texte")]
 script = ExtResource("16_invite_sortie")
 Sortie = NodePath("../Sortie")
-Partie = NodePath("../Partie")
 Racine = NodePath("Panneau")
 Texte = NodePath("Panneau/Texte")
 

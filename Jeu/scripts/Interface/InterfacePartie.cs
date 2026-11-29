@@ -1,8 +1,8 @@
 using Godot;
 
 /// <summary>
-/// HUD de la partie (GDD p. 10) : minuterie, valeur du butin, espace restant dans l'inventaire,
-/// indicateur d'immobilisation et emplacement de la mini-carte (#38). Il se lie au seul voleur
+/// HUD de la partie (GDD p. 10) : minuterie, valeur du butin, espace restant dans l'inventaire et
+/// indicateur d'immobilisation (la mini-carte a sa propre scène, <see cref="MiniCarte"/>). Il se lie au seul voleur
 /// local, qui ne voit donc que ses propres informations ; chaque valeur est mise à jour par le
 /// signal du système qui la possède.
 /// <para>
@@ -12,9 +12,8 @@ using Godot;
 /// </summary>
 public partial class InterfacePartie : CanvasLayer
 {
-	[Export] public Partie Partie { get; set; } = null!;
-
 	[ExportGroup("Composants")]
+	[Export] public Partie Partie { get; set; } = null!;
 	[Export] public Control Racine { get; set; } = null!;
 	[Export] public AffichageMinuterie Minuterie { get; set; } = null!;
 	[Export] public Label EtiquetteButin { get; set; } = null!;
@@ -75,5 +74,5 @@ public partial class InterfacePartie : CanvasLayer
 	private void SurEtatJeuChange(EtatJeu etat) => MettreAJourVisibilite();
 
 	private void MettreAJourVisibilite() =>
-		Racine.Visible = _voleur is { EstEnJeu: true } && GestionnaireJeu.Instance.PermetControle;
+		Racine.Visible = _voleur != null && _voleur.EstEnJeu && GestionnaireJeu.Instance.PermetControle;
 }

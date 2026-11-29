@@ -13,13 +13,13 @@ using Godot;
 /// </summary>
 public partial class AnimationsVoleur : AnimationTree
 {
-	[Signal] public delegate void EtatAfficheChangeEventHandler(EtatJoueur etat);
-
 	/// <summary> Nom de ce nœud dans les scènes de Clovis et d'Agnès. </summary>
 	public const string NomNoeud = "ArbreAnimation";
 
-	private AnimationNodeStateMachinePlayback _playback = null!;
-	private EtatJoueur _etatAffiche = EtatJoueur.Repos;
+	private static readonly StringName ParametreLecture = "parameters/Etats/playback";
+	private static readonly StringName ParametreCoupDePoing = "parameters/CoupDePoing/request";
+
+	[Signal] public delegate void EtatAfficheChangeEventHandler(EtatJoueur etat);
 
 	/// <summary> État dont l'animation est affichée. Propriété répliquée en réseau. </summary>
 	[Export]
@@ -28,16 +28,22 @@ public partial class AnimationsVoleur : AnimationTree
 		get => _etatAffiche;
 		set
 		{
-			if (_etatAffiche == value) return;
+			if (_etatAffiche == value)
+				return;
+
 			_etatAffiche = value;
 			EmitSignal(SignalName.EtatAfficheChange, Variant.From(value));
-			if (IsNodeReady()) AfficherEtat();
+			if (IsNodeReady())
+				AfficherEtat();
 		}
 	}
 
+	private AnimationNodeStateMachinePlayback _lecture = null!;
+	private EtatJoueur _etatAffiche = EtatJoueur.Repos;
+
 	public override void _Ready()
 	{
-		_playback = (AnimationNodeStateMachinePlayback)Get("parameters/Etats/playback");
+		_lecture = (AnimationNodeStateMachinePlayback)Get(ParametreLecture);
 		AfficherEtat();
 	}
 
@@ -48,9 +54,8 @@ public partial class AnimationsVoleur : AnimationTree
 			EtatAffiche = nouvelEtat;
 	}
 
-	public void DonnerCoupDePoing() =>
-		Set("parameters/CoupDePoing/request", (int)AnimationNodeOneShot.OneShotRequest.Fire);
+	public void DonnerCoupDePoing() => Set(ParametreCoupDePoing, (int)AnimationNodeOneShot.OneShotRequest.Fire);
 
 	/// <summary> Les noms de <see cref="EtatJoueur"/> sont ceux des états de l'arbre. </summary>
-	private void AfficherEtat() => _playback.Travel(_etatAffiche.ToString());
+	private void AfficherEtat() => _lecture.Travel(_etatAffiche.ToString());
 }

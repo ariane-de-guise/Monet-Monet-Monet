@@ -21,20 +21,20 @@ bg_color = Color(0.32, 0.24, 0.12, 1)
 [sub_resource type="Theme" id="Theme_liste"]
 PopupMenu/font_sizes/font_size = 30
 
-[node name="MenuPrincipal" type="CanvasLayer" unique_id=1132340850 node_paths=PackedStringArray("_vueMenu", "_vueClassement", "_choixDifficulte", "_boutonHeberger", "_champAdresse", "_boutonRejoindre", "_boutonAnnuler", "_boutonClassement", "_message", "_scores", "_boutonRetour")]
+[node name="MenuPrincipal" type="CanvasLayer" unique_id=1132340850 node_paths=PackedStringArray("VueMenu", "VueClassement", "ChoixDifficulte", "BoutonHeberger", "ChampAdresse", "BoutonRejoindre", "BoutonAnnuler", "BoutonClassement", "Message", "Scores", "BoutonRetour")]
 script = ExtResource("1_menu")
-_musiqueMenu = ExtResource("2_musique")
-_vueMenu = NodePath("VueMenu")
-_vueClassement = NodePath("VueClassement")
-_choixDifficulte = NodePath("VueMenu/Centre/Marges/Contenu/ChoixDifficulte")
-_boutonHeberger = NodePath("VueMenu/Centre/Marges/Contenu/BoutonHeberger")
-_champAdresse = NodePath("VueMenu/Centre/Marges/Contenu/ChampAdresse")
-_boutonRejoindre = NodePath("VueMenu/Centre/Marges/Contenu/BoutonRejoindre")
-_boutonAnnuler = NodePath("VueMenu/Centre/Marges/Contenu/BoutonAnnuler")
-_boutonClassement = NodePath("VueMenu/Centre/Marges/Contenu/BoutonClassement")
-_message = NodePath("VueMenu/Centre/Marges/Contenu/Message")
-_scores = NodePath("VueClassement/Centre/Marges/Contenu/Scores")
-_boutonRetour = NodePath("VueClassement/Centre/Marges/Contenu/BoutonRetour")
+MusiqueMenu = ExtResource("2_musique")
+VueMenu = NodePath("VueMenu")
+VueClassement = NodePath("VueClassement")
+ChoixDifficulte = NodePath("VueMenu/Centre/Marges/Contenu/ChoixDifficulte")
+BoutonHeberger = NodePath("VueMenu/Centre/Marges/Contenu/BoutonHeberger")
+ChampAdresse = NodePath("VueMenu/Centre/Marges/Contenu/ChampAdresse")
+BoutonRejoindre = NodePath("VueMenu/Centre/Marges/Contenu/BoutonRejoindre")
+BoutonAnnuler = NodePath("VueMenu/Centre/Marges/Contenu/BoutonAnnuler")
+BoutonClassement = NodePath("VueMenu/Centre/Marges/Contenu/BoutonClassement")
+Message = NodePath("VueMenu/Centre/Marges/Contenu/Message")
+Scores = NodePath("VueClassement/Centre/Marges/Contenu/Scores")
+BoutonRetour = NodePath("VueClassement/Centre/Marges/Contenu/BoutonRetour")
 
 [node name="Fond" type="ColorRect" parent="." unique_id=1829849810]
 anchors_preset = 15

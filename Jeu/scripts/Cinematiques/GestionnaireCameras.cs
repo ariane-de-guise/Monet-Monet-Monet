@@ -17,6 +17,8 @@ public partial class GestionnaireCameras : Node
 		GestionnaireJeu.Instance.EtatChange += SurEtatJeuChange;
 	}
 
+	public override void _ExitTree() => GestionnaireJeu.Instance.EtatChange -= SurEtatJeuChange;
+
 	public void EnregistrerCameraJeu(Camera3D camera) => _cameraJeu = camera;
 
 	public void Activer(Camera3D camera) => camera.MakeCurrent();

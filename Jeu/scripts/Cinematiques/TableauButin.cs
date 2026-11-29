@@ -6,7 +6,6 @@ using Godot;
 public partial class TableauButin : Control
 {
 	private const int TaillePoliceLigne = 28;
-	private static readonly Color CouleurLigne = new(0.94f, 0.91f, 0.81f);
 
 	[ExportGroup("Composants")]
 	[Export] public VBoxContainer Lignes { get; set; } = null!;
@@ -39,7 +38,7 @@ public partial class TableauButin : Control
 	{
 		Label etiquette = new() { Text = texte };
 		etiquette.AddThemeFontSizeOverride("font_size", TaillePoliceLigne);
-		etiquette.AddThemeColorOverride("font_color", CouleurLigne);
+		etiquette.AddThemeColorOverride("font_color", CouleursInterface.Texte);
 		return etiquette;
 	}
 }

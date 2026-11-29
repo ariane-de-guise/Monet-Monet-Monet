@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 
 /// <summary>
@@ -10,7 +9,11 @@ public partial class GestionnaireReseau : Node
 {
 	public const long IdentifiantHote = 1;
 
-	public static GestionnaireReseau Instance { get; private set; } = null!;
+	/// <summary> Adresses de cet ordinateur seul (boucle locale), inutiles à l'adversaire. </summary>
+	private const string PrefixeBoucleLocale = "127.";
+
+	/// <summary> Adresses attribuées faute de réseau configuré (lien local), injoignables en général. </summary>
+	private const string PrefixeLienLocal = "169.254.";
 
 	[Signal] public delegate void PairConnecteEventHandler(long identifiant);
 	[Signal] public delegate void PairDeconnecteEventHandler(long identifiant);
@@ -22,6 +25,8 @@ public partial class GestionnaireReseau : Node
 
 	/// <summary> Une place de plus que l'adversaire attendu, pour pouvoir refuser un joueur de trop. </summary>
 	[Export] public int NombreMaxClients { get; set; } = 2;
+
+	public static GestionnaireReseau Instance { get; private set; } = null!;
 
 	public override void _Ready()
 	{
@@ -35,7 +40,7 @@ public partial class GestionnaireReseau : Node
 
 	public Error Heberger()
 	{
-		var pair = new ENetMultiplayerPeer();
+		ENetMultiplayerPeer pair = new();
 		Error erreur = pair.CreateServer(Port, NombreMaxClients);
 		if (erreur != Error.Ok)
 			return erreur;
@@ -46,7 +51,7 @@ public partial class GestionnaireReseau : Node
 
 	public Error Rejoindre(string adresse)
 	{
-		var pair = new ENetMultiplayerPeer();
+		ENetMultiplayerPeer pair = new();
 		Error erreur = pair.CreateClient(adresse, Port);
 		if (erreur != Error.Ok)
 			return erreur;
@@ -57,12 +62,26 @@ public partial class GestionnaireReseau : Node
 
 	public void Fermer()
 	{
-		Multiplayer.MultiplayerPeer?.Close();
+		if (Multiplayer.MultiplayerPeer != null)
+			Multiplayer.MultiplayerPeer.Close();
 		Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
 	}
 
-	public static IEnumerable<string> AdressesLocales() => IP.GetLocalAddresses()
-		.Where(adresse => adresse.Contains('.') && !adresse.StartsWith("127.") && !adresse.StartsWith("169.254."));
+	/// <summary> Client : quitte la partie comme si l'hôte s'était déconnecté. </summary>
+	public void QuitterSurRefus() => SurHoteDeconnecte();
+
+	/// <summary> Adresses IPv4 de cet ordinateur que l'adversaire peut utiliser pour le rejoindre. </summary>
+	public static List<string> AdressesLocales()
+	{
+		List<string> adresses = new();
+		foreach (string adresse in IP.GetLocalAddresses())
+		{
+			bool ipv4 = adresse.Contains('.');
+			if (ipv4 && !adresse.StartsWith(PrefixeBoucleLocale) && !adresse.StartsWith(PrefixeLienLocal))
+				adresses.Add(adresse);
+		}
+		return adresses;
+	}
 
 	private void SurPairConnecte(long identifiant)
 	{
@@ -83,9 +102,6 @@ public partial class GestionnaireReseau : Node
 		Fermer();
 		EmitSignal(SignalName.ConnexionEchouee);
 	}
-
-	/// <summary> Client : quitte la partie comme si l'hôte s'était déconnecté. </summary>
-	public void QuitterSurRefus() => SurHoteDeconnecte();
 
 	private void SurHoteDeconnecte()
 	{

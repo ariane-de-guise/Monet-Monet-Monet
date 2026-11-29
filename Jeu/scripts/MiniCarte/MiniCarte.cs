@@ -18,20 +18,18 @@ using Godot.Collections;
 /// </summary>
 public partial class MiniCarte : CanvasLayer
 {
-	[Export] public Partie Partie { get; set; } = null!;
+	/// <summary> Nœuds du marqueur (flèche) sous le modèle de chaque voleur, dans joueur.tscn. </summary>
+	private const string NomMarqueur = "MarqueurCarte";
+	private const string NomContour = "Contour";
 
-	/// <summary> Le musée et son éclairage : ce qui est accroché au plafond est retiré de la carte. </summary>
-	[Export] public Array<Node3D> Batiment { get; set; } = new();
-
-	[ExportGroup("Composants")]
-	[Export] public Control Cadre { get; set; } = null!;
-	[Export] public Camera3D CameraCarte { get; set; } = null!;
+	/// <summary> Rotation.X de la caméra tournée vers le sol (degrés). </summary>
+	private const float AngleVersLeSol = -90.0f;
 
 	/// <summary> Couleur de la flèche de l'adversaire (celle du joueur local est blanche). </summary>
 	[Export] public Material MateriauAdversaire { get; set; } = null!;
 
-	[ExportGroup("Cadrage")]
 	/// <summary> Hauteur de la caméra au-dessus du sol (m). </summary>
+	[ExportGroup("Cadrage")]
 	[Export] public float HauteurCamera { get; set; } = 100.0f;
 
 	/// <summary> Centre du musée, au centre de la carte agrandie. </summary>
@@ -43,19 +41,25 @@ public partial class MiniCarte : CanvasLayer
 	/// <summary>
 	/// Un objet dont le centre est à cette hauteur ou plus haut tient du plafond (plafond, verrières,
 	/// projecteurs) : il est retiré de la carte, sans quoi il cacherait le sol. Les murs, qui
-	/// s'arrêtent à 4,5 m, restent.
+	/// s'arrêtent à 4,5 m, restent (m).
 	/// </summary>
 	[Export] public float HauteurPlafond { get; set; } = 4.3f;
 
+	[ExportGroup("Composants")]
+	[Export] public Partie Partie { get; set; } = null!;
+
+	/// <summary> Le musée et son éclairage : ce qui est accroché au plafond est retiré de la carte. </summary>
+	[Export] public Array<Node3D> Batiment { get; set; } = new();
+
+	[Export] public Control Cadre { get; set; } = null!;
+	[Export] public Camera3D CameraCarte { get; set; } = null!;
+
 	private Joueur? _voleur;
-	private bool _voleurSorti;
-	private bool _partieTerminee;
 
 	public override void _Ready()
 	{
 		Partie.VoleurMisEnJeu += SurVoleurMisEnJeu;
 		Partie.JoueurLocalSorti += SurJoueurLocalSorti;
-		Partie.PartieTerminee += SurPartieTerminee;
 		Visible = false;
 	}
 
@@ -63,13 +67,12 @@ public partial class MiniCarte : CanvasLayer
 	{
 		Partie.VoleurMisEnJeu -= SurVoleurMisEnJeu;
 		Partie.JoueurLocalSorti -= SurJoueurLocalSorti;
-		Partie.PartieTerminee -= SurPartieTerminee;
 	}
 
 	public override void _Process(double delta)
 	{
 		Visible = DoitEtreAffichee();
-		if (!Visible || _voleurSorti)
+		if (!Visible || Partie.VoleurLocalSorti)
 			return;
 
 		// Cours 13 : la caméra suit la position du joueur ; elle tourne aussi avec la caméra du joueur,
@@ -81,12 +84,13 @@ public partial class MiniCarte : CanvasLayer
 		CameraCarte.Rotation = rotation;
 	}
 
+	/// <summary> Pendant la partie, voleur dans le musée ou sorti, hors des cinématiques. </summary>
 	private bool DoitEtreAffichee()
 	{
-		if (_partieTerminee || _voleur == null || !IsInstanceValid(_voleur) || !_voleur.IsInsideTree())
+		if (Partie.Etat != EtatPartie.EnCours || _voleur == null || !IsInstanceValid(_voleur))
 			return false;
 
-		return GestionnaireJeu.Instance.PermetControle && (_voleur.EstEnJeu || _voleurSorti);
+		return GestionnaireJeu.Instance.PermetControle;
 	}
 
 	private void SurVoleurMisEnJeu(Joueur voleur)
@@ -99,10 +103,10 @@ public partial class MiniCarte : CanvasLayer
 		}
 
 		// L'adversaire n'apparaît que sur la carte agrandie, avec une flèche orange.
-		var marqueur = voleur.Modele.GetNode<MeshInstance3D>("MarqueurCarte");
+		MeshInstance3D marqueur = voleur.Modele.GetNode<MeshInstance3D>(NomMarqueur);
 		marqueur.MaterialOverride = MateriauAdversaire;
 		PasserSurCarteAgrandie(marqueur);
-		PasserSurCarteAgrandie(marqueur.GetNode<MeshInstance3D>("Contour"));
+		PasserSurCarteAgrandie(marqueur.GetNode<MeshInstance3D>(NomContour));
 	}
 
 	private static void PasserSurCarteAgrandie(VisualInstance3D visuel)
@@ -114,16 +118,12 @@ public partial class MiniCarte : CanvasLayer
 	/// <summary> Le voleur est sorti : la carte prend tout l'écran et montre tout le musée et l'adversaire. </summary>
 	private void SurJoueurLocalSorti(int valeurButin)
 	{
-		_voleurSorti = true;
 		Cadre.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 		CameraCarte.Position = new Vector3(CentreMusee.X, HauteurCamera, CentreMusee.Z);
-		CameraCarte.RotationDegrees = new Vector3(-90.0f, 0.0f, 0.0f);
+		CameraCarte.RotationDegrees = new Vector3(AngleVersLeSol, 0.0f, 0.0f);
 		CameraCarte.Size = TailleCarteAgrandie;
 		CameraCarte.SetCullMaskValue(CouchesVisuelles.CoucheCarteAgrandie, true);
 	}
-
-	private void SurPartieTerminee(ResultatPartie resultat, bool sorti, int valeurButin, string raison) =>
-		_partieTerminee = true;
 
 	private void MasquerPlafond()
 	{
@@ -131,7 +131,7 @@ public partial class MiniCarte : CanvasLayer
 		{
 			foreach (Node noeud in element.FindChildren("*", "MeshInstance3D", true, false))
 			{
-				var maillage = (MeshInstance3D)noeud;
+				MeshInstance3D maillage = (MeshInstance3D)noeud;
 				if ((maillage.GlobalTransform * maillage.GetAabb()).GetCenter().Y >= HauteurPlafond)
 					CouchesVisuelles.MasquerVisuel(maillage);
 			}

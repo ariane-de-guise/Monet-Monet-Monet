@@ -9,19 +9,23 @@ using Godot;
 /// le voleur et <see cref="CaptureGarde"/> l'immobilise.
 /// <para>
 /// Seul l'hôte décide. <see cref="Etat"/> est répliqué par le MultiplayerSynchronizer : chez les deux
-/// joueurs, chaque changement émet <see cref="SignalName.EtatChange"/>, qu'écoutent les animations.
+/// joueurs, chaque changement émet <see cref="SignalName.EtatChange"/>, qu'écoutent les animations
+/// (<see cref="AnimationsGarde"/>) et les sons (<see cref="SonsGarde"/>).
 /// </para>
 /// </summary>
 public partial class Garde : CharacterBody3D
 {
 	[Signal] public delegate void EtatChangeEventHandler(EtatGarde nouvelEtat);
 
+	/// <summary> Vitesse de patrouille (m/s). </summary>
 	[ExportGroup("Vitesses")]
 	[Export] public float VitesseMarche { get; set; } = 3.5f;
+
+	/// <summary> Vitesse de poursuite (m/s). </summary>
 	[Export] public float VitesseCourse { get; set; } = 7.0f;
 
+	/// <summary> Distance (horizontale) à laquelle un point du parcours est atteint (m). </summary>
 	[ExportGroup("Comportement")]
-	/// <summary> Distance (horizontale) à laquelle un point du parcours est atteint. </summary>
 	[Export] public float DistancePointAtteint { get; set; } = 0.8f;
 
 	/// <summary> Temps sans voir le voleur au bout duquel le garde abandonne la poursuite (s). </summary>
@@ -36,12 +40,6 @@ public partial class Garde : CharacterBody3D
 	[Export] public VisionGarde Vision { get; set; } = null!;
 	[Export] public CaptureGarde ZoneCapture { get; set; } = null!;
 
-	[ExportGroup("Sons")]
-	/// <summary> Le garde se réveille et commence une poursuite : alerte entendue par les deux joueurs. </summary>
-	[Export] public SignalSonore? SonAlerte { get; set; }
-
-	private EtatGarde _etat = EtatGarde.Arret;
-
 	/// <summary> Propriété répliquée : seul l'hôte la modifie, l'adversaire la reçoit. </summary>
 	[ExportGroup("Réplication réseau")]
 	[Export]
@@ -55,12 +53,12 @@ public partial class Garde : CharacterBody3D
 
 			_etat = value;
 			EmitSignal(SignalName.EtatChange, Variant.From(value));
-			if (value == EtatGarde.Poursuite)
-				GestionnaireAudio.Instance.JouerEffet(SonAlerte);
 		}
 	}
 
-	// Hôte seulement.
+	private EtatGarde _etat = EtatGarde.Arret;
+
+	/// <summary> Hôte seulement, comme les champs suivants : la partie qui a créé le garde. </summary>
 	private Partie? _partie;
 	private Node3D[] _points = new Node3D[0];
 	private float _multiplicateurVitesse = 1.0f;
@@ -71,18 +69,6 @@ public partial class Garde : CharacterBody3D
 	private double _tempsPause;
 
 	public override void _Ready() => CouchesVisuelles.MasquerSurMiniCarte(Modele);
-
-	/// <summary> Hôte seulement, avant l'ajout à la scène : donne au garde sa partie, son parcours et sa vitesse. </summary>
-	public void Initialiser(Partie partie, Node3D[] points, float multiplicateurVitesse)
-	{
-		_partie = partie;
-		_points = points;
-		_multiplicateurVitesse = multiplicateurVitesse;
-		Etat = EtatGarde.Patrouille;
-	}
-
-	/// <summary> Fin de partie : le garde s'arrête sur place, chez les deux joueurs. </summary>
-	public void Arreter() => ChangerEtat(EtatGarde.Arret);
 
 	public override void _PhysicsProcess(double delta)
 	{
@@ -112,7 +98,19 @@ public partial class Garde : CharacterBody3D
 		Avancer(direction, delta);
 	}
 
-	public void ChangerEtat(EtatGarde nouvelEtat)
+	/// <summary> Hôte seulement, avant l'ajout à la scène : donne au garde sa partie, son parcours et sa vitesse. </summary>
+	public void Initialiser(Partie partie, Node3D[] points, float multiplicateurVitesse)
+	{
+		_partie = partie;
+		_points = points;
+		_multiplicateurVitesse = multiplicateurVitesse;
+		Etat = EtatGarde.Patrouille;
+	}
+
+	/// <summary> Fin de partie : le garde s'arrête sur place, chez les deux joueurs. </summary>
+	public void Arreter() => ChangerEtat(EtatGarde.Arret);
+
+	private void ChangerEtat(EtatGarde nouvelEtat)
 	{
 		Etat = nouvelEtat;
 
@@ -233,15 +231,15 @@ public partial class Garde : CharacterBody3D
 	/// <summary> Comme le joueur (cours 2) : gravité, vitesse horizontale, MoveAndSlide, puis le modèle regarde où il va. </summary>
 	private void Avancer(Vector3 direction, double delta)
 	{
-		Vector3 velocity = Velocity;
+		Vector3 vitesse = Velocity;
 		if (!IsOnFloor())
-			velocity += GetGravity() * (float)delta;
+			vitesse += GetGravity() * (float)delta;
 
-		float vitesse = (Etat == EtatGarde.Poursuite ? VitesseCourse : VitesseMarche) * _multiplicateurVitesse;
-		velocity.X = direction.X * vitesse;
-		velocity.Z = direction.Z * vitesse;
+		float allure = (Etat == EtatGarde.Poursuite ? VitesseCourse : VitesseMarche) * _multiplicateurVitesse;
+		vitesse.X = direction.X * allure;
+		vitesse.Z = direction.Z * allure;
 
-		Velocity = velocity;
+		Velocity = vitesse;
 		MoveAndSlide();
 
 		// Le modèle regarde vers -Z, l'avant par convention dans Godot.

@@ -11,8 +11,9 @@ public static class ServiceClassement
 
 	public static Error Sauvegarder(DonneesClassement donnees)
 	{
-		using var fichier = FileAccess.Open(CheminFichier, FileAccess.ModeFlags.Write);
-		if (fichier == null) return FileAccess.GetOpenError();
+		using FileAccess fichier = FileAccess.Open(CheminFichier, FileAccess.ModeFlags.Write);
+		if (fichier == null)
+			return FileAccess.GetOpenError();
 
 		fichier.StoreString(JsonSerializer.Serialize(donnees));
 		return Error.Ok;
@@ -22,9 +23,10 @@ public static class ServiceClassement
 	/// <exception cref="JsonException"> Le fichier n'est pas un classement valide. </exception>
 	public static DonneesClassement? Charger()
 	{
-		if (!FileAccess.FileExists(CheminFichier)) return null;
+		if (!FileAccess.FileExists(CheminFichier))
+			return null;
 
-		using var fichier = FileAccess.Open(CheminFichier, FileAccess.ModeFlags.Read);
+		using FileAccess fichier = FileAccess.Open(CheminFichier, FileAccess.ModeFlags.Read);
 		return JsonSerializer.Deserialize<DonneesClassement>(fichier.GetAsText());
 	}
 }

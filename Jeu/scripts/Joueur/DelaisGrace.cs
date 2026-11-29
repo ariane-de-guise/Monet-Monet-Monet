@@ -8,10 +8,11 @@ using Godot;
 /// </summary>
 public class DelaisGrace
 {
+	/// <summary> Temps écoulé depuis le lancement du jeu (s). </summary>
+	private static double Maintenant => Time.GetTicksMsec() / 1000.0;
+
 	/// <summary> Moment (en secondes) avant lequel chaque voleur est ignoré. </summary>
 	private readonly Dictionary<Joueur, double> _fins = new();
-
-	private static double Maintenant => Time.GetTicksMsec() / 1000.0;
 
 	public bool EstProtege(Joueur voleur) => _fins.TryGetValue(voleur, out double fin) && Maintenant < fin;
 

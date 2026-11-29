@@ -14,10 +14,14 @@ using Godot;
 /// </summary>
 public partial class InterfaceInventaire : CanvasLayer
 {
-	private static readonly Color CouleurLigne = new(0.15f, 0.17f, 0.14f, 0.9f);
-	private static readonly Color CouleurLigneSelectionnee = new(0.42f, 0.31f, 0.13f, 0.95f);
 	private const int MargeLigne = 12;
 	private const int TaillePoliceLigne = 26;
+
+	/// <summary> Espace entre le nom, le poids et la valeur d'une ligne (pixels). </summary>
+	private const int EspaceColonnes = 32;
+
+	private static readonly Color CouleurLigne = new(0.15f, 0.17f, 0.14f, 0.9f);
+	private static readonly Color CouleurLigneSelectionnee = new(0.42f, 0.31f, 0.13f, 0.95f);
 
 	[ExportGroup("Composants")]
 	[Export] public Inventaire Inventaire { get; set; } = null!;
@@ -64,7 +68,9 @@ public partial class InterfaceInventaire : CanvasLayer
 
 	private int IndexLigneSous(Vector2 position)
 	{
-		if (ListeOeuvres.GetParent() is Control zoneVisible && !zoneVisible.GetGlobalRect().HasPoint(position))
+		// La zone de défilement cache les lignes qui en débordent : on ne sélectionne que ce qui est visible.
+		Control zoneVisible = ListeOeuvres.GetParent<Control>();
+		if (!zoneVisible.GetGlobalRect().HasPoint(position))
 			return Inventaire.AucuneSelection;
 
 		for (int i = 0; i < ListeOeuvres.GetChildCount(); i++)
@@ -98,7 +104,7 @@ public partial class InterfaceInventaire : CanvasLayer
 		ligne.AddThemeStyleboxOverride("panel", selectionnee ? _styleLigneSelectionnee : _styleLigne);
 
 		HBoxContainer colonnes = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
-		colonnes.AddThemeConstantOverride("separation", 32);
+		colonnes.AddThemeConstantOverride("separation", EspaceColonnes);
 		ligne.AddChild(colonnes);
 
 		Label nom = CreerEtiquetteLigne(oeuvre.Nom);

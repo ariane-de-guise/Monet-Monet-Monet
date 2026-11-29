@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Net;
 using Godot;
 
@@ -9,36 +10,38 @@ using Godot;
 /// </summary>
 public partial class MenuPrincipal : CanvasLayer
 {
-	[Export] public Partie Partie { get; set; } = null!;
-	[Export] public Classement Classement { get; set; } = null!;
+	/// <summary> Adresse de cet ordinateur seul, affichée quand aucune adresse du réseau local n'est trouvée. </summary>
+	private const string AdresseBoucleLocale = "127.0.0.1";
 
 	/// <summary> Le retour au menu recharge la scène : la musique du menu reprend à chaque fois. </summary>
-	[Export] private SignalSonore? _musiqueMenu;
+	[Export] public SignalSonore? MusiqueMenu { get; set; }
 
-	[ExportGroup("Interface")]
-	[Export] private Control _vueMenu = null!;
-	[Export] private Control _vueClassement = null!;
-	[Export] private OptionButton _choixDifficulte = null!;
-	[Export] private Button _boutonHeberger = null!;
-	[Export] private LineEdit _champAdresse = null!;
-	[Export] private Button _boutonRejoindre = null!;
-	[Export] private Button _boutonAnnuler = null!;
-	[Export] private Button _boutonClassement = null!;
-	[Export] private Label _message = null!;
-	[Export] private Label _scores = null!;
-	[Export] private Button _boutonRetour = null!;
+	[ExportGroup("Composants")]
+	[Export] public Partie Partie { get; set; } = null!;
+	[Export] public Classement Classement { get; set; } = null!;
+	[Export] public Control VueMenu { get; set; } = null!;
+	[Export] public Control VueClassement { get; set; } = null!;
+	[Export] public OptionButton ChoixDifficulte { get; set; } = null!;
+	[Export] public Button BoutonHeberger { get; set; } = null!;
+	[Export] public LineEdit ChampAdresse { get; set; } = null!;
+	[Export] public Button BoutonRejoindre { get; set; } = null!;
+	[Export] public Button BoutonAnnuler { get; set; } = null!;
+	[Export] public Button BoutonClassement { get; set; } = null!;
+	[Export] public Label Message { get; set; } = null!;
+	[Export] public Label Scores { get; set; } = null!;
+	[Export] public Button BoutonRetour { get; set; } = null!;
 
 	public override void _Ready()
 	{
 		foreach (ParametresDifficulte parametres in Partie.Difficultes)
-			_choixDifficulte.AddItem(parametres.Nom, (int)parametres.Niveau);
-		_choixDifficulte.Select(_choixDifficulte.GetItemIndex((int)NiveauDifficulte.Normal));
+			ChoixDifficulte.AddItem(parametres.Nom, (int)parametres.Niveau);
+		ChoixDifficulte.Select(ChoixDifficulte.GetItemIndex((int)NiveauDifficulte.Normal));
 
-		_boutonHeberger.Pressed += HebergerPartie;
-		_boutonRejoindre.Pressed += RejoindrePartie;
-		_boutonAnnuler.Pressed += Partie.RetournerAuMenu;
-		_boutonClassement.Pressed += AfficherClassement;
-		_boutonRetour.Pressed += RetourAuMenu;
+		BoutonHeberger.Pressed += HebergerPartie;
+		BoutonRejoindre.Pressed += RejoindrePartie;
+		BoutonAnnuler.Pressed += Partie.RetournerAuMenu;
+		BoutonClassement.Pressed += AfficherClassement;
+		BoutonRetour.Pressed += AfficherVueMenu;
 
 		GestionnaireReseau.Instance.ConnexionReussie += SurConnexionReussie;
 		GestionnaireReseau.Instance.ConnexionEchouee += SurConnexionEchouee;
@@ -46,7 +49,7 @@ public partial class MenuPrincipal : CanvasLayer
 		Partie.PartieDemarree += SurPartieDemarree;
 		Classement.MeilleurScoreChange += SurMeilleurScoreChange;
 		MettreAJourAffichageClassement();
-		GestionnaireAudio.Instance.JouerMusique(_musiqueMenu);
+		GestionnaireAudio.Instance.JouerMusique(MusiqueMenu);
 	}
 
 	public override void _ExitTree()
@@ -63,32 +66,32 @@ public partial class MenuPrincipal : CanvasLayer
 		Error resultat = GestionnaireReseau.Instance.Heberger();
 		if (resultat != Error.Ok)
 		{
-			_message.Text = $"Impossible d'héberger la partie : {resultat}.";
-			GD.PushWarning(_message.Text);
+			Message.Text = $"Impossible d'héberger la partie : {resultat}.";
+			GD.PushWarning(Message.Text);
 			return;
 		}
 
-		Partie.OuvrirSalle((NiveauDifficulte)_choixDifficulte.GetSelectedId());
+		Partie.OuvrirSalle((NiveauDifficulte)ChoixDifficulte.GetSelectedId());
 		string adresses = string.Join(", ", GestionnaireReseau.AdressesLocales());
 		if (adresses.Length == 0)
-			adresses = "127.0.0.1";
+			adresses = AdresseBoucleLocale;
 		AfficherAttente($"En attente d'un adversaire…\nAdresse à lui donner : {adresses}");
 	}
 
 	private void RejoindrePartie()
 	{
-		string adresse = _champAdresse.Text.Trim();
+		string adresse = ChampAdresse.Text.Trim();
 		if (!IPAddress.TryParse(adresse, out _))
 		{
-			_message.Text = "Entre une adresse IP valide.";
+			Message.Text = "Entre une adresse IP valide.";
 			return;
 		}
 
 		Error resultat = GestionnaireReseau.Instance.Rejoindre(adresse);
 		if (resultat != Error.Ok)
 		{
-			_message.Text = $"Impossible de rejoindre la partie : {resultat}.";
-			GD.PushWarning(_message.Text);
+			Message.Text = $"Impossible de rejoindre la partie : {resultat}.";
+			GD.PushWarning(Message.Text);
 			return;
 		}
 
@@ -98,30 +101,30 @@ public partial class MenuPrincipal : CanvasLayer
 	/// <summary> Pendant l'attente, seul le bouton Annuler reste disponible. </summary>
 	private void AfficherAttente(string message)
 	{
-		_message.Text = message;
-		_choixDifficulte.Disabled = true;
-		_boutonHeberger.Disabled = true;
-		_boutonRejoindre.Disabled = true;
-		_champAdresse.Editable = false;
-		_boutonAnnuler.Show();
+		Message.Text = message;
+		ChoixDifficulte.Disabled = true;
+		BoutonHeberger.Disabled = true;
+		BoutonRejoindre.Disabled = true;
+		ChampAdresse.Editable = false;
+		BoutonAnnuler.Show();
 	}
 
 	private void AfficherMenuDisponible(string message)
 	{
 		Show();
-		RetourAuMenu();
-		_message.Text = message;
-		_choixDifficulte.Disabled = false;
-		_boutonHeberger.Disabled = false;
-		_boutonRejoindre.Disabled = false;
-		_champAdresse.Editable = true;
-		_boutonAnnuler.Hide();
+		AfficherVueMenu();
+		Message.Text = message;
+		ChoixDifficulte.Disabled = false;
+		BoutonHeberger.Disabled = false;
+		BoutonRejoindre.Disabled = false;
+		ChampAdresse.Editable = true;
+		BoutonAnnuler.Hide();
 	}
 
 	private void SurConnexionReussie()
 	{
 		Partie.AttendreDepart();
-		_message.Text = "Connecté ! La partie commence…";
+		Message.Text = "Connecté ! La partie commence…";
 	}
 
 	private void SurConnexionEchouee() =>
@@ -144,27 +147,27 @@ public partial class MenuPrincipal : CanvasLayer
 	private void AfficherClassement()
 	{
 		MettreAJourAffichageClassement();
-		_vueMenu.Hide();
-		_vueClassement.Show();
+		VueMenu.Hide();
+		VueClassement.Show();
 	}
 
-	private void RetourAuMenu()
+	private void AfficherVueMenu()
 	{
-		_vueClassement.Hide();
-		_vueMenu.Show();
+		VueClassement.Hide();
+		VueMenu.Show();
 	}
 
 	private void MettreAJourAffichageClassement()
 	{
 		if (Classement.ErreurChargement != null)
 		{
-			_scores.Text = $"Classement indisponible : {Classement.ErreurChargement}";
+			Scores.Text = $"Classement indisponible : {Classement.ErreurChargement}";
 			return;
 		}
 
-		string texte = "";
+		List<string> lignes = new();
 		foreach (ParametresDifficulte parametres in Partie.Difficultes)
-			texte += $"{parametres.Nom} : {Classement.MeilleurScore(parametres.Niveau)} $\n";
-		_scores.Text = texte.TrimEnd();
+			lignes.Add($"{parametres.Nom} : {FormatMonnaie.Formater(Classement.MeilleurScore(parametres.Niveau))}");
+		Scores.Text = string.Join("\n", lignes);
 	}
 }

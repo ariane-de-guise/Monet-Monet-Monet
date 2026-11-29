@@ -14,8 +14,8 @@ public partial class CinematiqueEchec : CanvasLayer
 	[ExportGroup("Composants")]
 	[Export] public AnimationPlayer Chronologie { get; set; } = null!;
 
-	[ExportGroup("Sons")]
 	/// <summary> Prison qui tombe, puis rire. </summary>
+	[ExportGroup("Sons")]
 	[Export] public SignalSonore? SonPrison { get; set; }
 
 	public override void _Ready() => Hide();

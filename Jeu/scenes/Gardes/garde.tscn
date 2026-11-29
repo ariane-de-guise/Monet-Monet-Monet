@@ -7,6 +7,7 @@
 [ext_resource type="AnimationNodeBlendTree" path="res://scenes/Gardes/arbre_animation_garde.tres" id="5_arbre"]
 [ext_resource type="Script" path="res://scripts/Gardes/CaptureGarde.cs" id="7_capture"]
 [ext_resource type="Resource" path="res://audio/signaux/alerte_garde.tres" id="8_alerte"]
+[ext_resource type="Script" path="res://scripts/Audio/SonsGarde.cs" id="9_sons"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corps"]
 radius = 0.35
@@ -34,7 +35,6 @@ Modele = NodePath("Modele")
 Agent = NodePath("NavigationAgent3D")
 Vision = NodePath("Modele/Vision")
 ZoneCapture = NodePath("ZoneCapture")
-SonAlerte = ExtResource("8_alerte")
 
 [node name="CollisionCorps" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
@@ -73,4 +73,9 @@ shape = SubResource("SphereShape3D_capture")
 [node name="SynchroGarde" type="MultiplayerSynchronizer" parent="."]
 replication_config = SubResource("SceneReplicationConfig_garde")
 
+[node name="SonsGarde" type="Node" parent="." unique_id=1586204931]
+script = ExtResource("9_sons")
+Alerte = ExtResource("8_alerte")
+
 [connection signal="EtatChange" from="." to="Modele/ArbreAnimation" method="SurEtatChange"]
+[connection signal="EtatChange" from="." to="SonsGarde" method="SurEtatChange"]

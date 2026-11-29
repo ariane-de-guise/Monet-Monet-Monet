@@ -2,13 +2,11 @@
 
 [ext_resource type="Script" uid="uid://cmuh1td4yn3bs" path="res://scripts/Audio/GestionnaireAudio.cs" id="1_4eir7"]
 
-[node name="GestionnaireAudio" type="Node" unique_id=2088833282 node_paths=PackedStringArray("_musique", "_alarme")]
+[node name="GestionnaireAudio" type="Node" unique_id=2088833282 node_paths=PackedStringArray("Musique", "Alarme")]
 script = ExtResource("1_4eir7")
-_musique = NodePath("Musique")
-_alarme = NodePath("Alarme")
+Musique = NodePath("Musique")
+Alarme = NodePath("Alarme")
 
 [node name="Musique" type="AudioStreamPlayer" parent="." unique_id=731258405]
-bus = &"Musique"
 
 [node name="Alarme" type="AudioStreamPlayer" parent="." unique_id=1084255499]
-bus = &"Effets"

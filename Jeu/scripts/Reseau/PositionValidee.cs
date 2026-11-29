@@ -7,10 +7,11 @@ using Godot;
 /// </summary>
 public partial class PositionValidee : Node
 {
-	[Export] public Joueur Joueur { get; set; } = null!;
-
-	/// <summary> Marge sur la vitesse de course, pour rattraper un retard du réseau. </summary>
+	/// <summary> Marge sur la vitesse de course, pour rattraper un retard du réseau (1 = vitesse de course). </summary>
 	[Export] public float MargeVitesse { get; set; } = 1.5f;
+
+	[ExportGroup("Composants")]
+	[Export] public Joueur Joueur { get; set; } = null!;
 
 	public Vector3 Position { get; private set; }
 

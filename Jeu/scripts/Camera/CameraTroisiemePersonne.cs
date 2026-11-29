@@ -8,23 +8,32 @@ using Godot;
 /// </summary>
 public partial class CameraTroisiemePersonne : Node3D
 {
+	/// <summary> Rotation par pixel de déplacement de la souris (degrés). </summary>
+	[ExportGroup("Contrôle")]
+	[Export] public float SensibiliteSouris { get; set; } = 0.1f;
+
+	/// <summary> Inclinaison minimale, négative pour regarder le joueur d'en haut (degrés). </summary>
+	[Export] public float InclinaisonMin { get; set; } = -70.0f;
+
+	/// <summary> Inclinaison maximale (degrés). </summary>
+	[Export] public float InclinaisonMax { get; set; } = 30.0f;
+
 	[ExportGroup("Composants")]
 	[Export] public EntreesJoueur Entrees { get; set; } = null!;
 	[Export] public Node3D PivotVertical { get; set; } = null!;
 	[Export] public Camera3D Camera { get; set; } = null!;
-
-	[ExportGroup("Contrôle")]
-	/// <summary> Degrés de rotation par pixel de déplacement de la souris. </summary>
-	[Export] public float SensibiliteSouris { get; set; } = 0.1f;
-	/// <summary> Inclinaison minimale, en degrés ; négative pour regarder le joueur d'en haut. </summary>
-	[Export] public float InclinaisonMin { get; set; } = -70.0f;
-	[Export] public float InclinaisonMax { get; set; } = 30.0f;
 
 	public override void _Ready()
 	{
 		Entrees.RotationCameraDemandee += Pivoter;
 		Entrees.ControleLocalChange += ActiverSiLocal;
 		ActiverSiLocal(Entrees.ControleLocal);
+	}
+
+	public override void _ExitTree()
+	{
+		Entrees.RotationCameraDemandee -= Pivoter;
+		Entrees.ControleLocalChange -= ActiverSiLocal;
 	}
 
 	private void Pivoter(Vector2 deplacement)

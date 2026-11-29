@@ -69,8 +69,16 @@ public partial class CinematiqueVictoire : Node3D
 	public void JouerSon() => GestionnaireAudio.Instance.JouerEffet(_gagne ? SonVictoire : SonDefaite);
 
 	/// <summary> Appelée par la chronologie : un pas de danse, joué avec une animation du voleur. </summary>
-	public void JouerPose(EtatJoueur pose) => _animationsDanseur?.SurEtatChange(pose);
+	public void JouerPose(EtatJoueur pose)
+	{
+		if (_animationsDanseur != null)
+			_animationsDanseur.SurEtatChange(pose);
+	}
 
 	/// <summary> Appelée par la chronologie : un coup de poing en l'air. </summary>
-	public void Frapper() => _animationsDanseur?.DonnerCoupDePoing();
+	public void Frapper()
+	{
+		if (_animationsDanseur != null)
+			_animationsDanseur.DonnerCoupDePoing();
+	}
 }

@@ -2,7 +2,8 @@ using Godot;
 
 /// <summary>
 /// Œuvre à voler (GDD, Liste des œuvres p. 13), comme la clé à collectionner du cours 4 : un Area3D
-/// avec ses données en propriétés exportées. Le modèle 3D est l'enfant « Modele ».
+/// avec ses données en propriétés exportées. Le modèle 3D est l'enfant « Modele », ajouté à chaque œuvre de la
+/// scène principale.
 /// <list type="bullet">
 /// <item><see cref="Interaction"/> la détecte par la couche « oeuvres », et l'hôte valide le vol (#29).</item>
 /// <item>Un corps statique (couche « decor ») empêche de la traverser ; sa boîte est celle du modèle.</item>
@@ -11,15 +12,16 @@ using Godot;
 /// <item>Sa valeur est tirée au hasard à chaque partie, avec la graine de la partie : les deux joueurs
 /// obtiennent donc la même valeur, comme les caméras aléatoires. Le poids ne change pas.</item>
 /// </list>
-/// Elle appartient au groupe « oeuvres » (mini-carte : les œuvres pas encore volées).
 /// </summary>
 public partial class Oeuvre : Area3D
 {
 	/// <summary> Les valeurs tirées sont arrondies au millier. </summary>
 	private const int Arrondi = 1000;
 
-	/// <summary> Espace entre le haut du modèle et l'étiquette. </summary>
+	/// <summary> Espace entre le haut du modèle et l'étiquette (m). </summary>
 	private const float MargeEtiquette = 0.3f;
+
+	private const string NomModele = "Modele";
 
 	[Export] public string Nom { get; set; } = "";
 	[Export] public int ValeurMin { get; set; } = 1000;
@@ -29,6 +31,7 @@ public partial class Oeuvre : Area3D
 	[Export] public int Poids { get; set; } = 1;
 
 	[ExportGroup("Composants")]
+	[Export] public Partie Partie { get; set; } = null!;
 	[Export] public CollisionShape3D FormeInteraction { get; set; } = null!;
 	[Export] public CollisionShape3D FormeCorps { get; set; } = null!;
 	[Export] public Label3D Etiquette { get; set; } = null!;
@@ -36,11 +39,10 @@ public partial class Oeuvre : Area3D
 
 	public int Valeur { get; private set; }
 
-	private readonly RandomNumberGenerator _generateurAleatoire = new();
-	private Partie _partie = null!;
-
 	/// <summary> Une œuvre visible est encore dans le musée. </summary>
 	public bool EstDisponible => Visible;
+
+	private readonly RandomNumberGenerator _generateurAleatoire = new();
 
 	public override void _Ready()
 	{
@@ -50,11 +52,10 @@ public partial class Oeuvre : Area3D
 
 		Proximite.BodyEntered += SurCorpsEntre;
 		Proximite.BodyExited += SurCorpsSorti;
-		_partie = GetNode<Partie>("%Partie");
-		_partie.PartieDemarree += SurPartieDemarree;
+		Partie.PartieDemarree += SurPartieDemarree;
 	}
 
-	public override void _ExitTree() => _partie.PartieDemarree -= SurPartieDemarree;
+	public override void _ExitTree() => Partie.PartieDemarree -= SurPartieDemarree;
 
 	/// <summary> Volée : l'œuvre quitte le musée. </summary>
 	public void Retirer()
@@ -79,9 +80,9 @@ public partial class Oeuvre : Area3D
 	{
 		Aabb boite = new();
 		bool premiere = true;
-		foreach (Node noeud in GetNode("Modele").FindChildren("*", "MeshInstance3D"))
+		foreach (Node noeud in GetNode(NomModele).FindChildren("*", "MeshInstance3D"))
 		{
-			var maillage = (MeshInstance3D)noeud;
+			MeshInstance3D maillage = (MeshInstance3D)noeud;
 			// Boîte du maillage, ramenée dans le repère de l'œuvre.
 			Aabb locale = GlobalTransform.AffineInverse() * maillage.GlobalTransform * maillage.GetAabb();
 			boite = premiere ? locale : boite.Merge(locale);
@@ -108,7 +109,7 @@ public partial class Oeuvre : Area3D
 
 	private void SurPartieDemarree(ParametresDifficulte parametres)
 	{
-		_generateurAleatoire.Seed = _partie.GraineAleatoire + (ulong)GetIndex();
+		_generateurAleatoire.Seed = Partie.GraineAleatoire + (ulong)GetIndex();
 		Valeur = _generateurAleatoire.RandiRange(ValeurMin / Arrondi, ValeurMax / Arrondi) * Arrondi;
 	}
 }

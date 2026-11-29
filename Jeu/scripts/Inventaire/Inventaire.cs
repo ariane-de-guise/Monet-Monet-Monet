@@ -15,9 +15,15 @@ using Godot;
 /// (<see cref="ValeurTotale"/>) mais libèrent l'espace de l'inventaire.</item>
 /// <item><see cref="SignalName.ContenuChange"/> est émis à chaque ajout, retrait ou dépôt (HUD, issue #37).</item>
 /// </list>
+/// L'hôte a l'autorité de ce nœud (<see cref="Joueur._EnterTree"/>) : lui seul diffuse ses décisions.
 /// </summary>
 public partial class Inventaire : Node
 {
+	public const int AucuneSelection = -1;
+
+	/// <summary> Valeur de <see cref="IndexOeuvre"/> quand l'œuvre n'est pas dans <see cref="Oeuvres"/>. </summary>
+	private const int OeuvreAbsente = -1;
+
 	/// <summary> Émis après chaque ajout, retrait ou dépôt. Lire <see cref="Oeuvres"/>, <see cref="PoidsTotal"/>, etc. </summary>
 	[Signal] public delegate void ContenuChangeEventHandler();
 
@@ -34,19 +40,12 @@ public partial class Inventaire : Node
 
 	[Signal] public delegate void OuvertureChangeEventHandler(bool ouvert);
 
-	public const int AucuneSelection = -1;
-
-	/// <summary> En livres (lbs). </summary>
+	/// <summary> Poids maximal transporté (lbs). </summary>
 	[Export] public int CapaciteMaximale { get; set; } = 50;
 
 	[ExportGroup("Composants")]
 	[Export] public Joueur Joueur { get; set; } = null!;
 	[Export] public EntreesJoueur Entrees { get; set; } = null!;
-
-	private readonly List<Oeuvre> _oeuvres = new();
-
-	/// <summary> Œuvres mises à l'abri dans la zone de sortie : elles comptent dans le butin, pas dans le poids. </summary>
-	private readonly List<Oeuvre> _oeuvresDeposees = new();
 
 	/// <summary> Œuvres transportées. </summary>
 	public IReadOnlyList<Oeuvre> Oeuvres => _oeuvres;
@@ -55,7 +54,7 @@ public partial class Inventaire : Node
 
 	public bool EstOuvert { get; private set; }
 
-	/// <summary> Poids des œuvres transportées, en lbs. </summary>
+	/// <summary> Poids des œuvres transportées (lbs). </summary>
 	public int PoidsTotal
 	{
 		get
@@ -67,6 +66,7 @@ public partial class Inventaire : Node
 		}
 	}
 
+	/// <summary> Espace libre dans l'inventaire (lbs). </summary>
 	public int EspaceRestant => Mathf.Max(0, CapaciteMaximale - PoidsTotal);
 
 	/// <summary> Œuvres déposées et œuvres transportées (tableau du butin final). </summary>
@@ -92,12 +92,10 @@ public partial class Inventaire : Node
 		}
 	}
 
-	/// <summary>
-	/// Le serveur a l'autorité de ce nœud, même si le voleur appartient à son joueur : seul le serveur peut
-	/// diffuser ses décisions (RPC en mode Authority). Appelé après le _EnterTree du joueur, qui donne
-	/// l'autorité de tous ses enfants à son peer.
-	/// </summary>
-	public override void _EnterTree() => SetMultiplayerAuthority((int)GestionnaireReseau.IdentifiantHote);
+	private readonly List<Oeuvre> _oeuvres = new();
+
+	/// <summary> Œuvres mises à l'abri dans la zone de sortie : elles comptent dans le butin, pas dans le poids. </summary>
+	private readonly List<Oeuvre> _oeuvresDeposees = new();
 
 	public override void _Ready()
 	{
@@ -130,7 +128,8 @@ public partial class Inventaire : Node
 	/// <summary> Appelé chez tous les peers une fois le dépôt validé par l'hôte (<see cref="Partie"/>). </summary>
 	public void Deposer()
 	{
-		if (_oeuvres.Count == 0) return;
+		if (_oeuvres.Count == 0)
+			return;
 
 		_oeuvresDeposees.AddRange(_oeuvres);
 		_oeuvres.Clear();
@@ -145,7 +144,10 @@ public partial class Inventaire : Node
 		ChangerSelection(index >= 0 && index < _oeuvres.Count ? index : AucuneSelection);
 	}
 
-	public void Basculer() => ChangerOuverture(!EstOuvert);
+	/// <summary> Le voleur ne joue plus (<see cref="Joueur.Figer"/>) : l'inventaire ouvert se ferme. </summary>
+	public void Fermer() => ChangerOuverture(false);
+
+	private void Basculer() => ChangerOuverture(!EstOuvert);
 
 	/// <summary> Joueur local : clic droit, inventaire ouvert, sur l'œuvre sélectionnée. </summary>
 	private void SurRetraitOeuvreDemande()
@@ -162,22 +164,13 @@ public partial class Inventaire : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
 	private void DemanderRetrait(NodePath cheminOeuvre)
 	{
-		if (!DemandeValide() || IndexOeuvre(cheminOeuvre) == -1)
-			return;
-
-		Rpc(MethodName.ConfirmerRetrait, cheminOeuvre);
-	}
-
-	/// <summary> Seul l'hôte traite la demande, et seulement si elle vient du joueur qui contrôle ce voleur. </summary>
-	private bool DemandeValide()
-	{
-		if (!Multiplayer.IsServer())
-			return false;
-
 		long auteur = Multiplayer.GetRemoteSenderId();
 		if (auteur == 0)
 			auteur = Multiplayer.GetUniqueId();
-		return auteur == Joueur.IdentifiantReseau && Joueur.EstEnJeu && !Joueur.Immobilisation.EstActive;
+		if (!Joueur.AccepteDemandeDe(auteur) || IndexOeuvre(cheminOeuvre) == OeuvreAbsente)
+			return;
+
+		Rpc(MethodName.ConfirmerRetrait, cheminOeuvre);
 	}
 
 	// ----- Décision de l'hôte, appliquée chez tous les peers -----
@@ -186,7 +179,8 @@ public partial class Inventaire : Node
 	private void ConfirmerRetrait(NodePath cheminOeuvre)
 	{
 		int index = IndexOeuvre(cheminOeuvre);
-		if (index == -1) return;
+		if (index == OeuvreAbsente)
+			return;
 
 		Oeuvre retiree = _oeuvres[index];
 		_oeuvres.RemoveAt(index);
@@ -198,7 +192,7 @@ public partial class Inventaire : Node
 		EmitSignal(SignalName.ContenuChange);
 	}
 
-	/// <returns> L'index de l'œuvre dans <see cref="Oeuvres"/>, ou -1 si elle n'y est pas. </returns>
+	/// <returns> L'index de l'œuvre dans <see cref="Oeuvres"/>, ou <see cref="OeuvreAbsente"/>. </returns>
 	private int IndexOeuvre(NodePath cheminOeuvre)
 	{
 		for (int i = 0; i < _oeuvres.Count; i++)
@@ -206,13 +200,14 @@ public partial class Inventaire : Node
 			if (_oeuvres[i].GetPath() == cheminOeuvre)
 				return i;
 		}
-		return -1;
+		return OeuvreAbsente;
 	}
 
 	/// <summary> La sélection suit l'œuvre qu'elle désignait, ou passe à la dernière ligne. </summary>
 	private void AjusterSelectionApresRetrait(int indexRetire)
 	{
-		if (IndexSelectionne == AucuneSelection) return;
+		if (IndexSelectionne == AucuneSelection)
+			return;
 
 		int nouvelIndex = IndexSelectionne > indexRetire ? IndexSelectionne - 1 : IndexSelectionne;
 		ChangerSelection(Mathf.Min(nouvelIndex, _oeuvres.Count - 1));
@@ -220,7 +215,8 @@ public partial class Inventaire : Node
 
 	private void ChangerSelection(int index)
 	{
-		if (index == IndexSelectionne) return;
+		if (index == IndexSelectionne)
+			return;
 
 		IndexSelectionne = index;
 		EmitSignal(SignalName.SelectionChange, index);
@@ -228,7 +224,8 @@ public partial class Inventaire : Node
 
 	private void ChangerOuverture(bool ouvert)
 	{
-		if (ouvert == EstOuvert) return;
+		if (ouvert == EstOuvert)
+			return;
 
 		EstOuvert = ouvert;
 		if (!ouvert)

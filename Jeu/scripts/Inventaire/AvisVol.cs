@@ -7,7 +7,7 @@ using Godot;
 /// </summary>
 public partial class AvisVol : Label
 {
-	/// <summary> En secondes. </summary>
+	/// <summary> Durée d'affichage du message (s). </summary>
 	[Export] public double DureeAffichage { get; set; } = 2.0;
 
 	[ExportGroup("Composants")]
@@ -22,11 +22,7 @@ public partial class AvisVol : Label
 		Interaction.VolRefuse += Afficher;
 	}
 
-	public override void _ExitTree()
-	{
-		Minuterie.Timeout -= Hide;
-		Interaction.VolRefuse -= Afficher;
-	}
+	public override void _ExitTree() => Interaction.VolRefuse -= Afficher;
 
 	private void Afficher(string message)
 	{

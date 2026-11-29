@@ -16,6 +16,7 @@ public partial class Classement : Node
 {
 	[Signal] public delegate void MeilleurScoreChangeEventHandler(NiveauDifficulte niveau, int score);
 
+	[ExportGroup("Composants")]
 	[Export] public Partie Partie { get; set; } = null!;
 
 	/// <summary> Erreur rencontrée à la lecture du fichier, ou <c>null</c> si les scores sont fiables. </summary>
@@ -31,30 +32,29 @@ public partial class Classement : Node
 
 	public int MeilleurScore(NiveauDifficulte niveau) => _meilleursScores.GetValueOrDefault(niveau, 0);
 
-	/// <summary> Enregistre le score s'il dépasse le record du niveau ; retourne vrai si c'est un nouveau record. </summary>
-	public bool Enregistrer(NiveauDifficulte niveau, int score)
+	private void SurJoueurLocalSorti(int valeurButin)
+	{
+		if (Partie.Parametres != null)
+			Enregistrer(Partie.Parametres.Niveau, valeurButin);
+	}
+
+	/// <summary> Enregistre le score s'il dépasse le record du niveau. </summary>
+	private void Enregistrer(NiveauDifficulte niveau, int score)
 	{
 		// Relit le fichier pour ne pas effacer les records écrits par une autre instance du jeu.
 		Charger();
 		if (ErreurChargement != null || score <= MeilleurScore(niveau))
-			return false;
+			return;
 
 		_meilleursScores[niveau] = score;
 		Error resultat = ServiceClassement.Sauvegarder(VersDonnees());
 		if (resultat != Error.Ok)
 		{
 			GD.PushError($"Impossible d'enregistrer le classement : {resultat}.");
-			return false;
+			return;
 		}
 
 		EmitSignal(SignalName.MeilleurScoreChange, Variant.From(niveau), score);
-		return true;
-	}
-
-	private void SurJoueurLocalSorti(int valeurButin)
-	{
-		if (Partie.Parametres != null)
-			Enregistrer(Partie.Parametres.Niveau, valeurButin);
 	}
 
 	private void Charger()

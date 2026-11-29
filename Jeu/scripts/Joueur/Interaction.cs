@@ -2,32 +2,29 @@ using Godot;
 
 /// <summary>
 /// Clic gauche (GDD p. 9) : pousse le joueur à portée, sinon vole l'œuvre à portée. Le joueur local
-/// envoie une demande ; l'hôte la valide puis l'applique chez tous les peers. Deux demandes pour la
-/// même œuvre : la première reçue retire l'œuvre, la seconde est donc refusée.
+/// envoie une demande ; l'hôte la valide puis l'applique chez tous les peers (il a l'autorité de ce
+/// nœud, <see cref="Joueur._EnterTree"/>). Deux demandes pour la même œuvre : la première reçue retire
+/// l'œuvre, la seconde est donc refusée.
 /// </summary>
 public partial class Interaction : Node
 {
 	[Signal] public delegate void JoueurPousseEventHandler(Joueur victime);
 	[Signal] public delegate void VolRefuseEventHandler(string message);
 
+	/// <summary> GDD p. 9 : un joueur poussé est immobilisé 3 secondes (s). </summary>
+	[Export] public double DureePoussee { get; set; } = 3.0;
+
+	/// <summary> Distance horizontale acceptée par l'hôte : la zone de portée, plus une marge pour le réseau (m). </summary>
+	[Export] public float PorteeValidation { get; set; } = 2.5f;
+
+	[ExportGroup("Composants")]
 	[Export] public Joueur Joueur { get; set; } = null!;
 	[Export] public EntreesJoueur Entrees { get; set; } = null!;
 	[Export] public Area3D ZonePortee { get; set; } = null!;
 
-	/// <summary> GDD p. 9 : un joueur poussé est immobilisé 3 secondes. </summary>
-	[Export] public double DureePoussee { get; set; } = 3.0;
-
-	/// <summary> Distance horizontale acceptée par l'hôte : la zone de portée, plus une marge pour le réseau. </summary>
-	[Export] public float PorteeValidation { get; set; } = 2.5f;
-
-	/// <summary>
-	/// Le serveur a l'autorité de ce nœud, même si le voleur appartient à son joueur : seul le serveur peut
-	/// diffuser ses décisions (RPC en mode Authority). Appelé après le _EnterTree du joueur, qui donne
-	/// l'autorité de tous ses enfants à son peer.
-	/// </summary>
-	public override void _EnterTree() => SetMultiplayerAuthority((int)GestionnaireReseau.IdentifiantHote);
-
 	public override void _Ready() => Entrees.InteractionDemandee += Interagir;
+
+	public override void _ExitTree() => Entrees.InteractionDemandee -= Interagir;
 
 	private void Interagir()
 	{
@@ -80,10 +77,13 @@ public partial class Interaction : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
 	private void DemanderPoussee(long identifiantVictime)
 	{
-		if (!DemandeValide())
+		long auteur = Multiplayer.GetRemoteSenderId();
+		if (auteur == 0)
+			auteur = Multiplayer.GetUniqueId();
+		if (!Joueur.AccepteDemandeDe(auteur))
 			return;
 
-		var victime = Joueur.GetParent().GetNodeOrNull<Joueur>(identifiantVictime.ToString());
+		Joueur? victime = Joueur.GetParent().GetNodeOrNull<Joueur>(identifiantVictime.ToString());
 		if (victime == null || victime == Joueur || !victime.EstEnJeu || !EstAPortee(victime.PositionValidee.Position))
 			return;
 
@@ -95,8 +95,14 @@ public partial class Interaction : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
 	private void DemanderVol(NodePath cheminOeuvre)
 	{
-		var oeuvre = GetNodeOrNull<Oeuvre>(cheminOeuvre);
-		if (!DemandeValide() || oeuvre == null || !EstAPortee(oeuvre.GlobalPosition))
+		long auteur = Multiplayer.GetRemoteSenderId();
+		if (auteur == 0)
+			auteur = Multiplayer.GetUniqueId();
+		if (!Joueur.AccepteDemandeDe(auteur))
+			return;
+
+		Oeuvre? oeuvre = GetNodeOrNull<Oeuvre>(cheminOeuvre);
+		if (oeuvre == null || !EstAPortee(oeuvre.GlobalPosition))
 			return;
 
 		if (!oeuvre.EstDisponible)
@@ -105,18 +111,6 @@ public partial class Interaction : Node
 			RpcId(Joueur.IdentifiantReseau, MethodName.AnnoncerRefus, "Inventaire plein");
 		else
 			Rpc(MethodName.ConfirmerVol, cheminOeuvre);
-	}
-
-	/// <summary> Seul l'hôte traite la demande, et seulement si elle vient du joueur qui contrôle ce voleur. </summary>
-	private bool DemandeValide()
-	{
-		if (!Multiplayer.IsServer())
-			return false;
-
-		long auteur = Multiplayer.GetRemoteSenderId();
-		if (auteur == 0)
-			auteur = Multiplayer.GetUniqueId();
-		return auteur == Joueur.IdentifiantReseau && Joueur.EstEnJeu && !Joueur.Immobilisation.EstActive;
 	}
 
 	private bool EstAPortee(Vector3 cible)
@@ -138,7 +132,7 @@ public partial class Interaction : Node
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
 	private void ConfirmerVol(NodePath cheminOeuvre)
 	{
-		var oeuvre = GetNodeOrNull<Oeuvre>(cheminOeuvre);
+		Oeuvre? oeuvre = GetNodeOrNull<Oeuvre>(cheminOeuvre);
 		if (oeuvre == null)
 			return;
 

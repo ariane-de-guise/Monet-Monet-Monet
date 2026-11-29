@@ -7,10 +7,11 @@ using Godot;
 /// </summary>
 public partial class CaptureGarde : Area3D
 {
-	[Export(PropertyHint.Range, "0,10,0.5,suffix:s")] public double DureeImmobilisation { get; set; } = 5.0;
+	/// <summary> GDD p. 9 : un voleur capturé est immobilisé 5 secondes (s). </summary>
+	[Export] public double DureeImmobilisation { get; set; } = 5.0;
 
-	/// <summary> Après la libération d'un voleur capturé, temps pendant lequel ce garde l'ignore. </summary>
-	[Export(PropertyHint.Range, "0,10,0.5,suffix:s")] public double DelaiNouvelleCapture { get; set; } = 5.0;
+	/// <summary> Après la libération d'un voleur capturé, temps pendant lequel ce garde l'ignore (s). </summary>
+	[Export] public double DelaiNouvelleCapture { get; set; } = 5.0;
 
 	private readonly DelaisGrace _delaisGrace = new();
 

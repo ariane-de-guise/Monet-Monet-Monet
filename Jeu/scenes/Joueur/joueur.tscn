@@ -44,12 +44,13 @@ properties/2/path = NodePath("Modele/Voleur/ArbreAnimation:EtatAffiche")
 properties/2/spawn = true
 properties/2/replication_mode = 2
 
-[node name="Joueur" type="CharacterBody3D" unique_id=1327813026 node_paths=PackedStringArray("Entrees", "Immobilisation", "Inventaire", "PositionValidee", "Modele", "ReferenceOrientation")]
+[node name="Joueur" type="CharacterBody3D" unique_id=1327813026 node_paths=PackedStringArray("Entrees", "Immobilisation", "Interaction", "Inventaire", "PositionValidee", "Modele", "ReferenceOrientation")]
 collision_layer = 2
 collision_mask = 7
 script = ExtResource("1_joueur")
 Entrees = NodePath("EntreesJoueur")
 Immobilisation = NodePath("Immobilisation")
+Interaction = NodePath("Interaction")
 Modele = NodePath("Modele")
 PositionValidee = NodePath("PositionValidee")
 Inventaire = NodePath("Inventaire")
@@ -100,14 +101,10 @@ shape = SubResource("CapsuleShape3D_portee")
 
 [node name="EntreesJoueur" type="Node" parent="." unique_id=1619944211]
 script = ExtResource("2_entrees")
-ControleLocal = false
 
-[node name="Immobilisation" type="Node" parent="." unique_id=1324159718 node_paths=PackedStringArray("Joueur", "Minuterie")]
+[node name="Immobilisation" type="Node" parent="." unique_id=1324159718 node_paths=PackedStringArray("Minuterie")]
 script = ExtResource("3_immobilisation")
-Joueur = NodePath("..")
 Minuterie = NodePath("MinuterieImmobilisation")
-SonCamera = ExtResource("16_detection")
-SonCoup = ExtResource("17_coup_recu")
 
 [node name="MinuterieImmobilisation" type="Timer" parent="Immobilisation" unique_id=333198494]
 one_shot = true
@@ -155,16 +152,19 @@ Joueur = NodePath("..")
 [node name="SynchroJoueur" type="MultiplayerSynchronizer" parent="." unique_id=1775950073]
 replication_config = SubResource("SceneReplicationConfig_joueur")
 
-[node name="SonsVoleur" type="Node3D" parent="." unique_id=1085975052 node_paths=PackedStringArray("Joueur", "Interaction", "Inventaire", "Pas")]
+[node name="SonsVoleur" type="Node3D" parent="." unique_id=1085975052 node_paths=PackedStringArray("Joueur", "Interaction", "Inventaire", "Immobilisation", "Pas")]
 script = ExtResource("10_rf2s0")
 Joueur = NodePath("..")
 Interaction = NodePath("../Interaction")
 Inventaire = NodePath("../Inventaire")
+Immobilisation = NodePath("../Immobilisation")
 Pas = NodePath("Pas")
 CoupDePoing = ExtResource("12_6u4if")
 PriseOeuvre = ExtResource("13_lrpr2")
 DepotOeuvre = ExtResource("14_fqsnu")
 VenteOeuvres = ExtResource("15_vente")
+DetectionCamera = ExtResource("16_detection")
+CoupRecu = ExtResource("17_coup_recu")
 
 [node name="Pas" type="AudioStreamPlayer3D" parent="SonsVoleur" unique_id=874436815]
 stream = ExtResource("11_4jerr")
