@@ -12,7 +12,7 @@ Document de conception : [`Documents/GDD-TP2.pdf`](Documents/GDD-TP2.pdf).
 | Membre | Tâches |
 |---|---|
 | Eva Beaulieu | Modèles du musée, des œuvres d'art et de la caméra de surveillance (Blender) |
-| Artemii Bondar | *À compléter* |
+| Artemii Bondar | Enregistrement et intégration d’éléments audio dans le projet |
 | Ariane De Guise | Projet Godot, InputMap, déplacement du joueur, immobilisation, caméra à la troisième personne, multijoueur en réseau, clic gauche (pousser ou voler), œuvres volables (valeur, poids, collision, dépôt du butin), niveaux de difficulté, minuterie, sortie et fin de partie, HUD, cinématiques |
 | Laurianne Loiselle | Modèles, armatures et animations de Clovis, d'Agnès et du gardien (Blender) |
 | Galilee Wandji | *À compléter* |
