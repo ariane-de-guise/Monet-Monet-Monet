@@ -42,6 +42,7 @@ public partial class Sortie : Area3D
 	public bool PeutSortir(Joueur joueur) =>
 		_active && joueur.EstEnJeu && _joueursPartis.Contains(joueur) && Contient(joueur.PositionValidee.Position);
 
+	/// <summary> Vrai si la position est dans la boîte de la zone, agrandie de la marge (calcul dans le repère de la forme). </summary>
 	public bool Contient(Vector3 position)
 	{
 		Vector3 locale = (Forme.GlobalTransform.AffineInverse() * position).Abs();

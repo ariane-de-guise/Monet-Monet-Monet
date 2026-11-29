@@ -3,8 +3,8 @@ using Godot;
 /// <summary>
 /// Affiche l'inventaire ouvert (touche E) : les œuvres transportées avec leur poids et leur valeur,
 /// l'espace restant et la valeur du butin (œuvres déposées comprises). Ne modifie l'inventaire que pour la sélection :
-/// l'œuvre sous le curseur devient l'œuvre sélectionnée, que le clic droit retire. Affiche aussi
-/// les vols refusés par l'hôte (« Inventaire plein »).
+/// l'œuvre sous le curseur devient l'œuvre sélectionnée, que le clic droit retire. Les vols refusés
+/// par l'hôte (« Inventaire plein ») sont affichés par son enfant <see cref="AvisVol"/>.
 /// <para>
 /// Les commandes de l'interface ignorent la souris (<c>mouse_filter = Ignore</c>), sauf la zone de
 /// défilement (<c>Pass</c>) pour la molette : le clic droit n'est jamais consommé par l'interface et
@@ -22,13 +22,11 @@ public partial class InterfaceInventaire : CanvasLayer
 	[ExportGroup("Composants")]
 	[Export] public Inventaire Inventaire { get; set; } = null!;
 	[Export] public EntreesJoueur Entrees { get; set; } = null!;
-	[Export] public Interaction Interaction { get; set; } = null!;
 	[Export] public Control Panneau { get; set; } = null!;
 	[Export] public VBoxContainer ListeOeuvres { get; set; } = null!;
 	[Export] public Label EtiquetteVide { get; set; } = null!;
 	[Export] public Label EtiquetteEspace { get; set; } = null!;
 	[Export] public Label EtiquetteValeur { get; set; } = null!;
-	[Export] public AvisVol AvisVol { get; set; } = null!;
 
 	private StyleBoxFlat _styleLigne = null!;
 	private StyleBoxFlat _styleLigneSelectionnee = null!;
@@ -41,7 +39,6 @@ public partial class InterfaceInventaire : CanvasLayer
 		Inventaire.ContenuChange += ReconstruireListe;
 		Inventaire.SelectionChange += SurSelectionChange;
 		Inventaire.OuvertureChange += SurOuvertureChange;
-		Interaction.VolRefuse += AvisVol.Afficher;
 		Entrees.ControleLocalChange += SurControleLocalChange;
 
 		Visible = Entrees.ControleLocal;
@@ -54,7 +51,6 @@ public partial class InterfaceInventaire : CanvasLayer
 		Inventaire.ContenuChange -= ReconstruireListe;
 		Inventaire.SelectionChange -= SurSelectionChange;
 		Inventaire.OuvertureChange -= SurOuvertureChange;
-		Interaction.VolRefuse -= AvisVol.Afficher;
 		Entrees.ControleLocalChange -= SurControleLocalChange;
 	}
 
@@ -92,11 +88,11 @@ public partial class InterfaceInventaire : CanvasLayer
 
 		EtiquetteVide.Visible = Inventaire.Oeuvres.Count == 0;
 		EtiquetteEspace.Text =
-			$"Espace restant : {FormaterPoids(Inventaire.EspaceRestant)} / {FormaterPoids(Inventaire.CapaciteMaximale)} lbs";
+			$"Espace restant : {Inventaire.EspaceRestant} / {Inventaire.CapaciteMaximale} lbs";
 		EtiquetteValeur.Text = $"Butin : {FormatMonnaie.Formater(Inventaire.ValeurTotale)}";
 	}
 
-	private PanelContainer CreerLigne(IOeuvreVolable oeuvre, bool selectionnee)
+	private PanelContainer CreerLigne(Oeuvre oeuvre, bool selectionnee)
 	{
 		PanelContainer ligne = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
 		ligne.AddThemeStyleboxOverride("panel", selectionnee ? _styleLigneSelectionnee : _styleLigne);
@@ -105,11 +101,11 @@ public partial class InterfaceInventaire : CanvasLayer
 		colonnes.AddThemeConstantOverride("separation", 32);
 		ligne.AddChild(colonnes);
 
-		Label nom = CreerEtiquetteLigne(Inventaire.NomOeuvre(oeuvre));
+		Label nom = CreerEtiquetteLigne(oeuvre.Nom);
 		nom.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
 		nom.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
 		colonnes.AddChild(nom);
-		colonnes.AddChild(CreerEtiquetteLigne($"{FormaterPoids(oeuvre.Poids)} lbs"));
+		colonnes.AddChild(CreerEtiquetteLigne($"{oeuvre.Poids} lbs"));
 		colonnes.AddChild(CreerEtiquetteLigne(FormatMonnaie.Formater(oeuvre.Valeur)));
 		return ligne;
 	}
@@ -140,6 +136,4 @@ public partial class InterfaceInventaire : CanvasLayer
 		style.SetContentMarginAll(MargeLigne);
 		return style;
 	}
-
-	private static string FormaterPoids(int poids) => poids.ToString();
 }

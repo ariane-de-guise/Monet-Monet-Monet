@@ -48,12 +48,12 @@ public partial class InterfacePartie : CanvasLayer
 
 	private void SurVoleurMisEnJeu(Joueur voleur)
 	{
-		if (!voleur.IsMultiplayerAuthority() || voleur.Inventaire is not Inventaire inventaire)
+		if (!voleur.IsMultiplayerAuthority())
 			return;
 
 		_voleur = voleur;
-		_inventaire = inventaire;
-		inventaire.ContenuChange += AfficherInventaire;
+		_inventaire = voleur.Inventaire;
+		_inventaire.ContenuChange += AfficherInventaire;
 		IndicateurImmobilisation.Lier(voleur.Immobilisation);
 		AfficherInventaire();
 		MettreAJourVisibilite();

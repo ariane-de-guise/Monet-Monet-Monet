@@ -4,7 +4,7 @@ using Godot;
 /// Œuvre à voler (GDD, Liste des œuvres p. 13), comme la clé à collectionner du cours 4 : un Area3D
 /// avec ses données en propriétés exportées. Le modèle 3D est l'enfant « Modele ».
 /// <list type="bullet">
-/// <item><see cref="Interaction"/> la détecte par la couche « oeuvres », et l'hôte valide le vol.</item>
+/// <item><see cref="Interaction"/> la détecte par la couche « oeuvres », et l'hôte valide le vol (#29).</item>
 /// <item>Un corps statique (couche « decor ») empêche de la traverser ; sa boîte est celle du modèle.</item>
 /// <item>Quand le voleur local s'approche, une étiquette affiche son nom et son poids.</item>
 /// <item>Volée, elle est cachée et ne bloque plus le passage : retirée de l'inventaire, elle revient à sa place.</item>
@@ -13,7 +13,7 @@ using Godot;
 /// </list>
 /// Elle appartient au groupe « oeuvres » (mini-carte : les œuvres pas encore volées).
 /// </summary>
-public partial class Oeuvre : Area3D, IOeuvreVolable
+public partial class Oeuvre : Area3D
 {
 	/// <summary> Les valeurs tirées sont arrondies au millier. </summary>
 	private const int Arrondi = 1000;
@@ -22,9 +22,11 @@ public partial class Oeuvre : Area3D, IOeuvreVolable
 	private const float MargeEtiquette = 0.3f;
 
 	[Export] public string Nom { get; set; } = "";
-	[Export(PropertyHint.Range, "0,1000000000,1000,suffix:$")] public int ValeurMin { get; set; } = 1000;
-	[Export(PropertyHint.Range, "0,1000000000,1000,suffix:$")] public int ValeurMax { get; set; } = 1000;
-	[Export(PropertyHint.Range, "1,50,1,suffix:lbs")] public int Poids { get; set; } = 1;
+	[Export] public int ValeurMin { get; set; } = 1000;
+	[Export] public int ValeurMax { get; set; } = 1000;
+
+	/// <summary> En livres (lbs). </summary>
+	[Export] public int Poids { get; set; } = 1;
 
 	[ExportGroup("Composants")]
 	[Export] public CollisionShape3D FormeInteraction { get; set; } = null!;
@@ -54,12 +56,14 @@ public partial class Oeuvre : Area3D, IOeuvreVolable
 
 	public override void _ExitTree() => _partie.PartieDemarree -= SurPartieDemarree;
 
+	/// <summary> Volée : l'œuvre quitte le musée. </summary>
 	public void Retirer()
 	{
 		Hide();
 		FormeCorps.SetDeferred(CollisionShape3D.PropertyName.Disabled, true);
 	}
 
+	/// <summary> Retirée de l'inventaire : l'œuvre revient à sa place dans le musée. </summary>
 	public void Replacer()
 	{
 		Etiquette.Hide();
@@ -67,14 +71,18 @@ public partial class Oeuvre : Area3D, IOeuvreVolable
 		FormeCorps.SetDeferred(CollisionShape3D.PropertyName.Disabled, false);
 	}
 
-	/// <summary> Boîte de collision, zone d'interaction et étiquette placées d'après la taille du modèle. </summary>
+	/// <summary>
+	/// Chaque œuvre a un modèle de taille différente : la boîte qui englobe tous ses maillages place la
+	/// collision, la zone d'interaction et l'étiquette, sans régler chaque œuvre à la main.
+	/// </summary>
 	private void AjusterAuModele()
 	{
 		Aabb boite = new();
 		bool premiere = true;
-		foreach (Node noeud in GetNode("Modele").FindChildren("*", nameof(MeshInstance3D)))
+		foreach (Node noeud in GetNode("Modele").FindChildren("*", "MeshInstance3D"))
 		{
 			var maillage = (MeshInstance3D)noeud;
+			// Boîte du maillage, ramenée dans le repère de l'œuvre.
 			Aabb locale = GlobalTransform.AffineInverse() * maillage.GlobalTransform * maillage.GetAabb();
 			boite = premiere ? locale : boite.Merge(locale);
 			premiere = false;

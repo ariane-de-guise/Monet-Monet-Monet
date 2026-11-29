@@ -15,10 +15,10 @@ public partial class TableauButin : Control
 
 	/// <param name="oeuvres"> Œuvres volées, affichées de la plus précieuse à la moins précieuse. </param>
 	/// <param name="total"> Valeur validée par l'hôte à la sortie. </param>
-	public void Remplir(IEnumerable<IOeuvreVolable> oeuvres, int total)
+	public void Remplir(IEnumerable<Oeuvre> oeuvres, int total)
 	{
-		foreach (IOeuvreVolable oeuvre in oeuvres.OrderByDescending(oeuvre => oeuvre.Valeur))
-			Lignes.AddChild(CreerLigne(Inventaire.NomOeuvre(oeuvre), FormatMonnaie.Formater(oeuvre.Valeur)));
+		foreach (Oeuvre oeuvre in oeuvres.OrderByDescending(oeuvre => oeuvre.Valeur))
+			Lignes.AddChild(CreerLigne(oeuvre.Nom, FormatMonnaie.Formater(oeuvre.Valeur)));
 
 		EtiquetteVide.Visible = Lignes.GetChildCount() == 0;
 		EtiquetteTotal.Text = FormatMonnaie.Formater(total);

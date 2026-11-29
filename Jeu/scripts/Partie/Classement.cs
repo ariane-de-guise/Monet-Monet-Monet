@@ -1,19 +1,20 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using Godot;
 
 /// <summary>
 /// Meilleur score de chaque niveau de difficulté, sauvegardé sur l'ordinateur du joueur
 /// (GDD p. 10, Sauvegarde). Quand le voleur local sort du musée, la valeur de son butin remplace
 /// le record du niveau joué si elle le dépasse (GDD p. 6, Dénouement).
+/// <para>
+/// Comme le SaveManager du cours 4 : ce nœud garde l'état et décide quand sauvegarder ;
+/// <see cref="ServiceClassement"/> s'occupe du disque.
+/// </para>
 /// </summary>
 public partial class Classement : Node
 {
 	[Signal] public delegate void MeilleurScoreChangeEventHandler(NiveauDifficulte niveau, int score);
-
-	private const string CheminFichier = "user://classement.cfg";
-	private const string Section = "meilleurs_scores";
-	private const int ScoreParDefaut = 0;
 
 	[Export] public Partie Partie { get; set; } = null!;
 
@@ -28,40 +29,24 @@ public partial class Classement : Node
 
 	public override void _ExitTree() => Partie.JoueurLocalSorti -= SurJoueurLocalSorti;
 
-	public int MeilleurScore(NiveauDifficulte niveau) =>
-		_meilleursScores.GetValueOrDefault(niveau, ScoreParDefaut);
+	public int MeilleurScore(NiveauDifficulte niveau) => _meilleursScores.GetValueOrDefault(niveau, 0);
 
 	/// <summary> Enregistre le score s'il dépasse le record du niveau ; retourne vrai si c'est un nouveau record. </summary>
 	public bool Enregistrer(NiveauDifficulte niveau, int score)
 	{
-		if (score <= MeilleurScore(niveau))
-			return false;
-
 		// Relit le fichier pour ne pas effacer les records écrits par une autre instance du jeu.
-		ConfigFile fichier = new();
-		Error chargement = fichier.Load(CheminFichier);
-		if (chargement != Error.Ok && chargement != Error.FileNotFound)
-		{
-			GD.PushError($"Impossible de charger le classement : {chargement}.");
+		Charger();
+		if (ErreurChargement != null || score <= MeilleurScore(niveau))
 			return false;
-		}
-
-		int recordFichier = Math.Max(ScoreParDefaut, fichier.GetValue(Section, Cle(niveau), ScoreParDefaut).AsInt32());
-		if (score <= recordFichier)
-		{
-			_meilleursScores[niveau] = recordFichier;
-			return false;
-		}
-
-		fichier.SetValue(Section, Cle(niveau), score);
-		Error sauvegarde = fichier.Save(CheminFichier);
-		if (sauvegarde != Error.Ok)
-		{
-			GD.PushError($"Impossible d'enregistrer le classement : {sauvegarde}.");
-			return false;
-		}
 
 		_meilleursScores[niveau] = score;
+		Error resultat = ServiceClassement.Sauvegarder(VersDonnees());
+		if (resultat != Error.Ok)
+		{
+			GD.PushError($"Impossible d'enregistrer le classement : {resultat}.");
+			return false;
+		}
+
 		EmitSignal(SignalName.MeilleurScoreChange, Variant.From(niveau), score);
 		return true;
 	}
@@ -77,35 +62,33 @@ public partial class Classement : Node
 		_meilleursScores.Clear();
 		ErreurChargement = null;
 
-		ConfigFile fichier = new();
-		Error resultat = fichier.Load(CheminFichier);
-		if (resultat == Error.FileNotFound)
-			return;
-
-		if (resultat != Error.Ok)
+		DonneesClassement? donnees;
+		try
 		{
-			ErreurChargement = resultat.ToString();
-			GD.PushError($"Impossible de charger le classement : {resultat}.");
+			donnees = ServiceClassement.Charger();
+		}
+		catch (JsonException erreur)
+		{
+			ErreurChargement = erreur.Message;
+			GD.PushError($"Impossible de charger le classement : {erreur.Message}");
 			return;
 		}
+
+		if (donnees == null)
+			return;
 
 		foreach (NiveauDifficulte niveau in Enum.GetValues<NiveauDifficulte>())
 		{
-			Variant score = fichier.GetValue(Section, Cle(niveau), ScoreParDefaut);
-			_meilleursScores[niveau] = Math.Max(ScoreParDefaut, score.AsInt32());
+			if (donnees.MeilleursScores.TryGetValue(niveau.ToString(), out int score))
+				_meilleursScores[niveau] = score;
 		}
 	}
 
-	private static string Cle(NiveauDifficulte niveau)
+	private DonneesClassement VersDonnees()
 	{
-		return niveau switch
-		{
-			// Clé d'avant le renommage de « Facile » en « Débutant », gardée pour relire les scores déjà enregistrés.
-			NiveauDifficulte.Debutant => "facile",
-			NiveauDifficulte.Normal => "normal",
-			NiveauDifficulte.Difficile => "difficile",
-			NiveauDifficulte.Xtreme => "xtreme",
-			_ => throw new ArgumentOutOfRangeException(nameof(niveau), niveau, null),
-		};
+		DonneesClassement donnees = new();
+		foreach (KeyValuePair<NiveauDifficulte, int> score in _meilleursScores)
+			donnees.MeilleursScores[score.Key.ToString()] = score.Value;
+		return donnees;
 	}
 }

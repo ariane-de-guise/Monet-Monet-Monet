@@ -53,7 +53,7 @@ public partial class CinematiqueVictoire : Node3D
 	/// <param name="oeuvres"> Œuvres volées, détaillées dans le tableau. </param>
 	/// <param name="total"> Valeur du butin validée par l'hôte. </param>
 	/// <param name="gagne"> Faux si l'adversaire l'emporte : le rire remplace le son de victoire. </param>
-	public async Task Jouer(Node3D doublure, IEnumerable<IOeuvreVolable> oeuvres, int total, bool gagne)
+	public async Task Jouer(Node3D doublure, IEnumerable<Oeuvre> oeuvres, int total, bool gagne)
 	{
 		_gagne = gagne;
 		Danseur.AddChild(doublure);

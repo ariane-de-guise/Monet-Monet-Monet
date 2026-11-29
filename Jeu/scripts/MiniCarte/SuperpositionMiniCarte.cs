@@ -149,7 +149,7 @@ public partial class SuperpositionMiniCarte : Control
 
 	private void DessinerOeuvre(VueMiniCarte vue, Node3D oeuvre, float echelle)
 	{
-		if (!EstDessinable(oeuvre) || oeuvre is IOeuvreVolable { EstDisponible: false })
+		if (!EstDessinable(oeuvre) || oeuvre is Oeuvre { EstDisponible: false })
 			return;
 
 		Vector2 centre = vue.Projeter(oeuvre.GlobalPosition, Size);

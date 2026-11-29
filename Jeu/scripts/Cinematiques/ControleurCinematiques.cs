@@ -71,7 +71,7 @@ public partial class ControleurCinematiques : Node3D
 		if (voleur != null && sorti)
 		{
 			bool gagne = resultat != ResultatPartie.Defaite;
-			Enchainer(() => Victoire.Jouer(voleur.CreerDoublure(), voleur.InventaireJoueur?.Butin ?? [], valeurButin, gagne));
+			Enchainer(() => Victoire.Jouer(voleur.CreerDoublure(), voleur.Inventaire.Butin, valeurButin, gagne));
 		}
 		else if (voleur != null && resultat != ResultatPartie.Victoire)
 			Enchainer(Echec.Jouer);

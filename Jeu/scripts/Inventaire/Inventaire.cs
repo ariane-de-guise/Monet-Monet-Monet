@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 
 /// <summary>
@@ -17,16 +16,15 @@ using Godot;
 /// <item><see cref="SignalName.ContenuChange"/> est émis à chaque ajout, retrait ou dépôt (HUD, issue #37).</item>
 /// </list>
 /// </summary>
-public partial class Inventaire : Node, IInventaire
+public partial class Inventaire : Node
 {
-	/// <summary> Émis après chaque ajout ou retrait. Lire <see cref="Oeuvres"/>, <see cref="PoidsTotal"/>, etc. </summary>
+	/// <summary> Émis après chaque ajout, retrait ou dépôt. Lire <see cref="Oeuvres"/>, <see cref="PoidsTotal"/>, etc. </summary>
 	[Signal] public delegate void ContenuChangeEventHandler();
 
-	/// <param name="oeuvre"> Nœud de l'œuvre, qui implémente <see cref="IOeuvreVolable"/>. </param>
-	[Signal] public delegate void OeuvreAjouteeEventHandler(Node oeuvre);
+	[Signal] public delegate void OeuvreAjouteeEventHandler();
 
 	/// <summary> Émis chez tous les peers, une fois l'œuvre replacée dans le musée. </summary>
-	[Signal] public delegate void OeuvreRetireeEventHandler(Node oeuvre);
+	[Signal] public delegate void OeuvreRetireeEventHandler();
 
 	/// <summary> Émis chez tous les peers quand des œuvres sont mises à l'abri dans la zone de sortie. </summary>
 	[Signal] public delegate void OeuvresDeposeesEventHandler();
@@ -38,33 +36,61 @@ public partial class Inventaire : Node, IInventaire
 
 	public const int AucuneSelection = -1;
 
-	[Export(PropertyHint.Range, "1,200,1,suffix:lbs")] public int CapaciteMaximale { get; set; } = 50;
+	/// <summary> En livres (lbs). </summary>
+	[Export] public int CapaciteMaximale { get; set; } = 50;
 
 	[ExportGroup("Composants")]
 	[Export] public Joueur Joueur { get; set; } = null!;
 	[Export] public EntreesJoueur Entrees { get; set; } = null!;
 
-	private readonly List<IOeuvreVolable> _oeuvres = new();
+	private readonly List<Oeuvre> _oeuvres = new();
 
 	/// <summary> Œuvres mises à l'abri dans la zone de sortie : elles comptent dans le butin, pas dans le poids. </summary>
-	private readonly List<IOeuvreVolable> _oeuvresDeposees = new();
+	private readonly List<Oeuvre> _oeuvresDeposees = new();
 
-	public IReadOnlyList<IOeuvreVolable> Oeuvres => _oeuvres;
-
-	public int PoidsTotal => _oeuvres.Sum(oeuvre => oeuvre.Poids);
-
-	public int EspaceRestant => Mathf.Max(0, CapaciteMaximale - PoidsTotal);
-
-	public IEnumerable<IOeuvreVolable> Butin => _oeuvresDeposees.Concat(_oeuvres);
-
-	public int ValeurTotale => Butin.Sum(oeuvre => oeuvre.Valeur);
+	/// <summary> Œuvres transportées. </summary>
+	public IReadOnlyList<Oeuvre> Oeuvres => _oeuvres;
 
 	public int IndexSelectionne { get; private set; } = AucuneSelection;
 
-	public IOeuvreVolable? OeuvreSelectionnee =>
-		IndexSelectionne == AucuneSelection ? null : _oeuvres[IndexSelectionne];
-
 	public bool EstOuvert { get; private set; }
+
+	/// <summary> Poids des œuvres transportées, en lbs. </summary>
+	public int PoidsTotal
+	{
+		get
+		{
+			int poids = 0;
+			foreach (Oeuvre oeuvre in _oeuvres)
+				poids += oeuvre.Poids;
+			return poids;
+		}
+	}
+
+	public int EspaceRestant => Mathf.Max(0, CapaciteMaximale - PoidsTotal);
+
+	/// <summary> Œuvres déposées et œuvres transportées (tableau du butin final). </summary>
+	public List<Oeuvre> Butin
+	{
+		get
+		{
+			List<Oeuvre> butin = new(_oeuvresDeposees);
+			butin.AddRange(_oeuvres);
+			return butin;
+		}
+	}
+
+	/// <summary> Valeur du butin : œuvres déposées et œuvres transportées. </summary>
+	public int ValeurTotale
+	{
+		get
+		{
+			int valeur = 0;
+			foreach (Oeuvre oeuvre in Butin)
+				valeur += oeuvre.Valeur;
+			return valeur;
+		}
+	}
 
 	/// <summary>
 	/// Le serveur a l'autorité de ce nœud, même si le voleur appartient à son joueur : seul le serveur peut
@@ -85,46 +111,31 @@ public partial class Inventaire : Node, IInventaire
 		Entrees.RetraitOeuvreDemande -= SurRetraitOeuvreDemande;
 	}
 
-	public bool PeutAjouter(IOeuvreVolable oeuvre) => oeuvre.Poids <= EspaceRestant;
+	public bool PeutAjouter(Oeuvre oeuvre) => oeuvre.Poids <= EspaceRestant;
 
-	public void Ajouter(IOeuvreVolable oeuvre)
+	/// <summary> Appelé chez tous les peers une fois le vol validé par l'hôte (<see cref="Interaction"/>). </summary>
+	public void Ajouter(Oeuvre oeuvre)
 	{
 		if (_oeuvres.Contains(oeuvre) || !PeutAjouter(oeuvre))
 		{
-			GD.PushWarning($"Œuvre {NomOeuvre(oeuvre)} non ajoutée : déjà présente ou trop lourde.");
+			GD.PushWarning($"Œuvre {oeuvre.Nom} non ajoutée : déjà présente ou trop lourde.");
 			return;
 		}
 
 		_oeuvres.Add(oeuvre);
-		EmitSignal(SignalName.OeuvreAjoutee, (Node)oeuvre);
+		EmitSignal(SignalName.OeuvreAjoutee);
 		EmitSignal(SignalName.ContenuChange);
-	}
-
-	/// <summary> Joueur local : demande à l'hôte de retirer l'œuvre à cet index. </summary>
-	public void Retirer(int index)
-	{
-		if (index < 0 || index >= _oeuvres.Count || !Joueur.EstEnJeu || Joueur.Immobilisation.EstActive)
-			return;
-
-		RpcId(GestionnaireReseau.IdentifiantHote, MethodName.DemanderRetrait, ((Node)_oeuvres[index]).GetPath());
 	}
 
 	/// <summary> Appelé chez tous les peers une fois le dépôt validé par l'hôte (<see cref="Partie"/>). </summary>
 	public void Deposer()
 	{
-		bool aDesOeuvres = _oeuvres.Count > 0;
-		_oeuvresDeposees.AddRange(_oeuvres);
-		Vider();
-		if (aDesOeuvres)
-			EmitSignal(SignalName.OeuvresDeposees);
-	}
-
-	public void Vider()
-	{
 		if (_oeuvres.Count == 0) return;
 
+		_oeuvresDeposees.AddRange(_oeuvres);
 		_oeuvres.Clear();
 		ChangerSelection(AucuneSelection);
+		EmitSignal(SignalName.OeuvresDeposees);
 		EmitSignal(SignalName.ContenuChange);
 	}
 
@@ -136,9 +147,14 @@ public partial class Inventaire : Node, IInventaire
 
 	public void Basculer() => ChangerOuverture(!EstOuvert);
 
-	public void Fermer() => ChangerOuverture(false);
+	/// <summary> Joueur local : clic droit, inventaire ouvert, sur l'œuvre sélectionnée. </summary>
+	private void SurRetraitOeuvreDemande()
+	{
+		if (!EstOuvert || IndexSelectionne == AucuneSelection || !Joueur.EstEnJeu || Joueur.Immobilisation.EstActive)
+			return;
 
-	public static string NomOeuvre(IOeuvreVolable oeuvre) => oeuvre.Nom;
+		RpcId(GestionnaireReseau.IdentifiantHote, MethodName.DemanderRetrait, _oeuvres[IndexSelectionne].GetPath());
+	}
 
 	// ----- Validation par l'hôte -----
 
@@ -172,35 +188,39 @@ public partial class Inventaire : Node, IInventaire
 		int index = IndexOeuvre(cheminOeuvre);
 		if (index == -1) return;
 
-		IOeuvreVolable retiree = _oeuvres[index];
+		Oeuvre retiree = _oeuvres[index];
 		_oeuvres.RemoveAt(index);
-		AjusterSelectionApresRetrait(index);
 		retiree.Replacer();
+		AjusterSelectionApresRetrait(index);
 
-		EmitSignal(SignalName.OeuvreRetiree, (Node)retiree);
+		EmitSignal(SignalName.OeuvreRetiree);
+		// L'interface reconstruit la liste et surligne la ligne de IndexSelectionne.
 		EmitSignal(SignalName.ContenuChange);
 	}
 
-	private int IndexOeuvre(NodePath cheminOeuvre) =>
-		_oeuvres.FindIndex(oeuvre => ((Node)oeuvre).GetPath() == cheminOeuvre);
-
-	private void SurRetraitOeuvreDemande()
+	/// <returns> L'index de l'œuvre dans <see cref="Oeuvres"/>, ou -1 si elle n'y est pas. </returns>
+	private int IndexOeuvre(NodePath cheminOeuvre)
 	{
-		if (EstOuvert && IndexSelectionne != AucuneSelection)
-			Retirer(IndexSelectionne);
+		for (int i = 0; i < _oeuvres.Count; i++)
+		{
+			if (_oeuvres[i].GetPath() == cheminOeuvre)
+				return i;
+		}
+		return -1;
 	}
 
+	/// <summary> La sélection suit l'œuvre qu'elle désignait, ou passe à la dernière ligne. </summary>
 	private void AjusterSelectionApresRetrait(int indexRetire)
 	{
 		if (IndexSelectionne == AucuneSelection) return;
 
 		int nouvelIndex = IndexSelectionne > indexRetire ? IndexSelectionne - 1 : IndexSelectionne;
-		ChangerSelection(Mathf.Min(nouvelIndex, _oeuvres.Count - 1), forcer: true);
+		ChangerSelection(Mathf.Min(nouvelIndex, _oeuvres.Count - 1));
 	}
 
-	private void ChangerSelection(int index, bool forcer = false)
+	private void ChangerSelection(int index)
 	{
-		if (index == IndexSelectionne && !forcer) return;
+		if (index == IndexSelectionne) return;
 
 		IndexSelectionne = index;
 		EmitSignal(SignalName.SelectionChange, index);

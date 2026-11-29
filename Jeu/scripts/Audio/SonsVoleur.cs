@@ -76,9 +76,9 @@ public partial class SonsVoleur : Node3D
 	/// <summary> Émis seulement quand l'hôte a validé le coup : le poing a bien touché. </summary>
 	private void SurJoueurPousse(Joueur victime) => CoupDePoing.Play();
 
-	private void SurOeuvreAjoutee(Node oeuvre) => PriseOeuvre.Play();
+	private void SurOeuvreAjoutee() => PriseOeuvre.Play();
 
-	private void SurOeuvreRetiree(Node oeuvre) => DepotOeuvre.Play();
+	private void SurOeuvreRetiree() => DepotOeuvre.Play();
 
 	/// <summary> Inventaire vidé sur la case verte : le butin est vendu. </summary>
 	private void SurOeuvresDeposees() => VenteOeuvres.Play();

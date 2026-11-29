@@ -15,7 +15,7 @@ public partial class EntreesJoueur : Node
 	[Signal] public delegate void RetraitOeuvreDemandeEventHandler();
 	[Signal] public delegate void SortieDemandeeEventHandler();
 
-	/// <param name="deplacement"> Déplacement de la souris en pixels. </param>
+	/// <param name="deplacement"> Déplacement de la souris en pixels du viewport (cours 2, Relative). </param>
 	[Signal] public delegate void RotationCameraDemandeeEventHandler(Vector2 deplacement);
 	[Signal] public delegate void ControleLocalChangeEventHandler(bool controleLocal);
 
@@ -54,7 +54,7 @@ public partial class EntreesJoueur : Node
 		if (evenement is InputEventMouseMotion mouvement)
 		{
 			if (Input.MouseMode == Input.MouseModeEnum.Captured)
-				EmitSignal(SignalName.RotationCameraDemandee, mouvement.ScreenRelative);
+				EmitSignal(SignalName.RotationCameraDemandee, mouvement.Relative);
 			return;
 		}
 

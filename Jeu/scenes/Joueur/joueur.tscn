@@ -36,11 +36,8 @@ properties/1/replication_mode = 1
 properties/2/path = NodePath("Modele/Voleur/ArbreAnimation:EtatAffiche")
 properties/2/spawn = true
 properties/2/replication_mode = 2
-properties/3/path = NodePath("Modele/Voleur/ArbreAnimation:NumeroCoup")
-properties/3/spawn = true
-properties/3/replication_mode = 2
 
-[node name="Joueur" type="CharacterBody3D" unique_id=1327813026 node_paths=PackedStringArray("Entrees", "Immobilisation", "Modele", "PositionValidee", "Inventaire", "ReferenceOrientation")]
+[node name="Joueur" type="CharacterBody3D" unique_id=1327813026 node_paths=PackedStringArray("Entrees", "Immobilisation", "Inventaire", "PositionValidee", "Modele", "ReferenceOrientation")]
 collision_layer = 2
 collision_mask = 7
 script = ExtResource("1_joueur")
@@ -81,21 +78,22 @@ script = ExtResource("8_inventaire")
 Joueur = NodePath("..")
 Entrees = NodePath("../EntreesJoueur")
 
-[node name="InterfaceInventaire" parent="." unique_id=37543417 node_paths=PackedStringArray("Inventaire", "Entrees", "Interaction") instance=ExtResource("9_interface_inventaire")]
+[node name="InterfaceInventaire" parent="." unique_id=37543417 node_paths=PackedStringArray("Inventaire", "Entrees") instance=ExtResource("9_interface_inventaire")]
 Inventaire = NodePath("../Inventaire")
 Entrees = NodePath("../EntreesJoueur")
-Interaction = NodePath("../Interaction")
 
-[node name="CameraJoueur" type="Node3D" parent="." unique_id=208440745 node_paths=PackedStringArray("Cible", "Entrees", "PivotVertical", "Bras", "Camera")]
-top_level = true
+[node name="AvisVol" parent="InterfaceInventaire" node_paths=PackedStringArray("Interaction")]
+Interaction = NodePath("../../Interaction")
+
+[node name="CameraJoueur" type="Node3D" parent="." unique_id=208440745 node_paths=PackedStringArray("Entrees", "PivotVertical", "Camera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 script = ExtResource("5_camera")
-Cible = NodePath("..")
 Entrees = NodePath("../EntreesJoueur")
 PivotVertical = NodePath("PivotVertical")
-Bras = NodePath("PivotVertical/BrasCamera")
 Camera = NodePath("PivotVertical/BrasCamera/Camera")
 
 [node name="PivotVertical" type="Node3D" parent="CameraJoueur" unique_id=196068239]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, 0, 0)
 
 [node name="BrasCamera" type="SpringArm3D" parent="CameraJoueur/PivotVertical" unique_id=1480923001]
 shape = SubResource("SphereShape3D_bras")

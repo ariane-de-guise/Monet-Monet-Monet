@@ -144,7 +144,7 @@ public partial class MiniCarte : CanvasLayer
 	private VueMiniCarte VuePetite()
 	{
 		Vector3 position = _voleur!.GlobalPosition;
-		Vector3 devant = -(_voleur.ReferenceOrientation ?? _voleur).GlobalBasis.Z;
+		Vector3 devant = -_voleur.ReferenceOrientation.GlobalBasis.Z;
 		return new VueMiniCarte(
 			new Vector3(position.X, 0.0f, position.Z),
 			VueMiniCarte.LacetVers(devant),
@@ -211,10 +211,10 @@ public partial class MiniCarte : CanvasLayer
 	private List<T> Lister<T>() where T : Node =>
 		RacineJeu.FindChildren("*", "", true, false).OfType<T>().ToList();
 
-	/// <summary> Les œuvres sont celles qui respectent le contrat <see cref="IOeuvreVolable"/>. </summary>
+	/// <summary> Toutes les œuvres de la scène (<see cref="Oeuvre"/>). </summary>
 	private List<Node3D> ListerOeuvres() =>
 		RacineJeu.FindChildren("*", "", true, false)
-			.Where(noeud => noeud is IOeuvreVolable)
+			.Where(noeud => noeud is Oeuvre)
 			.OfType<Node3D>()
 			.ToList();
 }

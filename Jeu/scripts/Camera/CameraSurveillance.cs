@@ -8,10 +8,11 @@ using Godot;
 /// </summary>
 public partial class CameraSurveillance : Node3D
 {
-	private const double DureeImmobilisation = 5.0;
+	/// <summary> GDD p. 9 : un voleur détecté est immobilisé 5 secondes. </summary>
+	[Export] public double DureeImmobilisation { get; set; } = 5.0;
 
-	/// <summary> Temps laissé au voleur, après son immobilisation, pour quitter le cône. </summary>
-	[Export(PropertyHint.Range, "0,10,0.5,suffix:s")] public double DelaiGrace { get; set; } = 2.0;
+	/// <summary> Temps laissé au voleur (en secondes), après son immobilisation, pour quitter le cône. </summary>
+	[Export] public double DelaiGrace { get; set; } = 2.0;
 
 	[ExportGroup("Composants")]
 	[Export] public Area3D ZoneDetection { get; set; } = null!;
@@ -20,10 +21,10 @@ public partial class CameraSurveillance : Node3D
 	[Export] public Timer MinuterieAleatoire { get; set; } = null!;
 
 	[ExportGroup("Mouvement")]
-	[Export(PropertyHint.Range, "0,180,1,suffix:°")]
-	public float AngleBalayage { get; set; } = 60.0f;
-	[Export(PropertyHint.Range, "1,180,1,suffix:°/s")]
-	public float VitesseBalayage { get; set; } = 35.0f;
+	/// <summary> Angle maximal, en degrés, de chaque côté de la position de départ. </summary>
+	[Export] public float AngleBalayage { get; set; } = 60.0f;
+	/// <summary> En degrés par seconde. </summary>
+	[Export] public float VitesseBalayage { get; set; } = 35.0f;
 
 	private readonly RandomNumberGenerator _generateurAleatoire = new();
 	private Partie _partie = null!;
@@ -55,11 +56,22 @@ public partial class CameraSurveillance : Node3D
 		if (!_partieCommencee)
 			return;
 
-		float dt = (float)delta;
-		if (_mode == ModeCameras.Balayage)
-			Balayer(dt);
-		else if (_mode == ModeCameras.Aleatoires)
-			AllerVersAngleAleatoire(dt);
+		// Comme le pattern State du cours 3 : un comportement par mode.
+		switch (_mode)
+		{
+			case ModeCameras.Statiques:
+				break;
+
+			case ModeCameras.Balayage:
+				// Arrivée au bout du balayage : la caméra repart dans l'autre sens.
+				if (TournerVers(_directionBalayage * AngleBalayage, (float)delta))
+					_directionBalayage *= -1.0f;
+				break;
+
+			case ModeCameras.Aleatoires:
+				TournerVers(_angleAleatoireCible, (float)delta);
+				break;
+		}
 	}
 
 	private void SurPartieDemarree(ParametresDifficulte parametres)
@@ -96,32 +108,17 @@ public partial class CameraSurveillance : Node3D
 		}
 	}
 
-	private void Balayer(float delta)
+	/// <summary> Tourne la tête vers l'angle visé (en degrés) ; retourne vrai une fois l'angle atteint. </summary>
+	private bool TournerVers(float angleCible, float delta)
 	{
-		float limite = Mathf.DegToRad(AngleBalayage);
-		float angle = Mathf.MoveToward(
-			TeteMobile.Rotation.Y,
-			_directionBalayage * limite,
-			Mathf.DegToRad(VitesseBalayage) * delta);
-		TeteMobile.Rotation = new Vector3(0.0f, angle, 0.0f);
-
-		if (Mathf.IsEqualApprox(angle, _directionBalayage * limite))
-			_directionBalayage *= -1.0f;
-	}
-
-	private void AllerVersAngleAleatoire(float delta)
-	{
-		float angle = Mathf.MoveToward(
-			TeteMobile.Rotation.Y,
-			_angleAleatoireCible,
-			Mathf.DegToRad(VitesseBalayage) * delta);
-		TeteMobile.Rotation = new Vector3(0.0f, angle, 0.0f);
+		float angle = Mathf.MoveToward(TeteMobile.RotationDegrees.Y, angleCible, VitesseBalayage * delta);
+		TeteMobile.RotationDegrees = new Vector3(0.0f, angle, 0.0f);
+		return Mathf.IsEqualApprox(angle, angleCible);
 	}
 
 	private void ChoisirNouvelAngleAleatoire()
 	{
-		float limite = Mathf.DegToRad(AngleBalayage);
-		_angleAleatoireCible = _generateurAleatoire.RandfRange(-limite, limite);
+		_angleAleatoireCible = _generateurAleatoire.RandfRange(-AngleBalayage, AngleBalayage);
 		MinuterieAleatoire.Start();
 	}
 }

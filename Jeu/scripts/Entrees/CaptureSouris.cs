@@ -73,8 +73,8 @@ public partial class CaptureSouris : Node
 	// Seul l'inventaire du joueur local peut s'ouvrir : celui d'un joueur distant n'émet jamais ce signal.
 	private void SurJoueurApparu(Node noeud)
 	{
-		if (noeud is Joueur { Inventaire: Inventaire inventaire })
-			inventaire.OuvertureChange += SurOuvertureInventaireChange;
+		if (noeud is Joueur joueur)
+			joueur.Inventaire.OuvertureChange += SurOuvertureInventaireChange;
 	}
 
 	private void SurOuvertureInventaireChange(bool ouvert)

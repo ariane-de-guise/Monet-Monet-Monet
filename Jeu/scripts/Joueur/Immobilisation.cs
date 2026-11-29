@@ -40,13 +40,12 @@ public partial class Immobilisation : Node
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
 	private void RecevoirImmobilisation(double duree, int cause) => Immobiliser(duree, (CauseImmobilisation)cause);
 
-	/// <returns> Faux si le joueur était déjà immobilisé ou si la durée n'est pas positive. </returns>
-	public bool Immobiliser(double duree, CauseImmobilisation cause)
+	/// <summary> Chez chaque peer : un joueur déjà immobilisé ne l'est pas de nouveau. </summary>
+	private void Immobiliser(double duree, CauseImmobilisation cause)
 	{
-		if (EstActive || duree <= 0.0) return false;
+		if (EstActive) return;
 
 		Minuterie.Start(duree);
 		EmitSignal(SignalName.Debutee, duree, Variant.From(cause));
-		return true;
 	}
 }

@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
 using Godot;
 
 /// <summary>
@@ -9,7 +7,6 @@ using Godot;
 /// </summary>
 public partial class Interaction : Node
 {
-	[Signal] public delegate void OeuvreVoleeEventHandler(Node oeuvre);
 	[Signal] public delegate void JoueurPousseEventHandler(Joueur victime);
 	[Signal] public delegate void VolRefuseEventHandler(string message);
 
@@ -37,36 +34,46 @@ public partial class Interaction : Node
 		if (!Joueur.EstEnJeu || Joueur.Immobilisation.EstActive)
 			return;
 
-		Joueur? victime = PlusProche(ZonePortee.GetOverlappingBodies().OfType<Joueur>().Where(PeutEtrePousse));
+		Joueur? victime = VictimeLaPlusProche();
 		if (victime != null)
 		{
 			RpcId(GestionnaireReseau.IdentifiantHote, MethodName.DemanderPoussee, victime.IdentifiantReseau);
 			return;
 		}
 
-		Node3D? oeuvre = PlusProche(OeuvresDisponibles());
+		Oeuvre? oeuvre = OeuvreLaPlusProche();
 		if (oeuvre != null)
 			RpcId(GestionnaireReseau.IdentifiantHote, MethodName.DemanderVol, oeuvre.GetPath());
 	}
 
-	private bool PeutEtrePousse(Joueur autre) => autre != Joueur && autre.EstEnJeu && !autre.Immobilisation.EstActive;
-
-	private IEnumerable<Node3D> OeuvresDisponibles() => ZonePortee.GetOverlappingBodies()
-		.Concat<Node3D>(ZonePortee.GetOverlappingAreas())
-		.Select(TrouverOeuvre)
-		.OfType<Node3D>()
-		.Where(noeud => noeud is IOeuvreVolable { EstDisponible: true });
-
-	private T? PlusProche<T>(IEnumerable<T> noeuds) where T : Node3D =>
-		noeuds.MinBy(noeud => Joueur.GlobalPosition.DistanceSquaredTo(noeud.GlobalPosition));
-
-	/// <summary> L'œuvre est le corps détecté ou un de ses parents. </summary>
-	private static Node? TrouverOeuvre(Node? noeud)
+	/// <summary> L'autre voleur à portée, s'il peut être poussé. </summary>
+	private Joueur? VictimeLaPlusProche()
 	{
-		while (noeud != null && noeud is not IOeuvreVolable)
-			noeud = noeud.GetParent();
-		return noeud;
+		Joueur? plusProche = null;
+		foreach (Node3D corps in ZonePortee.GetOverlappingBodies())
+		{
+			if (corps is Joueur autre && autre != Joueur && autre.EstEnJeu && !autre.Immobilisation.EstActive
+				&& EstPlusProche(autre, plusProche))
+				plusProche = autre;
+		}
+		return plusProche;
 	}
+
+	/// <summary> Les œuvres sont des Area3D sur la couche « oeuvres », que la zone de portée détecte. </summary>
+	private Oeuvre? OeuvreLaPlusProche()
+	{
+		Oeuvre? plusProche = null;
+		foreach (Area3D zone in ZonePortee.GetOverlappingAreas())
+		{
+			if (zone is Oeuvre oeuvre && oeuvre.EstDisponible && EstPlusProche(oeuvre, plusProche))
+				plusProche = oeuvre;
+		}
+		return plusProche;
+	}
+
+	private bool EstPlusProche(Node3D candidat, Node3D? plusProche) =>
+		plusProche == null
+		|| Joueur.GlobalPosition.DistanceTo(candidat.GlobalPosition) < Joueur.GlobalPosition.DistanceTo(plusProche.GlobalPosition);
 
 	// ----- Validation par l'hôte -----
 
@@ -88,13 +95,13 @@ public partial class Interaction : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
 	private void DemanderVol(NodePath cheminOeuvre)
 	{
-		if (!DemandeValide() || GetNodeOrNull(cheminOeuvre) is not Node3D noeud || noeud is not IOeuvreVolable oeuvre
-			|| !EstAPortee(noeud.GlobalPosition))
+		var oeuvre = GetNodeOrNull<Oeuvre>(cheminOeuvre);
+		if (!DemandeValide() || oeuvre == null || !EstAPortee(oeuvre.GlobalPosition))
 			return;
 
 		if (!oeuvre.EstDisponible)
 			RpcId(Joueur.IdentifiantReseau, MethodName.AnnoncerRefus, "Cette œuvre a déjà été volée");
-		else if (Joueur.InventaireJoueur?.PeutAjouter(oeuvre) == false)
+		else if (!Joueur.Inventaire.PeutAjouter(oeuvre))
 			RpcId(Joueur.IdentifiantReseau, MethodName.AnnoncerRefus, "Inventaire plein");
 		else
 			Rpc(MethodName.ConfirmerVol, cheminOeuvre);
@@ -120,6 +127,7 @@ public partial class Interaction : Node
 
 	// ----- Décisions de l'hôte, appliquées chez tous les peers -----
 
+	/// <summary> Exécuté chez tous les peers : chacun joue le coup de poing de ce voleur. </summary>
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
 	private void ConfirmerPoussee(long identifiantVictime)
 	{
@@ -130,12 +138,12 @@ public partial class Interaction : Node
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
 	private void ConfirmerVol(NodePath cheminOeuvre)
 	{
-		if (GetNodeOrNull(cheminOeuvre) is not IOeuvreVolable oeuvre)
+		var oeuvre = GetNodeOrNull<Oeuvre>(cheminOeuvre);
+		if (oeuvre == null)
 			return;
 
 		oeuvre.Retirer();
-		Joueur.InventaireJoueur?.Ajouter(oeuvre);
-		EmitSignal(SignalName.OeuvreVolee, (Node)oeuvre);
+		Joueur.Inventaire.Ajouter(oeuvre);
 	}
 
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
