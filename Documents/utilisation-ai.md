@@ -1613,3 +1613,15 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
 - **Fichiers modifiés :** `Jeu/audio/sfx/frappe.ogg` ; cette entrée du journal. `punch.wav` reste la source du coup : il ne faut plus le supprimer.
 - **Vérification :** enveloppe de volume mesurée ; importation sans interface sans erreur.
 - **À valider par l'équipe :** l'écoute en partie.
+
+---
+
+## 2026-11-28 — Claque plus forte dans le son de frappe (#40)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; FFmpeg 9.0.2.
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** rendre le coup (`punch.wav`) plus fort que le « tiens-toi » ; `feature/implementation-audio`.
+- **Nature de l'aide :** traitement audio : coup monté de 14 dB dans un limiteur (crête toujours à −1 dBFS), soit environ 6 dB de plus perçus ; le reste du silence du début est retiré (le coup part tout de suite). Le « tiens-toi » ne change pas.
+- **Fichiers modifiés :** `Jeu/audio/sfx/frappe.ogg` ; cette entrée du journal.
+- **Vérification :** enveloppe de volume mesurée ; importation sans interface sans erreur.
+- **À valider par l'équipe :** l'écoute en partie.
