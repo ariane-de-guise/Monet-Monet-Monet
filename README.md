@@ -16,7 +16,7 @@ Répartition tirée des tableaux de projet GitHub de l'équipe
 | Membre | Programmation (Godot) | Modélisation (Blender) et autres |
 |---|---|---|
 | Eva Beaulieu | Menu principal ; système d'inventaire ; caméras de surveillance ; sauvegarde du meilleur score par niveau de difficulté | Musée ; caméra de surveillance ; statues et tableaux (La Joconde, Le Code de Hammurabi, la Statue de Vol-au-Vent, les statues d'or, Danse des étoiles, La Chambre oubliée, Un hiver sans fin) ; GDD |
-| Artemii Bondar | Intégration des sons et de la musique | Sons et musiques (enregistrés par l'équipe) |
+| Artemii Bondar | Intégration des sons et de la musique | Enregistrement et intégration d'éléments audio dans le projet |
 | Ariane De Guise | InputMap et déplacement du joueur ; caméra à la troisième personne ; animations des voleurs avec un AnimationTree ; intégration du musée dans Godot ; multijoueur en réseau ; clic gauche (pousser un joueur ou prendre une œuvre) ; niveaux de difficulté ; minuterie, sortie et fin de partie ; HUD ; cinématiques | GDD ; README |
 | Laurianne Loiselle | Intégration du musée dans Godot ; œuvres à voler (Le Poisson volant, Noir profond) | Clovis et Agnès (modèles, armatures, animations) ; garde de sécurité ; GDD |
 | Galilée Wandji | Gardes de sécurité ; mini-carte | — |
