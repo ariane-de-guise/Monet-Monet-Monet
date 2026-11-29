@@ -131,6 +131,7 @@ DepotOeuvre = NodePath("DepotOeuvre")
 
 [node name="Pas" type="AudioStreamPlayer3D" parent="SonsVoleur" unique_id=874436815]
 stream = ExtResource("11_4jerr")
+volume_db = 20.5
 max_distance = 20.0
 bus = &"Effets"
 
@@ -141,6 +142,7 @@ bus = &"Effets"
 
 [node name="PriseOeuvre" type="AudioStreamPlayer3D" parent="SonsVoleur" unique_id=1436484728]
 stream = ExtResource("13_lrpr2")
+volume_db = 18.5
 max_distance = 20.0
 bus = &"Effets"
 

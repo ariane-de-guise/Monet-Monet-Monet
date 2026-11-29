@@ -23,32 +23,40 @@ Coup = NodePath("Coup")
 
 [node name="Musique" type="AudioStreamPlayer" parent="." unique_id=731258405]
 stream = ExtResource("2_po2vb")
+volume_db = 10.5
 bus = &"Musique"
 
 [node name="DetectionCamera" type="AudioStreamPlayer" parent="." unique_id=1944949124]
 stream = ExtResource("3_c60rg")
+volume_db = 8.5
 bus = &"Effets"
 
 [node name="AlarmeGarde" type="AudioStreamPlayer" parent="." unique_id=792348045]
 stream = ExtResource("4_4eir7")
+volume_db = 18.0
 bus = &"Effets"
 
 [node name="Succes" type="AudioStreamPlayer" parent="." unique_id=326312598]
 stream = ExtResource("5_nbvrm")
+volume_db = 11.5
 bus = &"Effets"
 
 [node name="Coup" type="AudioStreamPlayer" parent="." unique_id=313996174]
 stream = ExtResource("6_y3cs2")
+volume_db = 4.5
 bus = &"Effets"
 
 [node name="MusiqueMenu" type="AudioStreamPlayer" parent="." unique_id=1032183074]
 stream = ExtResource("7_xpfur")
+volume_db = 12.5
 bus = &"Musique"
 
 [node name="MusiqueFin" type="AudioStreamPlayer" parent="." unique_id=148835860]
 stream = ExtResource("8_vtlir")
+volume_db = 9.5
 bus = &"Musique"
 
 [node name="AlarmeMinuterie" type="AudioStreamPlayer" parent="." unique_id=1084255499]
 stream = ExtResource("9_alarme")
+volume_db = -2.0
 bus = &"Effets"

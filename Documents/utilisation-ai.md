@@ -1542,3 +1542,20 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
 - **Fichiers modifiés :** `Jeu/default_bus_layout.tres` (volumes réglés par A. Bondar dans l'éditeur : `Musique` à environ −14 dB, `Effets` à environ −3 dB) ; `Jeu/scenes/Audio/GestionnaireAudio.tscn` (`unique_id` ajouté par Godot) ; cette entrée du journal. Le reformatage de `arbre_animation_garde.tres` par Godot a été annulé.
 - **Vérification :** relecture du `git diff`.
 - **À valider par l'équipe :** l'équilibre des volumes pendant une partie à deux fenêtres.
+
+---
+
+## 2026-11-28 — Sons des cinématiques (corde, prison, victoire) et équilibrage des volumes (#40)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; FFmpeg 9.0.2 ; Godot 4.7.2 .NET (sans interface).
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** intégrer trois enregistrements d'A. De Guise (`corde`, `prison`, `win`) aux cinématiques et équilibrer les volumes de la musique et des effets ; `feature/implementation-audio`.
+- **Nature de l'aide :** traitement audio (découpe des silences, filtre passe-haut à 80 Hz, réduction du bruit de fond, fondus, normalisation à −18 LUFS, crête ≤ −1 dBFS) et modification directe des scènes.
+- **Fichiers modifiés :**
+  - `Jeu/audio/cinematiques/` : `corde.ogg`, `prison.ogg`, `victoire.ogg`. Dans `prison.ogg`, le « haha loser » est baissé de 9 dB sous le bruit de la prison qui tombe, et le silence entre les deux est raccourci à 0,6 s.
+  - `cinematique_corde.tscn` : lecteur 3D `Accroche/Son`, lancé par la chronologie au début de la descente et de la remontée (l'adversaire l'entend selon la distance).
+  - `cinematique_echec.tscn` : lecteur `Son`, lancé à 2,6 s, quand les barreaux commencent à tomber.
+  - `cinematique_victoire.tscn` : lecteur `Son`, lancé au début de l'entrée (étoile).
+  - Volumes : mesurés en LUFS, puis compensés par le `volume_db` de chaque lecteur (`GestionnaireAudio.tscn`, `joueur.tscn`) ; cibles : effets −18 LUFS, musique −21 LUFS, pas −24 LUFS (boucle), sans dépasser −1 dBFS en crête. Les bus `Musique` et `Effets` reviennent à 0 dB et servent de réglage global ; un limiteur (plafond −1 dB) sur `Master` évite la saturation quand plusieurs sons se superposent.
+- **Vérification :** `dotnet build` : 0 erreur ; importation sans interface ; test temporaire (supprimé) : chaque son se lance au bon moment de sa chronologie, sur le bus `Effets`.
+- **À valider par l'équipe :** l'équilibre à l'écoute pendant une partie à deux fenêtres ; le coup de poing et le dépôt d'œuvre restent un peu plus bas (crêtes déjà proches de 0 dBFS).
