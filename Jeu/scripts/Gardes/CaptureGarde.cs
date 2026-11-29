@@ -1,4 +1,3 @@
-using System.Linq;
 using Godot;
 
 /// <summary>
@@ -25,13 +24,16 @@ public partial class CaptureGarde : Area3D
 	/// <returns> Vrai si un voleur touché vient d'être capturé. </returns>
 	public bool CapturerVoleurTouche()
 	{
-		foreach (Joueur voleur in GetOverlappingBodies().OfType<Joueur>())
+		foreach (Node3D corps in GetOverlappingBodies())
 		{
-			if (!EstCapturable(voleur) || !voleur.Immobilisation.ImmobiliserPourTous(DureeImmobilisation, CauseImmobilisation.Garde))
+			if (corps is not Joueur voleur || !EstCapturable(voleur))
 				continue;
 
-			_delaisGrace.Proteger(voleur, DureeImmobilisation + DelaiNouvelleCapture);
-			return true;
+			if (voleur.Immobilisation.ImmobiliserPourTous(DureeImmobilisation, CauseImmobilisation.Garde))
+			{
+				_delaisGrace.Proteger(voleur, DureeImmobilisation + DelaiNouvelleCapture);
+				return true;
+			}
 		}
 
 		return false;

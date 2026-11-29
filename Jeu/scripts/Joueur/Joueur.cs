@@ -45,7 +45,7 @@ public partial class Joueur : CharacterBody3D
 	{
 		// Le modèle (Clovis ou Agnès) vient de la scène héritée : joueur_clovis.tscn ou joueur_agnes.tscn.
 		Animations = Modele.GetNode<AnimationsVoleur>("Voleur/ArbreAnimation");
-		CouchesVisuelles.MasquerSurMiniCarte(Modele);
+		CouchesVisuelles.MasquerSurMiniCarte(Modele.GetNode("Voleur"));
 		EtatChange += Animations.SurEtatChange;
 
 		Entrees.SautDemande += Sauter;

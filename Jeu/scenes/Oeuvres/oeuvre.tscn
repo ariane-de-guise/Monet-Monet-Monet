@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/Oeuvres/Oeuvre.cs" id="1_oeuvre"]
+[ext_resource type="Material" path="res://ressources/mini_carte/marqueur_oeuvre.tres" id="2_marqueur"]
+[ext_resource type="Material" path="res://ressources/mini_carte/contour_noir.tres" id="3_contour"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_oeuvre"]
 radius = 0.75
@@ -10,6 +12,20 @@ resource_local_to_scene = true
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_proximite"]
 radius = 2.5
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_marqueur"]
+top_radius = 0.35
+bottom_radius = 0.35
+height = 0.05
+radial_segments = 24
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_contour"]
+top_radius = 0.45
+bottom_radius = 0.45
+height = 0.05
+radial_segments = 24
+rings = 0
 
 [node name="Oeuvre" type="Area3D" groups=["oeuvres"] node_paths=PackedStringArray("FormeInteraction", "FormeCorps", "Etiquette", "Proximite")]
 collision_layer = 8
@@ -40,9 +56,22 @@ shape = SubResource("SphereShape3D_proximite")
 
 [node name="Etiquette" type="Label3D" parent="."]
 visible = false
+layers = 524288
 billboard = 1
 no_depth_test = true
 fixed_size = true
 pixel_size = 0.0008
 font_size = 36
 outline_size = 10
+
+[node name="MarqueurCarte" type="MeshInstance3D" parent="."]
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_marqueur")
+surface_material_override/0 = ExtResource("2_marqueur")
+
+[node name="Contour" type="MeshInstance3D" parent="MarqueurCarte"]
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_contour")
+surface_material_override/0 = ExtResource("3_contour")

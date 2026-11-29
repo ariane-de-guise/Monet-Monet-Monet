@@ -1,13 +1,12 @@
-using System.Collections.Generic;
-using System.Linq;
 using Godot;
 
 /// <summary>
-/// Garde de sécurité (GDD p. 9). Machine à états : il patrouille entre des points de passage, poursuit
-/// en courant le voleur qu'il aperçoit, puis le capture au contact ; s'il le perd de vue pendant 3 s,
-/// il retourne à sa patrouille. Le garde décide et déplace son corps ; ses composants font le reste :
-/// <see cref="DeplacementGarde"/> trouve le chemin et contourne les autres gardes, <see cref="VisionGarde"/> repère le voleur et
-/// <see cref="CaptureGarde"/> l'immobilise.
+/// Garde de sécurité (GDD p. 9). Machine à états, comme l'ennemi du cours 3 (enum, switch et
+/// <see cref="ChangerEtat"/>) : il patrouille entre les points de son parcours, poursuit en courant le
+/// voleur qu'il aperçoit, puis le capture au contact ; s'il le perd de vue pendant 3 s, il reprend sa
+/// patrouille. Comme l'AgentController du cours 12, le NavigationAgent3D donne le prochain point du
+/// trajet et le garde déplace lui-même son corps avec MoveAndSlide. <see cref="VisionGarde"/> repère
+/// le voleur et <see cref="CaptureGarde"/> l'immobilise.
 /// <para>
 /// Seul l'hôte décide. <see cref="Etat"/> est répliqué par le MultiplayerSynchronizer : chez les deux
 /// joueurs, chaque changement émet <see cref="SignalName.EtatChange"/>, qu'écoutent les animations.
@@ -18,20 +17,22 @@ public partial class Garde : CharacterBody3D
 	[Signal] public delegate void EtatChangeEventHandler(EtatGarde nouvelEtat);
 
 	[ExportGroup("Vitesses")]
-	[Export(PropertyHint.Range, "0,20,0.1,suffix:m/s")] public float VitesseMarche { get; set; } = 3.5f;
-	[Export(PropertyHint.Range, "0,20,0.1,suffix:m/s")] public float VitesseCourse { get; set; } = 7.0f;
-	[Export(PropertyHint.Range, "0,30,0.5")] public float VitesseRotation { get; set; } = 10.0f;
+	[Export] public float VitesseMarche { get; set; } = 3.5f;
+	[Export] public float VitesseCourse { get; set; } = 7.0f;
 
 	[ExportGroup("Comportement")]
-	/// <summary> Temps sans voir le voleur au bout duquel le garde abandonne la poursuite. </summary>
-	[Export(PropertyHint.Range, "0,10,0.5,suffix:s")] public double DelaiOubli { get; set; } = 3.0;
+	/// <summary> Distance (horizontale) à laquelle un point du parcours est atteint. </summary>
+	[Export] public float DistancePointAtteint { get; set; } = 0.8f;
 
-	/// <summary> Temps passé sur place après une capture (animation « Attraper »), avant de reprendre la patrouille. </summary>
-	[Export(PropertyHint.Range, "0,5,0.1,suffix:s")] public double PauseCapture { get; set; } = 1.5;
+	/// <summary> Temps sans voir le voleur au bout duquel le garde abandonne la poursuite (s). </summary>
+	[Export] public double DelaiOubli { get; set; } = 3.0;
+
+	/// <summary> Temps passé sur place après une capture (animation « Attraper »), avant de reprendre la patrouille (s). </summary>
+	[Export] public double PauseCapture { get; set; } = 1.5;
 
 	[ExportGroup("Composants")]
 	[Export] public Node3D Modele { get; set; } = null!;
-	[Export] public DeplacementGarde Deplacement { get; set; } = null!;
+	[Export] public NavigationAgent3D Agent { get; set; } = null!;
 	[Export] public VisionGarde Vision { get; set; } = null!;
 	[Export] public CaptureGarde ZoneCapture { get; set; } = null!;
 
@@ -59,27 +60,20 @@ public partial class Garde : CharacterBody3D
 		}
 	}
 
+	// Hôte seulement.
 	private Partie? _partie;
-	private IReadOnlyList<Vector3> _points = [];
+	private Node3D[] _points = new Node3D[0];
 	private float _multiplicateurVitesse = 1.0f;
 	private int _indexPoint;
 	private Joueur? _cible;
 	private Vector3 _dernierePositionVue;
-	private double _derniereVue;
-	private double _finPause;
+	private double _tempsSansVoir;
+	private double _tempsPause;
 
-	private static double Maintenant => Time.GetTicksMsec() / 1000.0;
-
-	public override void _Ready()
-	{
-		CouchesVisuelles.MasquerSurMiniCarte(Modele);
-		Deplacement.VitesseSureCalculee += Avancer;
-	}
-
-	public override void _ExitTree() => Deplacement.VitesseSureCalculee -= Avancer;
+	public override void _Ready() => CouchesVisuelles.MasquerSurMiniCarte(Modele);
 
 	/// <summary> Hôte seulement, avant l'ajout à la scène : donne au garde sa partie, son parcours et sa vitesse. </summary>
-	public void Initialiser(Partie partie, IReadOnlyList<Vector3> points, float multiplicateurVitesse)
+	public void Initialiser(Partie partie, Node3D[] points, float multiplicateurVitesse)
 	{
 		_partie = partie;
 		_points = points;
@@ -88,143 +82,170 @@ public partial class Garde : CharacterBody3D
 	}
 
 	/// <summary> Fin de partie : le garde s'arrête sur place, chez les deux joueurs. </summary>
-	public void Arreter() => Changer(EtatGarde.Arret);
+	public void Arreter() => ChangerEtat(EtatGarde.Arret);
 
 	public override void _PhysicsProcess(double delta)
 	{
-		if (_partie == null || _points.Count == 0 || !Multiplayer.IsServer())
+		// Chez l'adversaire, le garde n'est qu'une copie : sa position arrive par le réseau.
+		if (_partie == null || !Multiplayer.IsServer())
 			return;
 
-		double maintenant = Maintenant;
-		Vector3 vitesse = Etat switch
+		Vector3 direction = Vector3.Zero;
+		switch (Etat)
 		{
-			EtatGarde.Patrouille => Patrouiller(maintenant),
-			EtatGarde.Poursuite => Poursuivre(maintenant),
-			EtatGarde.Capture => Attendre(maintenant),
-			_ => Vector3.Zero,
-		};
+			case EtatGarde.Patrouille:
+				direction = Patrouiller();
+				break;
 
-		Deplacement.DemanderVitesse(vitesse * _multiplicateurVitesse);
+			case EtatGarde.Poursuite:
+				direction = Poursuivre(delta);
+				break;
+
+			case EtatGarde.Capture:
+				Attendre(delta);
+				break;
+
+			case EtatGarde.Arret:
+				break;
+		}
+
+		Avancer(direction, delta);
 	}
 
-	/// <returns> Vitesse horizontale voulue. </returns>
-	private Vector3 Patrouiller(double maintenant)
+	public void ChangerEtat(EtatGarde nouvelEtat)
 	{
-		if (TrouverVoleurVisible() is { } voleur)
+		Etat = nouvelEtat;
+
+		switch (nouvelEtat)
+		{
+			case EtatGarde.Patrouille:
+				// Il repart vers le point où il allait avant la poursuite.
+				_cible = null;
+				break;
+
+			case EtatGarde.Poursuite:
+				_tempsSansVoir = 0.0;
+				break;
+
+			case EtatGarde.Capture:
+				_tempsPause = 0.0;
+				break;
+
+			case EtatGarde.Arret:
+				break;
+		}
+	}
+
+	private Vector3 Patrouiller()
+	{
+		Joueur? voleur = TrouverVoleurVisible();
+		if (voleur != null)
 		{
 			_cible = voleur;
-			Apercevoir(voleur, maintenant);
-			Changer(EtatGarde.Poursuite);
+			_dernierePositionVue = voleur.GlobalPosition;
+			ChangerEtat(EtatGarde.Poursuite);
 			return Vector3.Zero;
 		}
 
-		if (TenterCapture(maintenant))
+		if (TenterCapture())
 			return Vector3.Zero;
 
-		if (Deplacement.EstArrive(_points[_indexPoint]))
-			_indexPoint = (_indexPoint + 1) % _points.Count;
+		// Point atteint : au suivant ; le modulo ramène au premier après le dernier (cours 12).
+		if (EstArrive(_points[_indexPoint].GlobalPosition))
+			_indexPoint = (_indexPoint + 1) % _points.Length;
 
-		return Deplacement.DirectionVers(_points[_indexPoint]) * VitesseMarche;
+		return DirectionVers(_points[_indexPoint].GlobalPosition);
 	}
 
-	private Vector3 Poursuivre(double maintenant)
+	private Vector3 Poursuivre(double delta)
 	{
 		if (_cible == null || !ZoneCapture.EstCapturable(_cible))
 		{
-			ReprendrePatrouille();
+			ChangerEtat(EtatGarde.Patrouille);
 			return Vector3.Zero;
 		}
 
 		if (Vision.Voit(_cible))
-			Apercevoir(_cible, maintenant);
-		else if (maintenant - _derniereVue >= DelaiOubli)
 		{
-			ReprendrePatrouille();
-			return Vector3.Zero;
+			_dernierePositionVue = _cible.GlobalPosition;
+			_tempsSansVoir = 0.0;
+		}
+		else
+		{
+			_tempsSansVoir += delta;
+			if (_tempsSansVoir >= DelaiOubli)
+			{
+				ChangerEtat(EtatGarde.Patrouille);
+				return Vector3.Zero;
+			}
 		}
 
-		if (TenterCapture(maintenant))
+		if (TenterCapture())
 			return Vector3.Zero;
 
-		return Deplacement.DirectionVers(_dernierePositionVue) * VitesseCourse;
+		// Il court vers l'endroit où il a vu le voleur pour la dernière fois.
+		return DirectionVers(_dernierePositionVue);
 	}
 
-	private Vector3 Attendre(double maintenant)
+	private void Attendre(double delta)
 	{
-		if (maintenant >= _finPause)
-			ReprendrePatrouille();
-
-		return Vector3.Zero;
+		_tempsPause += delta;
+		if (_tempsPause >= PauseCapture)
+			ChangerEtat(EtatGarde.Patrouille);
 	}
 
-	private void Apercevoir(Joueur voleur, double maintenant)
-	{
-		_dernierePositionVue = voleur.GlobalPosition;
-		_derniereVue = maintenant;
-	}
-
-	private bool TenterCapture(double maintenant)
+	private bool TenterCapture()
 	{
 		if (!ZoneCapture.CapturerVoleurTouche())
 			return false;
 
-		_finPause = maintenant + PauseCapture;
-		Changer(EtatGarde.Capture);
+		ChangerEtat(EtatGarde.Capture);
 		return true;
 	}
 
-	private Joueur? TrouverVoleurVisible() =>
-		_partie!.Apparition.Joueurs.FirstOrDefault(voleur => ZoneCapture.EstCapturable(voleur) && Vision.Voit(voleur));
-
-	private void ReprendrePatrouille()
+	private Joueur? TrouverVoleurVisible()
 	{
-		_cible = null;
-		_indexPoint = IndexPointLePlusProche();
-		Changer(EtatGarde.Patrouille);
-	}
-
-	private int IndexPointLePlusProche()
-	{
-		int plusProche = 0;
-		for (int i = 1; i < _points.Count; i++)
+		foreach (Joueur voleur in _partie!.Apparition.Joueurs)
 		{
-			if (Deplacement.DistanceVers(_points[i]) < Deplacement.DistanceVers(_points[plusProche]))
-				plusProche = i;
+			if (ZoneCapture.EstCapturable(voleur) && Vision.Voit(voleur))
+				return voleur;
 		}
 
-		return plusProche;
+		return null;
 	}
 
-	private void Changer(EtatGarde nouvelEtat)
+	/// <summary> Cours 12 : l'agent calcule le trajet, le garde suit le prochain point, à l'horizontale. </summary>
+	private Vector3 DirectionVers(Vector3 destination)
 	{
-		Etat = nouvelEtat;
-		Deplacement.RecalculerAuProchainAppel();
+		Agent.TargetPosition = destination;
+		Vector3 direction = Agent.GetNextPathPosition() - GlobalPosition;
+		direction.Y = 0.0f;
+		return direction.Normalized();
 	}
 
-	/// <summary> Applique la vitesse corrigée par l'évitement (hôte seulement : les copies sont synchronisées). </summary>
-	private void Avancer(Vector3 vitesseSure)
+	private bool EstArrive(Vector3 destination)
 	{
-		if (_partie == null)
-			return;
+		Vector3 distance = destination - GlobalPosition;
+		distance.Y = 0.0f;
+		return distance.Length() <= DistancePointAtteint;
+	}
 
-		float dt = (float)GetPhysicsProcessDeltaTime();
-		Vector3 horizontale = new(vitesseSure.X, 0.0f, vitesseSure.Z);
-		Velocity = new Vector3(horizontale.X, Velocity.Y, horizontale.Z);
+	/// <summary> Comme le joueur (cours 2) : gravité, vitesse horizontale, MoveAndSlide, puis le modèle regarde où il va. </summary>
+	private void Avancer(Vector3 direction, double delta)
+	{
+		Vector3 velocity = Velocity;
 		if (!IsOnFloor())
-			Velocity += GetGravity() * dt;
+			velocity += GetGravity() * (float)delta;
 
+		float vitesse = (Etat == EtatGarde.Poursuite ? VitesseCourse : VitesseMarche) * _multiplicateurVitesse;
+		velocity.X = direction.X * vitesse;
+		velocity.Z = direction.Z * vitesse;
+
+		Velocity = velocity;
 		MoveAndSlide();
-		if (horizontale.LengthSquared() > Mathf.Epsilon)
-			Orienter(horizontale.Normalized(), dt);
-	}
 
-	private void Orienter(Vector3 direction, float dt)
-	{
-		// Le modèle regarde vers -Z, comme celui des voleurs.
-		float angleCible = Mathf.Atan2(-direction.X, -direction.Z);
-		float ponderation = 1.0f - Mathf.Exp(-VitesseRotation * dt);
-		Vector3 rotation = Modele.GlobalRotation;
-		rotation.Y = Mathf.LerpAngle(rotation.Y, angleCible, ponderation);
-		Modele.GlobalRotation = rotation;
+		// Le modèle regarde vers -Z, l'avant par convention dans Godot.
+		if (direction != Vector3.Zero)
+			Modele.LookAt(Modele.GlobalPosition + direction, Vector3.Up);
 	}
 }

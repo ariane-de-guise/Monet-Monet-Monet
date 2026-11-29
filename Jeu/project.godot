@@ -99,6 +99,15 @@ confirmer_sortie={
 3d_physics/layer_2="joueurs"
 3d_physics/layer_3="gardes"
 3d_physics/layer_4="oeuvres"
+3d_render/layer_1="monde"
+3d_render/layer_2="mini_carte"
+3d_render/layer_3="carte_agrandie"
+3d_render/layer_20="cache_sur_carte"
+
+[navigation]
+
+3d/default_cell_size=0.2
+3d/default_cell_height=0.2
 
 [physics]
 

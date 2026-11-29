@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using Godot.Collections;
 
@@ -40,11 +41,11 @@ public partial class ApparitionGardes : MultiplayerSpawner
 
 	private void Creer(int numero, float multiplicateurVitesse)
 	{
-		Vector3[] points = PointsDuParcours(Parcours[numero % Parcours.Count]);
+		Node3D[] points = PointsDuParcours(Parcours[numero % Parcours.Count]);
 		var garde = SceneGarde.Instantiate<Garde>();
 		garde.Name = $"Garde{numero}";
 		// Placé avant l'ajout : la position de départ est envoyée avec l'apparition.
-		garde.Position = points[0];
+		garde.Position = points[0].GlobalPosition;
 		garde.Initialiser(Partie, points, multiplicateurVitesse);
 		Conteneur.AddChild(garde, true);
 	}
@@ -58,23 +59,16 @@ public partial class ApparitionGardes : MultiplayerSpawner
 			(noeud as Garde)?.Arreter();
 	}
 
-	/// <summary>
-	/// Points de passage du parcours. Chacun est ramené au point marchable le plus proche, pour qu'un
-	/// marqueur mal placé (dans un mur, par exemple) ne bloque pas le garde.
-	/// </summary>
-	private Vector3[] PointsDuParcours(Node3D parcours)
+	/// <summary> Points de passage du parcours : ses enfants Marker3D, posés au sol, dans l'ordre. </summary>
+	private static Node3D[] PointsDuParcours(Node3D parcours)
 	{
-		Rid carte = GetViewport().World3D.NavigationMap;
-		var points = new System.Collections.Generic.List<Vector3>();
+		var points = new List<Node3D>();
 		foreach (Node enfant in parcours.GetChildren())
 		{
-			if (enfant is not Node3D point)
-				continue;
-
-			Vector3 marchable = NavigationServer3D.MapGetClosestPoint(carte, point.GlobalPosition);
-			points.Add(new Vector3(marchable.X, point.GlobalPosition.Y, marchable.Z));
+			if (enfant is Node3D point)
+				points.Add(point);
 		}
 
-		return [.. points];
+		return points.ToArray();
 	}
 }

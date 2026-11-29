@@ -46,7 +46,7 @@
 [ext_resource type="PackedScene" uid="uid://ci00fmu7qw0fp" path="res://assets/modeles/oeuvres/20_petit_os_fossilise.glb" id="23_gi11u"]
 [ext_resource type="PackedScene" path="res://scenes/Interface/mini_carte.tscn" id="23_mini_carte"]
 [ext_resource type="PackedScene" uid="uid://bq00io1ijd35h" path="res://assets/modeles/oeuvres/24_socle_vide.glb" id="24_11faf"]
-[ext_resource type="Script" uid="uid://bs8hjxjrylk3" path="res://scripts/Gardes/NavigationMusee.cs" id="24_navigation"]
+[ext_resource type="NavigationMesh" path="res://ressources/navigation/maillage_musee.tres" id="24_navigation"]
 [ext_resource type="Script" uid="uid://2qcxupcafobx" path="res://scripts/Gardes/ApparitionGardes.cs" id="25_apparition_gardes"]
 [ext_resource type="PackedScene" uid="uid://bnv27mwg62eow" path="res://assets/modeles/oeuvres/25_poisson_volant.glb" id="25_h546x"]
 [ext_resource type="PackedScene" path="res://scenes/Gardes/garde.tscn" id="26_garde"]
@@ -63,6 +63,7 @@
 [ext_resource type="PackedScene" uid="uid://cji4igg0j4eb5" path="res://assets/modeles/oeuvres/27_le_cri_des_ombres.glb" id="59_cri"]
 [ext_resource type="PackedScene" uid="uid://d38lxm4t5hk8b" path="res://assets/modeles/oeuvres/28_la_foret_silencieuse.glb" id="60_foret"]
 [ext_resource type="PackedScene" uid="uid://cu1abmj2rpdjl" path="res://assets/modeles/oeuvres/29_memoire_dun_ocean.glb" id="61_ocean"]
+[ext_resource type="Material" path="res://ressources/mini_carte/marqueur_sortie.tres" id="65_marqueur_sortie"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ciel"]
 
@@ -81,18 +82,6 @@ ssao_enabled = true
 glow_enabled = true
 glow_intensity = 0.4
 
-[sub_resource type="NavigationMesh" id="NavigationMesh_musee"]
-geometry_parsed_geometry_type = 1
-geometry_collision_mask = 1
-geometry_source_geometry_mode = 1
-geometry_source_group_name = &"navigation_musee"
-cell_size = 0.2
-cell_height = 0.2
-agent_height = 1.6
-agent_radius = 0.4
-agent_max_climb = 0.2
-filter_baking_aabb = AABB(-30, -1, -40, 70, 3.5, 80)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_sortie"]
 size = Vector3(5, 2, 2.4)
 
@@ -103,6 +92,10 @@ albedo_color = Color(0.2, 0.85, 0.35, 0.25)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_sortie"]
 material = SubResource("StandardMaterial3D_sortie")
+size = Vector2(5, 2.4)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_marqueur_sortie"]
+material = ExtResource("65_marqueur_sortie")
 size = Vector2(5, 2.4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_invite"]
@@ -121,7 +114,7 @@ bg_color = Color(0.42, 0.31, 0.13, 1)
 
 [node name="ScenePrincipale" type="Node3D" unique_id=722374164]
 
-[node name="Oeuvres" type="Node3D" parent="." unique_id=1921528183]
+[node name="Oeuvres" type="Node3D" parent="." unique_id=1921528183 groups=["navigation_musee"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 
 [node name="17_le_vase_du_dragon" parent="Oeuvres" unique_id=167825208 instance=ExtResource("28_oeuvre")]
@@ -427,8 +420,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 [node name="EclairageMusee" parent="." unique_id=1656709389 instance=ExtResource("22_eclairage")]
 
 [node name="NavigationMusee" type="NavigationRegion3D" parent="." unique_id=103449633]
-navigation_mesh = SubResource("NavigationMesh_musee")
-script = ExtResource("24_navigation")
+navigation_mesh = ExtResource("24_navigation")
 
 [node name="Gardes" type="Node3D" parent="." unique_id=1543164859]
 
@@ -495,6 +487,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_sortie")
 
+[node name="MarqueurCarte" type="MeshInstance3D" parent="Sortie" unique_id=1191306200]
+layers = 2
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_marqueur_sortie")
+
+[node name="EtiquetteCarte" type="Label3D" parent="Sortie" unique_id=480603116]
+layers = 4
+cast_shadow = 0
+pixel_size = 0.02
+billboard = 1
+no_depth_test = true
+render_priority = 9
+outline_render_priority = 8
+modulate = Color(0.2, 0.9, 0.4, 1)
+text = "SORTIE"
+font_size = 40
+outline_size = 12
+
 [node name="CameraSurveillancePrincipale" parent="." unique_id=413329411 instance=ExtResource("4_camera")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 3.8, 6.225)
 
@@ -525,10 +535,9 @@ Joueurs = NodePath("../Joueurs")
 [node name="InterfacePartie" parent="." unique_id=1960416546 node_paths=PackedStringArray("Partie") instance=ExtResource("17_interface_partie")]
 Partie = NodePath("../Partie")
 
-[node name="MiniCarte" parent="." unique_id=2120177056 node_paths=PackedStringArray("Partie", "Emplacement", "Musee") instance=ExtResource("23_mini_carte")]
+[node name="MiniCarte" parent="." unique_id=2120177056 node_paths=PackedStringArray("Partie", "Batiment") instance=ExtResource("23_mini_carte")]
 Partie = NodePath("../Partie")
-Emplacement = NodePath("../InterfacePartie/Racine/EmplacementMiniCarte")
-Musee = NodePath("../Musee")
+Batiment = [NodePath("../Musee"), NodePath("../EclairageMusee")]
 
 [node name="Cinematiques" type="Node3D" parent="." unique_id=1042131812 node_paths=PackedStringArray("Partie", "Victoire", "Echec")]
 script = ExtResource("18_controleur")
