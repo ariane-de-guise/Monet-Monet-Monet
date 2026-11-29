@@ -1601,3 +1601,15 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
 - **Fichiers modifiés :** `Jeu/audio/sfx/frappe.ogg` ; cette entrée du journal.
 - **Vérification :** enveloppe de volume mesurée (« tiens » et « toi » présents en entier) ; importation sans interface sans erreur.
 - **À valider par l'équipe :** l'écoute en partie.
+
+---
+
+## 2026-11-28 — Son de frappe : coup d'origine suivi de « tiens-toi » (#40)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; FFmpeg 9.0.2.
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** garder le son de coup qui existait déjà (`punch.wav`) et placer le « tiens-toi » d'A. De Guise juste après ; `feature/implementation-audio`.
+- **Nature de l'aide :** traitement audio : `punch.wav` sans ses 0,64 s de silence du début, crête à −1 dBFS ; « tiens-toi » 0,38 s après le coup, environ 2 dB sous lui. La première partie de l'enregistrement `frappe` n'est plus utilisée.
+- **Fichiers modifiés :** `Jeu/audio/sfx/frappe.ogg` ; cette entrée du journal. `punch.wav` reste la source du coup : il ne faut plus le supprimer.
+- **Vérification :** enveloppe de volume mesurée ; importation sans interface sans erreur.
+- **À valider par l'équipe :** l'écoute en partie.
