@@ -1,7 +1,8 @@
 using Godot;
 
 /// <summary>
-/// Sons positionnels d'un voleur (pas, coup de poing, prise et dépôt d'œuvre), entendus par les deux
+/// Sons positionnels d'un voleur (pas, coup de poing, prise et dépôt d'œuvre, vente du butin à la
+/// case verte), entendus par les deux
 /// joueurs selon la distance. Il n'écoute que les signaux du voleur et de ses composants.
 /// </summary>
 public partial class SonsVoleur : Node3D
@@ -21,6 +22,7 @@ public partial class SonsVoleur : Node3D
 	[Export] public AudioStreamPlayer3D CoupDePoing { get; set; } = null!;
 	[Export] public AudioStreamPlayer3D PriseOeuvre { get; set; } = null!;
 	[Export] public AudioStreamPlayer3D DepotOeuvre { get; set; } = null!;
+	[Export] public AudioStreamPlayer3D VenteOeuvres { get; set; } = null!;
 
 	private AnimationsVoleur? _animations;
 
@@ -78,5 +80,6 @@ public partial class SonsVoleur : Node3D
 
 	private void SurOeuvreRetiree(Node oeuvre) => DepotOeuvre.Play();
 
-	private void SurOeuvresDeposees() => DepotOeuvre.Play();
+	/// <summary> Inventaire vidé sur la case verte : le butin est vendu. </summary>
+	private void SurOeuvresDeposees() => VenteOeuvres.Play();
 }

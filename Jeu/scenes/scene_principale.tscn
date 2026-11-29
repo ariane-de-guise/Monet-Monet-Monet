@@ -581,8 +581,9 @@ theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_bouton")
 text = "RETOUR AU MENU"
 
-[node name="GestionnaireAudio" parent="." unique_id=2088833282 node_paths=PackedStringArray("Partie", "Gardes") instance=ExtResource("57_60f6v")]
+[node name="GestionnaireAudio" parent="." unique_id=2088833282 node_paths=PackedStringArray("Partie", "Gardes", "Cinematiques") instance=ExtResource("57_60f6v")]
 Partie = NodePath("../Partie")
 Gardes = NodePath("../Gardes")
+Cinematiques = NodePath("../Cinematiques")
 
 [editable path="Musee"]

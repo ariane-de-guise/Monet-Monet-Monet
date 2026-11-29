@@ -104,10 +104,11 @@ _data = {
 &"echec": SubResource("Animation_echec")
 }
 
-[node name="CinematiqueEchec" type="CanvasLayer" node_paths=PackedStringArray("Chronologie")]
+[node name="CinematiqueEchec" type="CanvasLayer" node_paths=PackedStringArray("Chronologie", "Son")]
 layer = 5
 script = ExtResource("1_echec")
 Chronologie = NodePath("Chronologie")
+Son = NodePath("Son")
 
 [node name="Gyrophares" type="Control" parent="."]
 layout_mode = 3

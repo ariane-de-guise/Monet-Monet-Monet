@@ -1559,3 +1559,21 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
   - Volumes : mesurés en LUFS, puis compensés par le `volume_db` de chaque lecteur (`GestionnaireAudio.tscn`, `joueur.tscn`) ; cibles : effets −18 LUFS, musique −21 LUFS, pas −24 LUFS (boucle), sans dépasser −1 dBFS en crête. Les bus `Musique` et `Effets` reviennent à 0 dB et servent de réglage global ; un limiteur (plafond −1 dB) sur `Master` évite la saturation quand plusieurs sons se superposent.
 - **Vérification :** `dotnet build` : 0 erreur ; importation sans interface ; test temporaire (supprimé) : chaque son se lance au bon moment de sa chronologie, sur le bus `Effets`.
 - **À valider par l'équipe :** l'équilibre à l'écoute pendant une partie à deux fenêtres ; le coup de poing et le dépôt d'œuvre restent un peu plus bas (crêtes déjà proches de 0 dBFS).
+
+---
+
+## 2026-11-28 — Sons de ramassage, de dépôt, de vente et de frappe ; musique de fin après le son de fin (#40)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; FFmpeg 9.0.2 ; Godot 4.7.2 .NET (sans interface).
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** remplacer les sons du voleur par quatre enregistrements d'A. De Guise et lancer la musique de fin seulement après le son de victoire, de défaite ou de prison ; `feature/implementation-audio`.
+- **Nature de l'aide :** traitement audio (même chaîne que l'entrée précédente, −18 LUFS) et code généré, modifié directement dans le projet.
+- **Fichiers modifiés :**
+  - `Jeu/audio/sfx/` : `ramasse.ogg` (œuvre ramassée), `depot.ogg` (œuvre retirée de l'inventaire), `vente.ogg` (inventaire vidé sur la case verte), `frappe.ogg` (coup de poing qui touche). `Jeu/audio/cinematiques/haha.ogg` : le rire seul, tiré de `prison.ogg` au même niveau.
+  - `joueur.tscn`, `SonsVoleur.cs` : nouveaux flux ; nouveau lecteur `VenteOeuvres`, joué par `OeuvresDeposees` (auparavant le même son que le dépôt).
+  - `CinematiqueVictoire.cs` et sa scène : `SonVictoire` ou `SonDefaite` (le rire, sans la prison) selon le résultat ; le voleur sorti qui perd au butin entend le rire. Signal `SonTermine`.
+  - `CinematiqueEchec.cs` et sa scène : signal `SonTermine` à la fin du son de prison.
+  - `ControleurCinematiques.cs` : signal `SonFinTermine`, relayé depuis la cinématique de fin, ou émis tout de suite si aucune ne joue.
+  - `GestionnaireAudio.cs`, `scene_principale.tscn` : la musique de fin démarre sur `SonFinTermine` (et attend toujours la fin du son de sortie).
+- **Vérification :** `dotnet build` : 0 erreur ; test temporaire sans interface (supprimé) : signaux `SonTermine` des deux cinématiques, flux et volumes des lecteurs du voleur, musique de fin lancée tout de suite quand aucune cinématique de fin ne joue.
+- **À valider par l'équipe :** l'écoute en partie ; `punch.wav`, `take_object.wav` et `place_object.wav` ne sont plus utilisés et peuvent être supprimés.

@@ -12,6 +12,9 @@ public partial class GestionnaireAudio : Node
 	/// <summary> Conteneur où <see cref="ApparitionGardes"/> ajoute les gardes, chez les deux joueurs. </summary>
 	[Export] public Node3D Gardes { get; set; } = null!;
 
+	/// <summary> La musique de fin attend la fin du son de la cinématique de fin. </summary>
+	[Export] public ControleurCinematiques Cinematiques { get; set; } = null!;
+
 	/// <summary> L'alarme de la minuterie joue en boucle pendant ces dernières secondes de la partie. </summary>
 	[Export(PropertyHint.Range, "1,60,1,suffix:s")] public int SecondesAlarmeMinuterie { get; set; } = 10;
 
@@ -39,6 +42,7 @@ public partial class GestionnaireAudio : Node
 		Partie.VoleurMisEnJeu += SurVoleurMisEnJeu;
 		// ChildEnteredTree plutôt que MultiplayerSpawner.Spawned, qui n'est émis que chez le client.
 		Gardes.ChildEnteredTree += SurGardeAjoute;
+		Cinematiques.SonFinTermine += SurSonFinTermine;
 
 		// La scène s'ouvre sur le menu principal ; le retour au menu la recharge.
 		MusiqueMenu.Play();
@@ -52,6 +56,7 @@ public partial class GestionnaireAudio : Node
 		Partie.SecondesRestantesChangees -= SurSecondesRestantesChangees;
 		Partie.VoleurMisEnJeu -= SurVoleurMisEnJeu;
 		Gardes.ChildEnteredTree -= SurGardeAjoute;
+		Cinematiques.SonFinTermine -= SurSonFinTermine;
 
 		if (_immobilisationLocale != null && IsInstanceValid(_immobilisationLocale))
 			_immobilisationLocale.Debutee -= SurImmobilisationLocale;
@@ -83,8 +88,12 @@ public partial class GestionnaireAudio : Node
 	{
 		Musique.Stop();
 		AlarmeMinuterie.Stop();
+	}
 
-		// Le son de sortie peut encore jouer (dernier voleur sorti) : la musique de fin attend qu'il se termine.
+	/// <summary> Après le son de victoire, de défaite ou de prison (<see cref="ControleurCinematiques"/>). </summary>
+	private void SurSonFinTermine()
+	{
+		// Le son de sortie peut encore jouer : la musique de fin attend qu'il se termine.
 		if (Succes.Playing)
 			Succes.Connect(AudioStreamPlayer.SignalName.Finished, Callable.From(LancerMusiqueFin), (uint)ConnectFlags.OneShot);
 		else
