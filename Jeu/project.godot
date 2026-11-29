@@ -19,6 +19,8 @@ config/icon="res://icon.svg"
 
 GestionnaireReseau="*res://scripts/Reseau/GestionnaireReseau.cs"
 GestionnaireJeu="*res://scripts/Cinematiques/GestionnaireJeu.cs"
+GestionnaireCameras="*res://scripts/Cinematiques/GestionnaireCameras.cs"
+GestionnaireAudio="*res://scenes/Audio/GestionnaireAudio.tscn"
 
 [display]
 

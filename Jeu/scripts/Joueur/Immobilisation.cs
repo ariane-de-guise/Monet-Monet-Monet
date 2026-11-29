@@ -9,7 +9,12 @@ public partial class Immobilisation : Node
 	[Signal] public delegate void DebuteeEventHandler(double duree, CauseImmobilisation cause);
 	[Signal] public delegate void TermineeEventHandler();
 
+	[Export] public Joueur Joueur { get; set; } = null!;
 	[Export] public Timer Minuterie { get; set; } = null!;
+
+	[ExportGroup("Sons")]
+	[Export] public SignalSonore? SonCamera { get; set; }
+	[Export] public SignalSonore? SonCoup { get; set; }
 
 	public bool EstActive => !Minuterie.IsStopped();
 
@@ -47,5 +52,18 @@ public partial class Immobilisation : Node
 
 		Minuterie.Start(duree);
 		EmitSignal(SignalName.Debutee, duree, Variant.From(cause));
+		JouerSon(cause);
+	}
+
+	/// <summary> Seul le joueur de cet écran entend sa propre immobilisation (son non positionnel). </summary>
+	private void JouerSon(CauseImmobilisation cause)
+	{
+		if (!Joueur.IsMultiplayerAuthority())
+			return;
+
+		if (cause == CauseImmobilisation.Camera)
+			GestionnaireAudio.Instance.JouerEffet(SonCamera);
+		else if (cause == CauseImmobilisation.Poussee)
+			GestionnaireAudio.Instance.JouerEffet(SonCoup);
 	}
 }

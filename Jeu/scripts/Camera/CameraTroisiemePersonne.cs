@@ -37,5 +37,13 @@ public partial class CameraTroisiemePersonne : Node3D
 			0.0f);
 	}
 
-	private void ActiverSiLocal(bool controleLocal) => Camera.Current = controleLocal;
+	/// <summary> La caméra du voleur local devient la caméra de jeu (<see cref="GestionnaireCameras"/>). </summary>
+	private void ActiverSiLocal(bool controleLocal)
+	{
+		if (!controleLocal)
+			return;
+
+		GestionnaireCameras.Instance.EnregistrerCameraJeu(Camera);
+		GestionnaireCameras.Instance.Activer(Camera);
+	}
 }

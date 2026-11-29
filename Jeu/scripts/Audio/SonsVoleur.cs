@@ -2,8 +2,9 @@ using Godot;
 
 /// <summary>
 /// Sons positionnels d'un voleur (pas, coup de poing, prise et dépôt d'œuvre, vente du butin à la
-/// case verte), entendus par les deux
-/// joueurs selon la distance. Il n'écoute que les signaux du voleur et de ses composants.
+/// case verte), entendus par les deux joueurs selon la distance. Il n'écoute que les signaux du
+/// voleur et de ses composants, émis chez les deux joueurs, et demande chaque son à
+/// <see cref="GestionnaireAudio"/> à la position du voleur (cours 6).
 /// </summary>
 public partial class SonsVoleur : Node3D
 {
@@ -17,12 +18,14 @@ public partial class SonsVoleur : Node3D
 	[Export] public Interaction Interaction { get; set; } = null!;
 	[Export] public Inventaire Inventaire { get; set; } = null!;
 
-	[ExportGroup("Lecteurs")]
+	/// <summary> Son positionnel local (cours 6) : les pas, en boucle, suivent le voleur. </summary>
 	[Export] public AudioStreamPlayer3D Pas { get; set; } = null!;
-	[Export] public AudioStreamPlayer3D CoupDePoing { get; set; } = null!;
-	[Export] public AudioStreamPlayer3D PriseOeuvre { get; set; } = null!;
-	[Export] public AudioStreamPlayer3D DepotOeuvre { get; set; } = null!;
-	[Export] public AudioStreamPlayer3D VenteOeuvres { get; set; } = null!;
+
+	[ExportGroup("Sons")]
+	[Export] public SignalSonore? CoupDePoing { get; set; }
+	[Export] public SignalSonore? PriseOeuvre { get; set; }
+	[Export] public SignalSonore? DepotOeuvre { get; set; }
+	[Export] public SignalSonore? VenteOeuvres { get; set; }
 
 	private AnimationsVoleur? _animations;
 
@@ -62,7 +65,7 @@ public partial class SonsVoleur : Node3D
 
 	private void SurEtatAfficheChange(EtatJoueur etat)
 	{
-		if (etat is not (EtatJoueur.Marche or EtatJoueur.Course))
+		if (etat != EtatJoueur.Marche && etat != EtatJoueur.Course)
 		{
 			Pas.Stop();
 			return;
@@ -74,12 +77,14 @@ public partial class SonsVoleur : Node3D
 	}
 
 	/// <summary> Émis seulement quand l'hôte a validé le coup : le poing a bien touché. </summary>
-	private void SurJoueurPousse(Joueur victime) => CoupDePoing.Play();
+	private void SurJoueurPousse(Joueur victime) => Jouer(CoupDePoing);
 
-	private void SurOeuvreAjoutee() => PriseOeuvre.Play();
+	private void SurOeuvreAjoutee() => Jouer(PriseOeuvre);
 
-	private void SurOeuvreRetiree() => DepotOeuvre.Play();
+	private void SurOeuvreRetiree() => Jouer(DepotOeuvre);
 
 	/// <summary> Inventaire vidé sur la case verte : le butin est vendu. </summary>
-	private void SurOeuvresDeposees() => VenteOeuvres.Play();
+	private void SurOeuvresDeposees() => Jouer(VenteOeuvres);
+
+	private void Jouer(SignalSonore? signal) => GestionnaireAudio.Instance.JouerEffet(signal, GlobalPosition);
 }

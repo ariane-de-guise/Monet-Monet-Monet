@@ -12,6 +12,9 @@ public partial class MenuPrincipal : CanvasLayer
 	[Export] public Partie Partie { get; set; } = null!;
 	[Export] public Classement Classement { get; set; } = null!;
 
+	/// <summary> Le retour au menu recharge la scène : la musique du menu reprend à chaque fois. </summary>
+	[Export] private SignalSonore? _musiqueMenu;
+
 	[ExportGroup("Interface")]
 	[Export] private Control _vueMenu = null!;
 	[Export] private Control _vueClassement = null!;
@@ -43,6 +46,7 @@ public partial class MenuPrincipal : CanvasLayer
 		Partie.PartieDemarree += SurPartieDemarree;
 		Classement.MeilleurScoreChange += SurMeilleurScoreChange;
 		MettreAJourAffichageClassement();
+		GestionnaireAudio.Instance.JouerMusique(_musiqueMenu);
 	}
 
 	public override void _ExitTree()

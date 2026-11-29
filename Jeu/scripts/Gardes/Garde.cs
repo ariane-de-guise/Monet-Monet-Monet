@@ -35,6 +35,10 @@ public partial class Garde : CharacterBody3D
 	[Export] public VisionGarde Vision { get; set; } = null!;
 	[Export] public CaptureGarde ZoneCapture { get; set; } = null!;
 
+	[ExportGroup("Sons")]
+	/// <summary> Le garde se réveille et commence une poursuite : alerte entendue par les deux joueurs. </summary>
+	[Export] public SignalSonore? SonAlerte { get; set; }
+
 	private EtatGarde _etat = EtatGarde.Arret;
 
 	/// <summary> Propriété répliquée : seul l'hôte la modifie, l'adversaire la reçoit. </summary>
@@ -50,6 +54,8 @@ public partial class Garde : CharacterBody3D
 
 			_etat = value;
 			EmitSignal(SignalName.EtatChange, Variant.From(value));
+			if (value == EtatGarde.Poursuite)
+				GestionnaireAudio.Instance.JouerEffet(SonAlerte);
 		}
 	}
 

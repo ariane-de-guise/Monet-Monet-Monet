@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" uid="uid://bdeynx1rpv7ey" path="res://scripts/Menu/MenuPrincipal.cs" id="1_menu"]
+[ext_resource type="Resource" path="res://audio/signaux/musique_menu.tres" id="2_musique"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_principal"]
 bg_color = Color(0.42, 0.31, 0.13, 1)
@@ -22,6 +23,7 @@ PopupMenu/font_sizes/font_size = 30
 
 [node name="MenuPrincipal" type="CanvasLayer" unique_id=1132340850 node_paths=PackedStringArray("_vueMenu", "_vueClassement", "_choixDifficulte", "_boutonHeberger", "_champAdresse", "_boutonRejoindre", "_boutonAnnuler", "_boutonClassement", "_message", "_scores", "_boutonRetour")]
 script = ExtResource("1_menu")
+_musiqueMenu = ExtResource("2_musique")
 _vueMenu = NodePath("VueMenu")
 _vueClassement = NodePath("VueClassement")
 _choixDifficulte = NodePath("VueMenu/Centre/Marges/Contenu/ChoixDifficulte")

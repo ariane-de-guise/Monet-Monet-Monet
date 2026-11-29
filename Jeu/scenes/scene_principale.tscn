@@ -55,7 +55,10 @@
 [ext_resource type="PackedScene" uid="uid://c046wvvayxwdi" path="res://assets/modeles/oeuvres/26_noir_profond.glb" id="27_v3rja"]
 [ext_resource type="PackedScene" path="res://scenes/Oeuvres/oeuvre.tscn" id="28_oeuvre"]
 [ext_resource type="Script" uid="uid://82den6lpcogu" path="res://scripts/Partie/ParametresDifficulte.cs" id="36_2oebd"]
-[ext_resource type="PackedScene" uid="uid://b0uyc7il8dm0s" path="res://scenes/Audio/GestionnaireAudio.tscn" id="57_60f6v"]
+[ext_resource type="Resource" path="res://audio/signaux/musique_partie.tres" id="57_musique_partie"]
+[ext_resource type="Resource" path="res://audio/signaux/sortie_reussie.tres" id="62_sortie_reussie"]
+[ext_resource type="Resource" path="res://audio/signaux/alarme_minuterie.tres" id="63_alarme"]
+[ext_resource type="Resource" path="res://audio/signaux/musique_fin.tres" id="64_musique_fin"]
 [ext_resource type="PackedScene" uid="uid://ih80ltf7wvpq" path="res://assets/modeles/oeuvres/02_la_venus_de_milo.glb" id="58_venus"]
 [ext_resource type="PackedScene" uid="uid://cji4igg0j4eb5" path="res://assets/modeles/oeuvres/27_le_cri_des_ombres.glb" id="59_cri"]
 [ext_resource type="PackedScene" uid="uid://d38lxm4t5hk8b" path="res://assets/modeles/oeuvres/28_la_foret_silencieuse.glb" id="60_foret"]
@@ -446,6 +449,9 @@ Apparition = NodePath("../ApparitionJoueurs")
 Sortie = NodePath("../Sortie")
 Minuterie = NodePath("Minuterie")
 Difficultes = Array[ExtResource("36_2oebd")]([ExtResource("12_debutant"), ExtResource("13_normal"), ExtResource("14_difficile"), ExtResource("15_xtreme")])
+MusiquePartie = ExtResource("57_musique_partie")
+SonSortie = ExtResource("62_sortie_reussie")
+AlarmeMinuterie = ExtResource("63_alarme")
 
 [node name="Minuterie" type="Timer" parent="Partie" unique_id=648677819]
 one_shot = true
@@ -528,6 +534,7 @@ Musee = NodePath("../Musee")
 script = ExtResource("18_controleur")
 Partie = NodePath("../Partie")
 SceneCorde = ExtResource("19_corde")
+MusiqueFin = ExtResource("64_musique_fin")
 Victoire = NodePath("CinematiqueVictoire")
 Echec = NodePath("CinematiqueEchec")
 
@@ -621,11 +628,6 @@ theme_override_colors/font_color = Color(0.97, 0.94, 0.84, 1)
 theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_bouton")
 text = "RETOUR AU MENU"
-
-[node name="GestionnaireAudio" parent="." unique_id=2088833282 node_paths=PackedStringArray("Partie", "Gardes", "Cinematiques") instance=ExtResource("57_60f6v")]
-Partie = NodePath("../Partie")
-Gardes = NodePath("../Gardes")
-Cinematiques = NodePath("../Cinematiques")
 
 [node name="MenuPrincipal" parent="." unique_id=1115349904 node_paths=PackedStringArray("Partie", "Classement") instance=ExtResource("2_menu")]
 Partie = NodePath("../Partie")

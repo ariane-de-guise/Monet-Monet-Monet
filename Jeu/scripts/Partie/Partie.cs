@@ -29,6 +29,14 @@ public partial class Partie : Node
 	[Export] public Godot.Collections.Array<ParametresDifficulte> Difficultes { get; set; } = new();
 	[Export] public int NombreJoueurs { get; set; } = 2;
 
+	[ExportGroup("Sons")]
+	[Export] public SignalSonore? MusiquePartie { get; set; }
+	[Export] public SignalSonore? SonSortie { get; set; }
+	[Export] public SignalSonore? AlarmeMinuterie { get; set; }
+
+	/// <summary> L'alarme de la minuterie joue en boucle pendant ces dernières secondes de la partie. </summary>
+	[Export(PropertyHint.Range, "1,60,1,suffix:s")] public int SecondesAlarme { get; set; } = 10;
+
 	public EtatPartie Etat { get; private set; } = EtatPartie.AuMenu;
 	public ParametresDifficulte? Parametres { get; private set; }
 	public ulong GraineAleatoire { get; private set; }
@@ -70,6 +78,11 @@ public partial class Partie : Node
 
 		_secondesAnnoncees = secondes;
 		EmitSignal(SignalName.SecondesRestantesChangees, secondes);
+
+		// Le voleur local sorti du musée n'est plus concerné par la minuterie.
+		bool localSorti = _butinsSortis.ContainsKey(_identifiantLocal);
+		if (secondes > 0 && secondes <= SecondesAlarme && !localSorti)
+			GestionnaireAudio.Instance.JouerAlarme(AlarmeMinuterie);
 	}
 
 	public ParametresDifficulte? ParametresPour(NiveauDifficulte niveau) =>
@@ -183,6 +196,7 @@ public partial class Partie : Node
 		foreach (Joueur joueur in Apparition.Joueurs)
 			MettreEnJeu(joueur);
 
+		GestionnaireAudio.Instance.JouerMusique(MusiquePartie);
 		EmitSignal(SignalName.PartieDemarree, Parametres);
 	}
 
@@ -198,7 +212,11 @@ public partial class Partie : Node
 		}
 
 		if (identifiant == _identifiantLocal)
+		{
+			GestionnaireAudio.Instance.ArreterAlarme();
+			GestionnaireAudio.Instance.JouerEffet(SonSortie);
 			EmitSignal(SignalName.JoueurLocalSorti, valeurButin);
+		}
 	}
 
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -276,6 +294,9 @@ public partial class Partie : Node
 
 		Etat = EtatPartie.Terminee;
 		Minuterie.Stop();
+		// La musique de fin suit la cinématique de fin (ControleurCinematiques).
+		GestionnaireAudio.Instance.ArreterMusique();
+		GestionnaireAudio.Instance.ArreterAlarme();
 		Sortie.Desactiver();
 		foreach (Joueur joueur in Apparition.Joueurs)
 			joueur.Figer();

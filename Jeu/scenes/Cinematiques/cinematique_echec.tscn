@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/Cinematiques/CinematiqueEchec.cs" id="1_echec"]
-[ext_resource type="AudioStream" path="res://audio/cinematiques/prison.ogg" id="2_son_prison"]
+[ext_resource type="Resource" path="res://audio/signaux/prison.tres" id="2_son_prison"]
 
 [sub_resource type="Gradient" id="Gradient_rouge"]
 colors = PackedColorArray(1, 0.08, 0.08, 0.85, 1, 0.08, 0.08, 0)
@@ -23,7 +23,7 @@ fill_to = Vector2(0, 0.5)
 
 [sub_resource type="Animation" id="Animation_echec"]
 resource_name = "echec"
-length = 3.6
+length = 5.4
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -87,15 +87,15 @@ tracks/4/keys = {
 tracks/5/type = "method"
 tracks/5/imported = false
 tracks/5/enabled = true
-tracks/5/path = NodePath("Son")
+tracks/5/path = NodePath(".")
 tracks/5/interp = 1
 tracks/5/loop_wrap = true
 tracks/5/keys = {
 "times": PackedFloat32Array(2.6),
 "transitions": PackedFloat32Array(1),
 "values": [{
-"args": [0.0],
-"method": &"play"
+"args": [],
+"method": &"JouerSon"
 }]
 }
 
@@ -104,11 +104,11 @@ _data = {
 &"echec": SubResource("Animation_echec")
 }
 
-[node name="CinematiqueEchec" type="CanvasLayer" node_paths=PackedStringArray("Chronologie", "Son")]
+[node name="CinematiqueEchec" type="CanvasLayer" node_paths=PackedStringArray("Chronologie")]
 layer = 5
 script = ExtResource("1_echec")
 Chronologie = NodePath("Chronologie")
-Son = NodePath("Son")
+SonPrison = ExtResource("2_son_prison")
 
 [node name="Gyrophares" type="Control" parent="."]
 layout_mode = 3
@@ -285,7 +285,3 @@ vertical_alignment = 1
 libraries = {
 &"": SubResource("AnimationLibrary_echec")
 }
-
-[node name="Son" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("2_son_prison")
-bus = &"Effets"

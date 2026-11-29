@@ -10,10 +10,12 @@
 [ext_resource type="PackedScene" path="res://scenes/Interface/interface_inventaire.tscn" id="9_interface_inventaire"]
 [ext_resource type="Script" uid="uid://cuxpgmpxj2fi3" path="res://scripts/Audio/SonsVoleur.cs" id="10_rf2s0"]
 [ext_resource type="AudioStream" uid="uid://conyw4i7cu5e1" path="res://audio/sfx/steps.wav" id="11_4jerr"]
-[ext_resource type="AudioStream" path="res://audio/sfx/frappe.ogg" id="12_6u4if"]
-[ext_resource type="AudioStream" path="res://audio/sfx/ramasse.ogg" id="13_lrpr2"]
-[ext_resource type="AudioStream" path="res://audio/sfx/depot.ogg" id="14_fqsnu"]
-[ext_resource type="AudioStream" path="res://audio/sfx/vente.ogg" id="15_vente"]
+[ext_resource type="Resource" path="res://audio/signaux/coup_de_poing.tres" id="12_6u4if"]
+[ext_resource type="Resource" path="res://audio/signaux/prise_oeuvre.tres" id="13_lrpr2"]
+[ext_resource type="Resource" path="res://audio/signaux/depot_oeuvre.tres" id="14_fqsnu"]
+[ext_resource type="Resource" path="res://audio/signaux/vente_oeuvres.tres" id="15_vente"]
+[ext_resource type="Resource" path="res://audio/signaux/detection_camera.tres" id="16_detection"]
+[ext_resource type="Resource" path="res://audio/signaux/coup_recu.tres" id="17_coup_recu"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corps"]
 radius = 0.35
@@ -66,9 +68,12 @@ shape = SubResource("CapsuleShape3D_portee")
 script = ExtResource("2_entrees")
 ControleLocal = false
 
-[node name="Immobilisation" type="Node" parent="." unique_id=1324159718 node_paths=PackedStringArray("Minuterie")]
+[node name="Immobilisation" type="Node" parent="." unique_id=1324159718 node_paths=PackedStringArray("Joueur", "Minuterie")]
 script = ExtResource("3_immobilisation")
+Joueur = NodePath("..")
 Minuterie = NodePath("MinuterieImmobilisation")
+SonCamera = ExtResource("16_detection")
+SonCoup = ExtResource("17_coup_recu")
 
 [node name="MinuterieImmobilisation" type="Timer" parent="Immobilisation" unique_id=333198494]
 one_shot = true
@@ -115,43 +120,19 @@ Joueur = NodePath("..")
 [node name="SynchroJoueur" type="MultiplayerSynchronizer" parent="." unique_id=1775950073]
 replication_config = SubResource("SceneReplicationConfig_joueur")
 
-[node name="SonsVoleur" type="Node3D" parent="." unique_id=1085975052 node_paths=PackedStringArray("Joueur", "Interaction", "Inventaire", "Pas", "CoupDePoing", "PriseOeuvre", "DepotOeuvre", "VenteOeuvres")]
+[node name="SonsVoleur" type="Node3D" parent="." unique_id=1085975052 node_paths=PackedStringArray("Joueur", "Interaction", "Inventaire", "Pas")]
 script = ExtResource("10_rf2s0")
 Joueur = NodePath("..")
 Interaction = NodePath("../Interaction")
 Inventaire = NodePath("../Inventaire")
 Pas = NodePath("Pas")
-CoupDePoing = NodePath("CoupDePoing")
-PriseOeuvre = NodePath("PriseOeuvre")
-DepotOeuvre = NodePath("DepotOeuvre")
-VenteOeuvres = NodePath("VenteOeuvres")
+CoupDePoing = ExtResource("12_6u4if")
+PriseOeuvre = ExtResource("13_lrpr2")
+DepotOeuvre = ExtResource("14_fqsnu")
+VenteOeuvres = ExtResource("15_vente")
 
 [node name="Pas" type="AudioStreamPlayer3D" parent="SonsVoleur" unique_id=874436815]
 stream = ExtResource("11_4jerr")
 volume_db = 20.5
-max_distance = 20.0
-bus = &"Effets"
-
-[node name="CoupDePoing" type="AudioStreamPlayer3D" parent="SonsVoleur" unique_id=2044576753]
-stream = ExtResource("12_6u4if")
-volume_db = -3.0
-max_distance = 20.0
-bus = &"Effets"
-
-[node name="PriseOeuvre" type="AudioStreamPlayer3D" parent="SonsVoleur" unique_id=1436484728]
-stream = ExtResource("13_lrpr2")
-volume_db = -3.0
-max_distance = 20.0
-bus = &"Effets"
-
-[node name="DepotOeuvre" type="AudioStreamPlayer3D" parent="SonsVoleur" unique_id=172734135]
-stream = ExtResource("14_fqsnu")
-volume_db = -3.0
-max_distance = 20.0
-bus = &"Effets"
-
-[node name="VenteOeuvres" type="AudioStreamPlayer3D" parent="SonsVoleur"]
-stream = ExtResource("15_vente")
-volume_db = -3.0
 max_distance = 20.0
 bus = &"Effets"
