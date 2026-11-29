@@ -1,7 +1,7 @@
 # Utilisation de l'IA – Script du tableau 3D noir et or
 
 **Projet :** Tableau décoratif 3D – Modélisation dans Blender  
-**Auteur :** [Ton nom]
+**Auteur :** Laurianne Loiselle
 
 ## Outil
 

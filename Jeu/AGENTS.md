@@ -5,7 +5,7 @@ l'intelligence artificielle à condition de déclarer tout ce qu'elle produit.
 
 ## Obligatoire : journaliser chaque intervention
 
-Après **chaque** tâche, ajoute une entrée à la fin de `../Documents/utilisation-ai.md` avec :
+Après **chaque** tâche, ajoute une entrée à la fin de `../docs/utilisation-ai.md` avec :
 
 - la date, l'outil et le modèle utilisés, et la personne qui a fait la demande ;
 - la tâche (avec le numéro d'issue, s'il y en a un) et la branche ;
@@ -25,7 +25,7 @@ Ne modifie pas les entrées existantes, sauf pour corriger une erreur.
 ## Conventions du projet
 
 - Scripts en C#, noms et commentaires en français, indentation par tabulations.
-- Références au GDD : `../Documents/GDD-TP2.pdf`.
+- Références au GDD : `../docs/GDD-TP2.pdf`.
 - Aucune touche lue directement : toutes les entrées passent par l'InputMap
   (noms dans `scripts/Entrees/ActionsEntree.cs`).
 - États gérés par énumérations ou machines à états, valeurs numériques en propriétés

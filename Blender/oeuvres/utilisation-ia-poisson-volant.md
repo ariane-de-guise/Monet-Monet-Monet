@@ -1,7 +1,7 @@
 # Utilisation de l'IA – Script de la nouvelle peinture
 
 **Projet :** Monet, Monet, Monet (GDD TP-2) – 420-5A4-ST Programmation de jeux 3D
-**Auteur :** [Ton nom]
+**Auteur :** Laurianne Loiselle
 
 ## Outil
 
