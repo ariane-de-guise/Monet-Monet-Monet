@@ -1646,3 +1646,22 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
   - `Blender/oeuvres/Utilisation IA.md` : la phrase sur la Vénus téléchargée est remplacée par une explication du remplacement.
 - **Vérification :** `dotnet build` : 0 avertissement, 0 erreur ; ouverture de l'éditeur et lancement sans interface sans erreur ni avertissement ; captures dans le jeu (scène temporaire, supprimée ensuite) : les quatre œuvres sont visibles, face à la salle, collées au mur et à l'écart des portes.
 - **À valider par l'équipe :** l'apparence des quatre nouvelles œuvres, leurs valeurs et leurs poids ; la répartition des tâches du README ; la source des musiques et des sons `.wav`, déclarés comme faits par l'équipe.
+
+---
+
+## 2026-11-29 — Code rapproché des notes de cours, vérification finale de la remise (#41)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5, avec des sous-agents ; Godot 4.7.2 .NET ; Blender 5.2.
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** rendre le code le plus semblable possible aux notes de cours (sinon le plus simple possible à expliquer), corriger les risques relevés à la vérification de la remise, puis revérifier l'énoncé, le GDD et la propreté du code ; `feature/readme-final`.
+- **Nature de l'aide :** comparaison du code avec les notes de cours 1, 2, 3, 4, 6, 10, 11, 12 et 13, refactorisation, revue de code complète, tests automatisés temporaires (supprimés ensuite), mise à jour du README.
+- **Changements, par commit :**
+  - Avertissements de Godot : largeur minimale des étiquettes à retour à la ligne (écran de fin, aide de l'inventaire).
+  - Menu et réseau (cours 11, 4) : menu principal dans une scène faite de nœuds (`scenes/Menu/menu_principal.tscn`) et un script court ; voleurs créés par le MultiplayerSpawner à partir de `joueur_clovis.tscn` et `joueur_agnes.tscn`, autorité donnée dans `Joueur._EnterTree` ; confirmations de l'hôte en `Rpc(Authority)`.
+  - Joueur, inventaire, interface (cours 2, 3, 4, 10) : déplacement et orientation comme au cours, caméra enfant du joueur, playback de l'AnimationTree gardé en champ, `IInventaire` et `IOeuvreVolable` supprimés, boucles au lieu de LINQ, sauvegarde du classement en JSON (`DonneesClassement`, `ServiceClassement`, `user://classement.json`).
+  - Audio et cinématiques (cours 6) : `GestionnaireAudio` en Autoload de scène avec une réserve de lecteurs et des ressources `SignalSonore` ; `GestionnaireCameras` (Autoload) ; chaque cinématique gère l'état du jeu ; `ControleurCinematiques` simplifié.
+  - Gardes et mini-carte (cours 3, 12, 13) : maillage de navigation précalculé (`ressources/navigation/maillage_musee.tres`), déplacement du garde comme l'AgentController du cours, compteurs de temps ; mini-carte en marqueurs 3D sur des couches visuelles, sans dessin 2D.
+  - Revue finale : sons qui continuaient dans le menu, inventaire resté ouvert à la fin, texte de la victoire par déconnexion, dépôt réévalué tant que le voleur est dans la zone, montants au format fr-CA, sons déplacés dans des composants de présentation (`SonsVoleur`, `SonsGarde`, `SonsPartie`), code mort, valeurs sans nom, style uniformisé.
+  - `Jeu/AGENTS.md` déplacé à la racine du dépôt (ce n'est pas un fichier du jeu) ; README mis à jour (répartition des tâches d'après les tableaux de projet GitHub, emplacements, multijoueur, audio, écarts) ; cette entrée.
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur ; import, éditeur sans interface et lancement fenêtré sans erreur ni avertissement ; les 21 scènes ouvertes dans l'éditeur sans avertissement de configuration ; parties réseau à deux instances : vol, poussée, garde, caméra, dépôt, inventaire plein, sortie, les trois issues de fin, déconnexion de l'hôte et du client, retour au menu.
+- **À valider par l'équipe :** l'écoute des sons en vraie partie, sur deux ordinateurs ; la sensation de la caméra, qui n'est plus lissée ; les modes de caméra balayage et aléatoire ; les anciens records (`classement.cfg`) ne sont plus lus ; une nouvelle cuisson du maillage de navigation dans l'éditeur ne verrait pas les boîtes de collision des œuvres (calculées au lancement) : vérifier les parcours des gardes après une recuisson.
