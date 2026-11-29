@@ -1,13 +1,17 @@
-using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Godot.Collections;
 
 /// <summary>
 /// Déroulement de la partie (GDD p. 5-8) : départ, minuterie, dépôts du butin, sorties et résultat. L'hôte décide et
-/// annonce chaque décision par RPC ; les deux joueurs émettent ensuite les mêmes signaux.
+/// annonce chaque décision par RPC ; les deux joueurs émettent ensuite les mêmes signaux, qu'écoutent l'interface,
+/// les cinématiques et les sons (<see cref="SonsPartie"/>). L'arrivée des joueurs est gérée par
+/// <see cref="ApparitionJoueurs"/>.
 /// </summary>
 public partial class Partie : Node
 {
+	private const long AucunGagnant = 0;
+
 	[Signal] public delegate void PartieDemarreeEventHandler(ParametresDifficulte parametres);
 	[Signal] public delegate void JoueurLocalSortiEventHandler(int valeurButin);
 	[Signal] public delegate void PartieTermineeEventHandler(ResultatPartie resultat, bool sorti, int valeurButin, string raison);
@@ -18,42 +22,49 @@ public partial class Partie : Node
 	/// <summary> Émis chez tous les peers pour chaque voleur sorti du musée, après sa disparition. </summary>
 	[Signal] public delegate void VoleurSortiEventHandler(Joueur voleur);
 
-	/// <summary> Émis chaque fois que le nombre de secondes entières restantes change (HUD). </summary>
+	/// <summary> Émis chaque fois que le nombre de secondes entières restantes change (HUD, alarme). </summary>
 	[Signal] public delegate void SecondesRestantesChangeesEventHandler(int secondes);
 
-	private const long AucunGagnant = 0;
+	[Export] public Array<ParametresDifficulte> Difficultes { get; set; } = new();
 
+	[ExportGroup("Composants")]
 	[Export] public ApparitionJoueurs Apparition { get; set; } = null!;
 	[Export] public Sortie Sortie { get; set; } = null!;
 	[Export] public Timer Minuterie { get; set; } = null!;
-	[Export] public Godot.Collections.Array<ParametresDifficulte> Difficultes { get; set; } = new();
-	[Export] public int NombreJoueurs { get; set; } = 2;
 
 	public EtatPartie Etat { get; private set; } = EtatPartie.AuMenu;
 	public ParametresDifficulte? Parametres { get; private set; }
 	public ulong GraineAleatoire { get; private set; }
-	public double TempsRestant => Minuterie.TimeLeft;
 
+	/// <summary> Vrai une fois que l'hôte a validé la sortie du voleur de cet écran. </summary>
+	public bool VoleurLocalSorti => _butinsSortis.ContainsKey(_identifiantLocal);
+
+	/// <summary> Valeur du butin de chaque voleur sorti, par identifiant de peer. </summary>
 	private readonly Dictionary<long, int> _butinsSortis = new();
 	private NiveauDifficulte _niveauChoisi;
 	private long _identifiantLocal;
+	private Joueur? _voleurLocal;
 	private int _secondesAnnoncees = -1;
 
 	public override void _Ready()
 	{
 		Minuterie.Timeout += SurMinuterieEcoulee;
 		Apparition.Spawned += SurJoueurApparu;
-		Sortie.VoleurLocalEntre += DemanderDepotLocal;
-		GestionnaireReseau.Instance.PairConnecte += SurPairConnecte;
+		Apparition.SalleComplete += SurSalleComplete;
+		Sortie.DepotPossible += SurDepotPossible;
 		GestionnaireReseau.Instance.PairDeconnecte += SurPairDeconnecte;
 		GestionnaireReseau.Instance.HoteDeconnecte += SurHoteDeconnecte;
 	}
 
 	public override void _ExitTree()
 	{
-		GestionnaireReseau.Instance.PairConnecte -= SurPairConnecte;
+		Apparition.Spawned -= SurJoueurApparu;
+		Apparition.SalleComplete -= SurSalleComplete;
+		Sortie.DepotPossible -= SurDepotPossible;
 		GestionnaireReseau.Instance.PairDeconnecte -= SurPairDeconnecte;
 		GestionnaireReseau.Instance.HoteDeconnecte -= SurHoteDeconnecte;
+		if (_voleurLocal != null && IsInstanceValid(_voleurLocal))
+			_voleurLocal.Entrees.SortieDemandee -= DemanderSortieLocale;
 	}
 
 	public override void _Process(double delta)
@@ -68,9 +79,6 @@ public partial class Partie : Node
 		_secondesAnnoncees = secondes;
 		EmitSignal(SignalName.SecondesRestantesChangees, secondes);
 	}
-
-	public ParametresDifficulte? ParametresPour(NiveauDifficulte niveau) =>
-		Difficultes.FirstOrDefault(parametres => parametres.Niveau == niveau);
 
 	public void OuvrirSalle(NiveauDifficulte niveau)
 	{
@@ -89,18 +97,7 @@ public partial class Partie : Node
 
 	// ----- Hôte -----
 
-	private void SurPairConnecte(long identifiant)
-	{
-		if (Etat != EtatPartie.EnAttente || Apparition.Joueurs.Count() >= NombreJoueurs)
-		{
-			RpcId(identifiant, MethodName.RefuserConnexion);
-			return;
-		}
-
-		Apparition.FaireApparaitre(identifiant);
-		if (Apparition.Joueurs.Count() == NombreJoueurs)
-			Rpc(MethodName.Demarrer, (int)_niveauChoisi, (long)GD.Randi());
-	}
+	private void SurSalleComplete() => Rpc(MethodName.Demarrer, (int)_niveauChoisi, (long)GD.Randi());
 
 	private void SurPairDeconnecte(long identifiant)
 	{
@@ -116,28 +113,27 @@ public partial class Partie : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
 	private void DemanderSortie()
 	{
-		if (!Multiplayer.IsServer() || Etat != EtatPartie.EnCours)
+		if (Etat != EtatPartie.EnCours)
 			return;
 
-		Joueur? joueur = Apparition.TrouverJoueur(Multiplayer.GetRemoteSenderId());
-		if (joueur == null || !Sortie.PeutSortir(joueur))
+		long auteur = Multiplayer.GetRemoteSenderId();
+		if (auteur == 0)
+			auteur = Multiplayer.GetUniqueId();
+
+		Joueur? joueur = Apparition.TrouverJoueur(auteur);
+		if (joueur == null || !joueur.AccepteDemandeDe(auteur) || !Sortie.PeutSortir(joueur))
 			return;
 
-		Rpc(MethodName.MarquerSorti, joueur.IdentifiantReseau, joueur.InventaireJoueur?.ValeurTotale ?? 0);
+		Rpc(MethodName.MarquerSorti, joueur.IdentifiantReseau, joueur.Inventaire.ValeurTotale);
 		if (Apparition.Joueurs.All(voleur => !voleur.EstEnJeu))
 			Rpc(MethodName.AnnoncerResultat, DeterminerGagnant(), "Les deux voleurs sont sortis du musée.");
 	}
 
-	/// <summary> Le voleur est dans la zone de sortie : ses œuvres sont mises à l'abri dans son butin. </summary>
-	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-	private void DemanderDepot()
+	/// <summary> Le voleur est dans la zone de sortie (vérifié par l'hôte) : ses œuvres sont mises à l'abri dans son butin. </summary>
+	private void SurDepotPossible(Joueur voleur)
 	{
-		if (!Multiplayer.IsServer() || Etat != EtatPartie.EnCours)
-			return;
-
-		Joueur? joueur = Apparition.TrouverJoueur(Multiplayer.GetRemoteSenderId());
-		if (joueur != null && joueur.EstEnJeu && Sortie.Contient(joueur.PositionValidee.Position))
-			Rpc(MethodName.ConfirmerDepot, joueur.IdentifiantReseau);
+		if (Etat == EtatPartie.EnCours)
+			Rpc(MethodName.ConfirmerDepot, voleur.IdentifiantReseau);
 	}
 
 	private void SurMinuterieEcoulee()
@@ -149,9 +145,22 @@ public partial class Partie : Node
 	/// <summary> GDD p. 8 : un seul voleur sorti gagne ; deux voleurs sortis, le plus gros butin gagne. </summary>
 	private long DeterminerGagnant()
 	{
-		List<KeyValuePair<long, int>> classement = _butinsSortis.OrderByDescending(butin => butin.Value).ToList();
-		bool egalite = classement.Count == 0 || (classement.Count > 1 && classement[0].Value == classement[1].Value);
-		return egalite ? AucunGagnant : classement[0].Key;
+		long gagnant = AucunGagnant;
+		int meilleurButin = -1;
+		foreach (long identifiant in _butinsSortis.Keys)
+		{
+			int butin = _butinsSortis[identifiant];
+			if (butin > meilleurButin)
+			{
+				gagnant = identifiant;
+				meilleurButin = butin;
+			}
+			else if (butin == meilleurButin)
+			{
+				gagnant = AucunGagnant; // Égalité, à moins qu'un butin plus gros suive.
+			}
+		}
+		return gagnant;
 	}
 
 	// ----- Décisions de l'hôte, appliquées chez tous les peers -----
@@ -159,16 +168,22 @@ public partial class Partie : Node
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
 	private void Demarrer(int niveau, long graine)
 	{
-		Parametres = ParametresPour((NiveauDifficulte)niveau)!;
+		ParametresDifficulte? parametres = ParametresPour((NiveauDifficulte)niveau);
+		if (parametres == null)
+		{
+			GD.PushError($"Aucun paramètre de difficulté pour le niveau {(NiveauDifficulte)niveau}.");
+			return;
+		}
+
+		Parametres = parametres;
 		GraineAleatoire = (ulong)graine;
 		_identifiantLocal = Multiplayer.GetUniqueId();
 		Etat = EtatPartie.EnCours;
-		Minuterie.Start(Parametres.DureePartie);
-		Sortie.Activer();
+		Minuterie.Start(parametres.DureePartie);
 		foreach (Joueur joueur in Apparition.Joueurs)
 			MettreEnJeu(joueur);
 
-		EmitSignal(SignalName.PartieDemarree, Parametres);
+		EmitSignal(SignalName.PartieDemarree, parametres);
 	}
 
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -187,7 +202,12 @@ public partial class Partie : Node
 	}
 
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-	private void ConfirmerDepot(long identifiant) => Apparition.TrouverJoueur(identifiant)?.InventaireJoueur?.Deposer();
+	private void ConfirmerDepot(long identifiant)
+	{
+		Joueur? voleur = Apparition.TrouverJoueur(identifiant);
+		if (voleur != null)
+			voleur.Inventaire.Deposer();
+	}
 
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
 	private void AnnoncerResultat(long gagnant, string raison)
@@ -199,10 +219,6 @@ public partial class Partie : Node
 	}
 
 	// ----- Client -----
-
-	/// <summary> La partie est déjà commencée : le client se déconnecte lui-même. </summary>
-	[Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-	private void RefuserConnexion() => GestionnaireReseau.Instance.QuitterSurRefus();
 
 	private void SurJoueurApparu(Node noeud)
 	{
@@ -229,27 +245,32 @@ public partial class Partie : Node
 
 	// ----- Commun -----
 
+	private ParametresDifficulte? ParametresPour(NiveauDifficulte niveau)
+	{
+		foreach (ParametresDifficulte parametres in Difficultes)
+		{
+			if (parametres.Niveau == niveau)
+				return parametres;
+		}
+		return null;
+	}
+
 	private void MettreEnJeu(Joueur joueur)
 	{
-		joueur.EstEnJeu = true;
+		joueur.EntrerEnJeu();
 		if (joueur.IsMultiplayerAuthority())
 		{
+			_voleurLocal = joueur;
 			joueur.Entrees.ControleLocal = true;
-			joueur.Entrees.SortieDemandee += () => DemanderSortieLocale(joueur);
+			joueur.Entrees.SortieDemandee += DemanderSortieLocale;
 		}
 
 		EmitSignal(SignalName.VoleurMisEnJeu, joueur);
 	}
 
-	private void DemanderDepotLocal(Joueur joueur)
+	private void DemanderSortieLocale()
 	{
-		if (Etat == EtatPartie.EnCours && joueur.InventaireJoueur?.Oeuvres.Count > 0)
-			RpcId(GestionnaireReseau.IdentifiantHote, MethodName.DemanderDepot);
-	}
-
-	private void DemanderSortieLocale(Joueur joueur)
-	{
-		if (Etat == EtatPartie.EnCours && Sortie.PeutSortir(joueur))
+		if (Etat == EtatPartie.EnCours && _voleurLocal != null && Sortie.PeutSortir(_voleurLocal))
 			RpcId(GestionnaireReseau.IdentifiantHote, MethodName.DemanderSortie);
 	}
 
@@ -260,7 +281,6 @@ public partial class Partie : Node
 
 		Etat = EtatPartie.Terminee;
 		Minuterie.Stop();
-		Sortie.Desactiver();
 		foreach (Joueur joueur in Apparition.Joueurs)
 			joueur.Figer();
 

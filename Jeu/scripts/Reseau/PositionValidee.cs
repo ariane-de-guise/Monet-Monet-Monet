@@ -1,15 +1,17 @@
 using Godot;
 
 /// <summary>
-/// Position du voleur qui ne peut pas avancer plus vite qu'à la course. Le client envoie lui-même sa
-/// position : l'hôte valide les actions avec celle-ci pour qu'une téléportation ne serve à rien.
+/// Cours 11, diapo 7 : le client calcule la position de son voleur, mais le serveur doit la valider.
+/// Cette position suit celle reçue sans jamais aller plus vite que la course ; l'hôte s'en sert pour
+/// vérifier la portée d'un vol, d'une poussée ou d'un dépôt, et une téléportation ne sert donc à rien.
 /// </summary>
 public partial class PositionValidee : Node
 {
-	[Export] public Joueur Joueur { get; set; } = null!;
-
-	/// <summary> Marge sur la vitesse de course, pour rattraper un retard du réseau. </summary>
+	/// <summary> Marge sur la vitesse de course, pour rattraper un retard du réseau (1 = vitesse de course). </summary>
 	[Export] public float MargeVitesse { get; set; } = 1.5f;
+
+	[ExportGroup("Composants")]
+	[Export] public Joueur Joueur { get; set; } = null!;
 
 	public Vector3 Position { get; private set; }
 

@@ -1,75 +1,65 @@
-using System.Collections.Generic;
-using System.Linq;
 using Godot;
+using Godot.Collections;
 
 /// <summary>
-/// Mini-carte du voleur local (GDD p. 11, #38). Un SubViewport dessine le musée vu de dessus avec une
-/// caméra orthographique ; la superposition ajoute les icônes (flèche du joueur, œuvres, sortie,
-/// caméras de surveillance). Pendant la partie la carte est dans le coin supérieur droit, centrée sur
-/// le voleur et tournée comme sa caméra. Quand il est sorti du musée, elle s'agrandit à tout l'écran
-/// pour montrer tout le musée et la position de l'adversaire.
+/// Mini-carte du voleur local (GDD p. 11), comme au cours 13 : un SubViewportContainer dans le coin
+/// supérieur droit montre le SubViewport, où une Camera3D orthogonale tournée vers le sol
+/// (Rotation.X = -90°) suit le voleur dans <see cref="_Process"/> et tourne avec sa caméra.
 /// <para>
-/// Le contenu de la carte est celui du monde, sans copie : les voleurs et les gardes, placés sur la
-/// couche visuelle <see cref="CouchesVisuelles.NumeroCoucheMasquee"/>, n'y apparaissent pas.
-/// La carte écoute les signaux de <see cref="Partie"/> et de <see cref="GestionnaireJeu"/>.
+/// La caméra filme le vrai musée. Les marqueurs (flèche du joueur, œuvres, sortie, caméras de
+/// surveillance et leur zone) sont des maillages placés sur la couche
+/// <see cref="CouchesVisuelles.CoucheMarqueurs"/>, que seule cette caméra voit. Les voleurs, les gardes
+/// et le plafond sont sur la couche <see cref="CouchesVisuelles.CoucheCacheeSurCarte"/>, qu'elle exclut.
+/// </para>
+/// <para>
+/// Quand le voleur est sorti du musée, la carte prend tout l'écran, montre tout le musée et active la
+/// couche <see cref="CouchesVisuelles.CoucheCarteAgrandie"/>, où se trouve le marqueur de l'adversaire.
 /// </para>
 /// </summary>
 public partial class MiniCarte : CanvasLayer
 {
-	[Export] public Partie Partie { get; set; } = null!;
+	/// <summary> Nœuds du marqueur (flèche) sous le modèle de chaque voleur, dans joueur.tscn. </summary>
+	private const string NomMarqueur = "MarqueurCarte";
+	private const string NomContour = "Contour";
 
-	/// <summary> Zone du HUD qui réserve la place de la petite carte. </summary>
-	[Export] public Control Emplacement { get; set; } = null!;
+	/// <summary> Rotation.X de la caméra tournée vers le sol (degrés). </summary>
+	private const float AngleVersLeSol = -90.0f;
 
-	/// <summary> Le musée : sert à cadrer la carte agrandie sur tout le bâtiment. </summary>
-	[Export] public Node3D Musee { get; set; } = null!;
+	/// <summary> Couleur de la flèche de l'adversaire (celle du joueur local est blanche). </summary>
+	[Export] public Material MateriauAdversaire { get; set; } = null!;
 
-	[ExportGroup("Composants")]
-	[Export] public Control Cadre { get; set; } = null!;
-	[Export] public SubViewport VueRendu { get; set; } = null!;
-	[Export] public Camera3D CameraCarte { get; set; } = null!;
-	[Export] public SuperpositionMiniCarte Superposition { get; set; } = null!;
-
+	/// <summary> Hauteur de la caméra au-dessus du sol (m). </summary>
 	[ExportGroup("Cadrage")]
-	/// <summary> Hauteur du monde visible dans la petite carte. </summary>
-	[Export(PropertyHint.Range, "5,60,0.5,suffix:m")] public float TaillePetiteCarte { get; set; } = 20.0f;
+	[Export] public float HauteurCamera { get; set; } = 100.0f;
 
-	/// <summary> Marge laissée autour du musée dans la carte agrandie (1 = aucune). </summary>
-	[Export(PropertyHint.Range, "1,1.5,0.01")] public float MargeCarteAgrandie { get; set; } = 1.08f;
+	/// <summary> Centre du musée, au centre de la carte agrandie. </summary>
+	[Export] public Vector3 CentreMusee { get; set; } = new(5.2f, 0.0f, -7.8f);
 
-	[Export(PropertyHint.Range, "0.1,3,0.1,suffix:s")] public double DureeAgrandissement { get; set; } = 0.7;
-
-	[ExportGroup("Caméra")]
-	[Export(PropertyHint.Range, "10,100,1,suffix:m")] public float HauteurCamera { get; set; } = 40.0f;
+	/// <summary> Hauteur du monde visible (Size de la caméra) sur la carte agrandie (m). </summary>
+	[Export] public float TailleCarteAgrandie { get; set; } = 31.0f;
 
 	/// <summary>
-	/// Un objet dont le centre est à cette hauteur ou plus haut tient du plafond (plafond, projecteurs
-	/// fixés en haut des murs) : il est retiré de la carte, sans quoi il cacherait le sol. Les murs, qui
-	/// s'arrêtent à 4,5 m, restent.
+	/// Un objet dont le centre est à cette hauteur ou plus haut tient du plafond (plafond, verrières,
+	/// projecteurs) : il est retiré de la carte, sans quoi il cacherait le sol. Les murs, qui
+	/// s'arrêtent à 4,5 m, restent (m).
 	/// </summary>
-	[Export(PropertyHint.Range, "1,20,0.05,suffix:m")] public float HauteurPlafond { get; set; } = 4.3f;
+	[Export] public float HauteurPlafond { get; set; } = 4.3f;
 
-	/// <summary> Distance sous la caméra, plus bas que le sol, au-delà de laquelle rien n'est dessiné. </summary>
-	private const float ProfondeurMax = 1.0f;
+	[ExportGroup("Composants")]
+	[Export] public Partie Partie { get; set; } = null!;
 
-	private static readonly Aabb LimitesParDefaut = new(new Vector3(-10.0f, 0.0f, -10.0f), new Vector3(20.0f, 1.0f, 20.0f));
+	/// <summary> Le musée et son éclairage : ce qui est accroché au plafond est retiré de la carte. </summary>
+	[Export] public Array<Node3D> Batiment { get; set; } = new();
+
+	[Export] public Control Cadre { get; set; } = null!;
+	[Export] public Camera3D CameraCarte { get; set; } = null!;
 
 	private Joueur? _voleur;
-	private bool _voleurSorti;
-	private bool _partieTerminee;
-	private float _agrandissement;
-	private Aabb _limitesMusee;
-	private List<CameraSurveillance> _cameras = [];
-	private List<Node3D> _oeuvres = [];
 
 	public override void _Ready()
 	{
-		CameraCarte.CullMask = ~CouchesVisuelles.MasqueCoucheMasquee;
-		CameraCarte.Far = HauteurCamera + ProfondeurMax;
-
 		Partie.VoleurMisEnJeu += SurVoleurMisEnJeu;
 		Partie.JoueurLocalSorti += SurJoueurLocalSorti;
-		Partie.PartieTerminee += SurPartieTerminee;
 		Visible = false;
 	}
 
@@ -77,144 +67,74 @@ public partial class MiniCarte : CanvasLayer
 	{
 		Partie.VoleurMisEnJeu -= SurVoleurMisEnJeu;
 		Partie.JoueurLocalSorti -= SurJoueurLocalSorti;
-		Partie.PartieTerminee -= SurPartieTerminee;
 	}
 
 	public override void _Process(double delta)
 	{
-		bool affichee = DoitEtreAffichee();
-		Visible = affichee;
-		VueRendu.RenderTargetUpdateMode = affichee
-			? SubViewport.UpdateMode.Always
-			: SubViewport.UpdateMode.Disabled;
-		if (!affichee)
+		Visible = DoitEtreAffichee();
+		if (!Visible || Partie.VoleurLocalSorti)
 			return;
 
-		float cible = _voleurSorti ? 1.0f : 0.0f;
-		_agrandissement = Mathf.MoveToward(_agrandissement, cible, (float)(delta / DureeAgrandissement));
-		float progression = Mathf.SmoothStep(0.0f, 1.0f, _agrandissement);
-
-		Vector2 ecran = GetViewport().GetVisibleRect().Size;
-		VueMiniCarte vue = VueMiniCarte.Interpoler(VuePetite(), VueAgrandie(ecran), progression);
-		PlacerCadre(ecran, progression);
-		PlacerCamera(vue);
-		Superposition.Actualiser(new ContenuMiniCarte(
-			vue,
-			progression,
-			_voleurSorti ? null : _voleur,
-			_voleurSorti ? TrouverAdversaire() : null,
-			Partie.Sortie,
-			_cameras,
-			_oeuvres));
+		// Cours 13 : la caméra suit la position du joueur ; elle tourne aussi avec la caméra du joueur,
+		// pour que le haut de la carte soit devant lui.
+		Vector3 position = _voleur!.GlobalPosition;
+		CameraCarte.Position = new Vector3(position.X, HauteurCamera, position.Z);
+		Vector3 rotation = CameraCarte.Rotation;
+		rotation.Y = _voleur.ReferenceOrientation.GlobalRotation.Y;
+		CameraCarte.Rotation = rotation;
 	}
 
+	/// <summary> Pendant la partie, voleur dans le musée ou sorti, hors des cinématiques. </summary>
 	private bool DoitEtreAffichee()
 	{
-		if (_partieTerminee || _voleur == null || !IsInstanceValid(_voleur) || !_voleur.IsInsideTree())
+		if (Partie.Etat != EtatPartie.EnCours || _voleur == null || !IsInstanceValid(_voleur))
 			return false;
 
-		return GestionnaireJeu.Instance.PermetControle && (_voleur.EstEnJeu || _voleurSorti);
+		return GestionnaireJeu.Instance.PermetControle;
 	}
 
 	private void SurVoleurMisEnJeu(Joueur voleur)
 	{
-		if (!voleur.IsMultiplayerAuthority())
+		if (voleur.IsMultiplayerAuthority())
+		{
+			_voleur = voleur;
+			MasquerPlafond();
 			return;
+		}
 
-		_voleur = voleur;
-		_voleurSorti = false;
-		_partieTerminee = false;
-		_agrandissement = 0.0f;
-		_cameras = Lister<CameraSurveillance>();
-		_oeuvres = ListerOeuvres();
-		_limitesMusee = CalculerLimites(Musee);
-		MasquerPlafond();
-
-		// La carte montre la zone de détection exacte, pas le rayon rouge qui n'est qu'un effet visuel.
-		foreach (CameraSurveillance camera in _cameras)
-			CouchesVisuelles.MasquerSurMiniCarte(camera.RayonRouge);
+		// L'adversaire n'apparaît que sur la carte agrandie, avec une flèche orange.
+		MeshInstance3D marqueur = voleur.Modele.GetNode<MeshInstance3D>(NomMarqueur);
+		marqueur.MaterialOverride = MateriauAdversaire;
+		PasserSurCarteAgrandie(marqueur);
+		PasserSurCarteAgrandie(marqueur.GetNode<MeshInstance3D>(NomContour));
 	}
 
-	private void SurJoueurLocalSorti(int valeurButin) => _voleurSorti = true;
-
-	private void SurPartieTerminee(ResultatPartie resultat, bool sorti, int valeurButin, string raison) =>
-		_partieTerminee = true;
-
-	/// <summary> Centrée sur le voleur, le haut de la carte dans la direction où regarde sa caméra. </summary>
-	private VueMiniCarte VuePetite()
+	private static void PasserSurCarteAgrandie(VisualInstance3D visuel)
 	{
-		Vector3 position = _voleur!.GlobalPosition;
-		Vector3 devant = -(_voleur.ReferenceOrientation ?? _voleur).GlobalBasis.Z;
-		return new VueMiniCarte(
-			new Vector3(position.X, 0.0f, position.Z),
-			VueMiniCarte.LacetVers(devant),
-			TaillePetiteCarte);
+		visuel.SetLayerMaskValue(CouchesVisuelles.CoucheMarqueurs, false);
+		visuel.SetLayerMaskValue(CouchesVisuelles.CoucheCarteAgrandie, true);
 	}
 
-	/// <summary> Tout le musée, le nord en haut, à la proportion de l'écran. </summary>
-	private VueMiniCarte VueAgrandie(Vector2 ecran)
+	/// <summary> Le voleur est sorti : la carte prend tout l'écran et montre tout le musée et l'adversaire. </summary>
+	private void SurJoueurLocalSorti(int valeurButin)
 	{
-		Vector3 centre = _limitesMusee.GetCenter();
-		float rapport = ecran.X / ecran.Y;
-		float taille = Mathf.Max(_limitesMusee.Size.Z, _limitesMusee.Size.X / rapport) * MargeCarteAgrandie;
-		return new VueMiniCarte(new Vector3(centre.X, 0.0f, centre.Z), 0.0f, taille);
+		Cadre.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+		CameraCarte.Position = new Vector3(CentreMusee.X, HauteurCamera, CentreMusee.Z);
+		CameraCarte.RotationDegrees = new Vector3(AngleVersLeSol, 0.0f, 0.0f);
+		CameraCarte.Size = TailleCarteAgrandie;
+		CameraCarte.SetCullMaskValue(CouchesVisuelles.CoucheCarteAgrandie, true);
 	}
-
-	private void PlacerCadre(Vector2 ecran, float progression)
-	{
-		Rect2 petite = Emplacement.GetGlobalRect();
-		Rect2 grande = new(Vector2.Zero, ecran);
-		Cadre.Position = petite.Position.Lerp(grande.Position, progression);
-		Cadre.Size = petite.Size.Lerp(grande.Size, progression);
-	}
-
-	private void PlacerCamera(VueMiniCarte vue)
-	{
-		CameraCarte.Size = vue.Taille;
-		CameraCarte.GlobalTransform = new Transform3D(
-			vue.OrientationCamera,
-			new Vector3(vue.Centre.X, HauteurCamera, vue.Centre.Z));
-	}
-
-	private Joueur? TrouverAdversaire() =>
-		Partie.Apparition.Joueurs.FirstOrDefault(joueur => !joueur.IsMultiplayerAuthority() && joueur.EstEnJeu);
 
 	private void MasquerPlafond()
 	{
-		foreach (Node noeud in RacineJeu.FindChildren("*", nameof(MeshInstance3D), true, false))
+		foreach (Node3D element in Batiment)
 		{
-			var maillage = (MeshInstance3D)noeud;
-			if ((maillage.GlobalTransform * maillage.GetAabb()).GetCenter().Y >= HauteurPlafond)
-				maillage.Layers = CouchesVisuelles.MasqueCoucheMasquee;
+			foreach (Node noeud in element.FindChildren("*", "MeshInstance3D", true, false))
+			{
+				MeshInstance3D maillage = (MeshInstance3D)noeud;
+				if ((maillage.GlobalTransform * maillage.GetAabb()).GetCenter().Y >= HauteurPlafond)
+					CouchesVisuelles.MasquerVisuel(maillage);
+			}
 		}
 	}
-
-	private static Aabb CalculerLimites(Node3D racine)
-	{
-		Aabb? limites = null;
-		foreach (Node noeud in racine.FindChildren("*", nameof(MeshInstance3D), true, false))
-		{
-			var maillage = (MeshInstance3D)noeud;
-			if (maillage.Mesh == null || !maillage.IsVisibleInTree())
-				continue;
-
-			Aabb englobante = maillage.GlobalTransform * maillage.GetAabb();
-			limites = limites?.Merge(englobante) ?? englobante;
-		}
-
-		return limites ?? LimitesParDefaut;
-	}
-
-	/// <summary> La scène de la partie : le parent de <see cref="Partie"/>. </summary>
-	private Node RacineJeu => Partie.GetParent();
-
-	private List<T> Lister<T>() where T : Node =>
-		RacineJeu.FindChildren("*", "", true, false).OfType<T>().ToList();
-
-	/// <summary> Les œuvres sont celles qui respectent le contrat <see cref="IOeuvreVolable"/>. </summary>
-	private List<Node3D> ListerOeuvres() =>
-		RacineJeu.FindChildren("*", "", true, false)
-			.Where(noeud => noeud is IOeuvreVolable)
-			.OfType<Node3D>()
-			.ToList();
 }

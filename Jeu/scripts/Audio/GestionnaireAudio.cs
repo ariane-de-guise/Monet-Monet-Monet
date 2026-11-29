@@ -1,140 +1,82 @@
 using Godot;
 
 /// <summary>
-/// Gestionnaire audio centralisé : musiques et sons globaux, non positionnels. Il écoute les signaux
-/// de la partie, des gardes et du voleur local ; aucun système ne le connaît.
-/// Les sons positionnels des voleurs sont confiés à <see cref="SonsVoleur"/>.
+/// Gestionnaire audio (cours 6, AudioManager), enregistré en Autoload de scène
+/// (<c>scenes/Audio/gestionnaire_audio.tscn</c>). Les composants de présentation (<see cref="SonsVoleur"/>,
+/// <see cref="SonsGarde"/>, <see cref="SonsPartie"/>, les cinématiques) l'appellent avec la ressource du son
+/// (<see cref="SignalSonore"/>) : il lance la musique et joue les effets, sans choisir lesquels.
+/// Les pas et la corde restent des lecteurs enfants de leur objet : ils le suivent dans le monde.
 /// </summary>
 public partial class GestionnaireAudio : Node
 {
-	[Export] public Partie Partie { get; set; } = null!;
+	private const int TailleReserve = 8;
+	private const int TailleReserveGlobale = 4;
 
-	/// <summary> Conteneur où <see cref="ApparitionGardes"/> ajoute les gardes, chez les deux joueurs. </summary>
-	[Export] public Node3D Gardes { get; set; } = null!;
+	/// <summary> Un son positionnel est entendu par l'adversaire jusqu'à cette distance (m). </summary>
+	private const float DistanceMaximale = 20.0f;
 
-	/// <summary> La musique de fin attend la fin du son de la cinématique de fin. </summary>
-	[Export] public ControleurCinematiques Cinematiques { get; set; } = null!;
+	/// <summary> Bus de default_bus_layout.tres : ils ne sont réglés qu'ici, pour tous les lecteurs du gestionnaire. </summary>
+	private static readonly StringName BusMusique = "Musique";
+	private static readonly StringName BusEffets = "Effets";
 
-	/// <summary> L'alarme de la minuterie joue en boucle pendant ces dernières secondes de la partie. </summary>
-	[Export(PropertyHint.Range, "1,60,1,suffix:s")] public int SecondesAlarmeMinuterie { get; set; } = 10;
-
-	[ExportGroup("Lecteurs")]
+	[ExportGroup("Composants")]
 	[Export] public AudioStreamPlayer Musique { get; set; } = null!;
-	[Export] public AudioStreamPlayer MusiqueMenu { get; set; } = null!;
-	[Export] public AudioStreamPlayer MusiqueFin { get; set; } = null!;
-	[Export] public AudioStreamPlayer DetectionCamera { get; set; } = null!;
-	[Export] public AudioStreamPlayer AlarmeGarde { get; set; } = null!;
-	[Export] public AudioStreamPlayer AlarmeMinuterie { get; set; } = null!;
-	[Export] public AudioStreamPlayer Succes { get; set; } = null!;
-	[Export] public AudioStreamPlayer Coup { get; set; } = null!;
 
-	private Immobilisation? _immobilisationLocale;
+	/// <summary> Alarme des dernières secondes de la minuterie : elle joue en boucle, comme une musique. </summary>
+	[Export] public AudioStreamPlayer Alarme { get; set; } = null!;
 
-	/// <summary> Le voleur local a quitté le musée : la minuterie ne le concerne plus. </summary>
-	private bool _joueurLocalSorti;
+	public static GestionnaireAudio Instance { get; private set; } = null!;
+
+	private ReserveLecteurs _effets = null!;
+	private ReserveLecteurs _effetsGlobaux = null!;
 
 	public override void _Ready()
 	{
-		Partie.PartieDemarree += SurPartieDemarree;
-		Partie.PartieTerminee += SurPartieTerminee;
-		Partie.JoueurLocalSorti += SurJoueurLocalSorti;
-		Partie.SecondesRestantesChangees += SurSecondesRestantesChangees;
-		Partie.VoleurMisEnJeu += SurVoleurMisEnJeu;
-		// ChildEnteredTree plutôt que MultiplayerSpawner.Spawned, qui n'est émis que chez le client.
-		Gardes.ChildEnteredTree += SurGardeAjoute;
-		Cinematiques.SonFinTermine += SurSonFinTermine;
-
-		// La scène s'ouvre sur le menu principal ; le retour au menu la recharge.
-		MusiqueMenu.Play();
+		Instance = this;
+		Musique.Bus = BusMusique;
+		Alarme.Bus = BusEffets;
+		_effets = new ReserveLecteurs(this, BusEffets, TailleReserve, true, DistanceMaximale);
+		_effetsGlobaux = new ReserveLecteurs(this, BusEffets, TailleReserveGlobale, false, DistanceMaximale);
 	}
 
-	public override void _ExitTree()
+	public void JouerMusique(SignalSonore? signal)
 	{
-		Partie.PartieDemarree -= SurPartieDemarree;
-		Partie.PartieTerminee -= SurPartieTerminee;
-		Partie.JoueurLocalSorti -= SurJoueurLocalSorti;
-		Partie.SecondesRestantesChangees -= SurSecondesRestantesChangees;
-		Partie.VoleurMisEnJeu -= SurVoleurMisEnJeu;
-		Gardes.ChildEnteredTree -= SurGardeAjoute;
-		Cinematiques.SonFinTermine -= SurSonFinTermine;
+		if (signal == null || signal.Flux == null)
+			return;
 
-		if (_immobilisationLocale != null && IsInstanceValid(_immobilisationLocale))
-			_immobilisationLocale.Debutee -= SurImmobilisationLocale;
-	}
-
-	private void SurPartieDemarree(ParametresDifficulte parametres)
-	{
-		MusiqueMenu.Stop();
+		Musique.Stream = signal.Flux;
+		Musique.VolumeDb = signal.VolumeDb;
 		Musique.Play();
 	}
 
-	private void SurJoueurLocalSorti(int valeurButin)
+	public void ArreterMusique() => Musique.Stop();
+
+	/// <summary> Son positionnel, entendu selon la distance entre la position donnée et la caméra. </summary>
+	public void JouerEffet(SignalSonore? signal, Vector3 position) => _effets.Jouer(signal, position);
+
+	/// <summary> Son non positionnel (alerte, son du joueur local), entendu pareil partout. </summary>
+	public void JouerEffet(SignalSonore? signal) => _effetsGlobaux.Jouer(signal, Vector3.Zero);
+
+	/// <summary>
+	/// Arrête tous les effets des deux réserves (retour au menu, début de la cinématique de fin). Les lecteurs
+	/// appartiennent à l'autoload : sans cet appel, un son long (alerte d'un garde) continuerait dans le menu.
+	/// </summary>
+	public void ArreterEffets()
 	{
-		_joueurLocalSorti = true;
-		AlarmeMinuterie.Stop();
-		Succes.Play();
+		_effets.Arreter();
+		_effetsGlobaux.Arreter();
 	}
 
-	private void SurSecondesRestantesChangees(int secondes)
+	/// <summary> Ne redémarre pas l'alarme qui joue déjà. </summary>
+	public void JouerAlarme(SignalSonore? signal)
 	{
-		if (_joueurLocalSorti || secondes <= 0 || secondes > SecondesAlarmeMinuterie)
+		if (signal == null || signal.Flux == null || Alarme.Playing)
 			return;
 
-		if (!AlarmeMinuterie.Playing)
-			AlarmeMinuterie.Play();
+		Alarme.Stream = signal.Flux;
+		Alarme.VolumeDb = signal.VolumeDb;
+		Alarme.Play();
 	}
 
-	private void SurPartieTerminee(ResultatPartie resultat, bool sorti, int valeurButin, string raison)
-	{
-		Musique.Stop();
-		AlarmeMinuterie.Stop();
-	}
-
-	/// <summary> Après le son de victoire, de défaite ou de prison (<see cref="ControleurCinematiques"/>). </summary>
-	private void SurSonFinTermine()
-	{
-		// Le son de sortie peut encore jouer : la musique de fin attend qu'il se termine.
-		if (Succes.Playing)
-			Succes.Connect(AudioStreamPlayer.SignalName.Finished, Callable.From(LancerMusiqueFin), (uint)ConnectFlags.OneShot);
-		else
-			LancerMusiqueFin();
-	}
-
-	private void LancerMusiqueFin() => MusiqueFin.Play();
-
-	/// <summary> Seul le voleur local compte : les sons globaux ne concernent que le joueur de cet écran. </summary>
-	private void SurVoleurMisEnJeu(Joueur voleur)
-	{
-		if (!voleur.IsMultiplayerAuthority() || _immobilisationLocale != null)
-			return;
-
-		_immobilisationLocale = voleur.Immobilisation;
-		_immobilisationLocale.Debutee += SurImmobilisationLocale;
-	}
-
-	private void SurImmobilisationLocale(double duree, CauseImmobilisation cause)
-	{
-		switch (cause)
-		{
-			case CauseImmobilisation.Camera:
-				DetectionCamera.Play();
-				break;
-			case CauseImmobilisation.Poussee:
-				Coup.Play();
-				break;
-		}
-	}
-
-	private void SurGardeAjoute(Node noeud)
-	{
-		if (noeud is Garde garde)
-			garde.EtatChange += SurEtatGardeChange;
-	}
-
-	/// <summary> Le garde se réveille : il commence une poursuite. Plusieurs gardes ne superposent pas l'alarme. </summary>
-	private void SurEtatGardeChange(EtatGarde nouvelEtat)
-	{
-		if (nouvelEtat == EtatGarde.Poursuite && !AlarmeGarde.Playing)
-			AlarmeGarde.Play();
-	}
+	public void ArreterAlarme() => Alarme.Stop();
 }

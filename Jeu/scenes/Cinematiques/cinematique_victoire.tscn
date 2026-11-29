@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/Cinematiques/CinematiqueVictoire.cs" id="1_victoire"]
-[ext_resource type="AudioStream" path="res://audio/cinematiques/victoire.ogg" id="3_son_victoire"]
-[ext_resource type="AudioStream" path="res://audio/cinematiques/haha.ogg" id="4_son_defaite"]
+[ext_resource type="Resource" path="res://audio/signaux/victoire.tres" id="3_son_victoire"]
+[ext_resource type="Resource" path="res://audio/signaux/rire.tres" id="4_son_defaite"]
 [ext_resource type="Script" path="res://scripts/Cinematiques/TableauButin.cs" id="2_tableau"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fond"]
@@ -183,15 +183,15 @@ _data = {
 &"entree": SubResource("Animation_entree")
 }
 
-[node name="CinematiqueVictoire" type="Node3D" node_paths=PackedStringArray("Chronologie", "Danseur", "Camera", "Interface", "Tableau", "SonVictoire", "SonDefaite")]
+[node name="CinematiqueVictoire" type="Node3D" node_paths=PackedStringArray("Chronologie", "Danseur", "Camera", "Interface", "Tableau")]
 script = ExtResource("1_victoire")
 Chronologie = NodePath("Chronologie")
 Danseur = NodePath("Plateau/Danseur")
 Camera = NodePath("Camera")
 Interface = NodePath("Interface")
 Tableau = NodePath("Interface/Tableau")
-SonVictoire = NodePath("SonVictoire")
-SonDefaite = NodePath("SonDefaite")
+SonVictoire = ExtResource("3_son_victoire")
+SonDefaite = ExtResource("4_son_defaite")
 
 [node name="Fond" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -8)
@@ -235,6 +235,7 @@ gravity = Vector3(0, -0.4, 0)
 
 [node name="Camera" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.9801, 0.1987, 0, -0.1987, 0.9801, 1.8, 1.9, 6)
+cull_mask = 1048569
 fov = 50.0
 
 [node name="Interface" type="CanvasLayer" parent="."]
@@ -326,11 +327,3 @@ text = "0 $"
 libraries = {
 &"": SubResource("AnimationLibrary_victoire")
 }
-
-[node name="SonVictoire" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("3_son_victoire")
-bus = &"Effets"
-
-[node name="SonDefaite" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("4_son_defaite")
-bus = &"Effets"

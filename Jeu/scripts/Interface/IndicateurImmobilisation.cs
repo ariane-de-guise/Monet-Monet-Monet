@@ -24,13 +24,6 @@ public partial class IndicateurImmobilisation : Control
 		_immobilisation.Terminee -= Arreter;
 	}
 
-	public void Lier(Immobilisation immobilisation)
-	{
-		_immobilisation = immobilisation;
-		immobilisation.Debutee += SurDebutee;
-		immobilisation.Terminee += Arreter;
-	}
-
 	public override void _Process(double delta)
 	{
 		// Le voleur peut disparaître pendant l'immobilisation (adversaire déconnecté, retour au menu).
@@ -43,6 +36,14 @@ public partial class IndicateurImmobilisation : Control
 		double reste = _immobilisation.TempsRestant;
 		TempsRestant.Text = $"{reste:0.0} s";
 		Barre.Value = reste;
+	}
+
+	/// <summary> Appelé par <see cref="InterfacePartie"/> quand le voleur local entre en jeu. </summary>
+	public void Lier(Immobilisation immobilisation)
+	{
+		_immobilisation = immobilisation;
+		immobilisation.Debutee += SurDebutee;
+		immobilisation.Terminee += Arreter;
 	}
 
 	private void SurDebutee(double duree, CauseImmobilisation cause)

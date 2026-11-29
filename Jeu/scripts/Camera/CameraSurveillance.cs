@@ -8,85 +8,74 @@ using Godot;
 /// </summary>
 public partial class CameraSurveillance : Node3D
 {
-	private const double DureeImmobilisation = 5.0;
+	/// <summary> GDD p. 9 : un voleur détecté est immobilisé 5 secondes (s). </summary>
+	[Export] public double DureeImmobilisation { get; set; } = 5.0;
 
-	/// <summary> Temps laissé au voleur, après son immobilisation, pour quitter le cône. </summary>
-	[Export(PropertyHint.Range, "0,10,0.5,suffix:s")] public double DelaiGrace { get; set; } = 2.0;
+	/// <summary> Temps laissé au voleur, après son immobilisation, pour quitter le cône (s). </summary>
+	[Export] public double DelaiGrace { get; set; } = 2.0;
+
+	/// <summary> Angle maximal de chaque côté de la position de départ (degrés). </summary>
+	[ExportGroup("Mouvement")]
+	[Export] public float AngleBalayage { get; set; } = 60.0f;
+
+	/// <summary> Vitesse de rotation de la tête (degrés/s). </summary>
+	[Export] public float VitesseBalayage { get; set; } = 35.0f;
 
 	[ExportGroup("Composants")]
+	[Export] public Partie Partie { get; set; } = null!;
 	[Export] public Area3D ZoneDetection { get; set; } = null!;
 	[Export] public Node3D TeteMobile { get; set; } = null!;
 	[Export] public MeshInstance3D RayonRouge { get; set; } = null!;
 	[Export] public Timer MinuterieAleatoire { get; set; } = null!;
 
-	[ExportGroup("Mouvement")]
-	[Export(PropertyHint.Range, "0,180,1,suffix:°")]
-	public float AngleBalayage { get; set; } = 60.0f;
-	[Export(PropertyHint.Range, "1,180,1,suffix:°/s")]
-	public float VitesseBalayage { get; set; } = 35.0f;
-
 	private readonly RandomNumberGenerator _generateurAleatoire = new();
-	private Partie _partie = null!;
-	private ModeCameras _mode;
-	private bool _partieCommencee;
-	private float _directionBalayage = 1.0f;
-	private float _angleAleatoireCible;
 
 	/// <summary> Hôte : voleurs détectés récemment, ignorés le temps de quitter le cône. </summary>
 	private readonly DelaisGrace _delaisGrace = new();
+	private ModeCameras _mode;
+	private float _directionBalayage = 1.0f;
+	private float _angleAleatoireCible;
 
 	public override void _Ready()
 	{
 		MinuterieAleatoire.Timeout += ChoisirNouvelAngleAleatoire;
-
-		_partie = GetNode<Partie>("%Partie");
-		_partie.PartieDemarree += SurPartieDemarree;
+		Partie.PartieDemarree += SurPartieDemarree;
 	}
 
-	public override void _ExitTree()
-	{
-		MinuterieAleatoire.Timeout -= ChoisirNouvelAngleAleatoire;
-
-		_partie.PartieDemarree -= SurPartieDemarree;
-	}
+	public override void _ExitTree() => Partie.PartieDemarree -= SurPartieDemarree;
 
 	public override void _Process(double delta)
 	{
-		if (!_partieCommencee)
+		if (Partie.Etat != EtatPartie.EnCours)
 			return;
 
-		float dt = (float)delta;
-		if (_mode == ModeCameras.Balayage)
-			Balayer(dt);
-		else if (_mode == ModeCameras.Aleatoires)
-			AllerVersAngleAleatoire(dt);
-	}
-
-	private void SurPartieDemarree(ParametresDifficulte parametres)
-	{
-		_mode = parametres.ModeCameras;
-		_partieCommencee = true;
-		ZoneDetection.Monitoring = true;
-		RayonRouge.Show();
-
-		if (_mode == ModeCameras.Aleatoires)
+		// Comme le pattern State du cours 3 : un comportement par mode.
+		switch (_mode)
 		{
-			// Même graine chez les deux joueurs : les caméras visent les mêmes angles que chez l'hôte,
-			// qui valide les détections.
-			_generateurAleatoire.Seed = _partie.GraineAleatoire + (ulong)GetIndex();
-			ChoisirNouvelAngleAleatoire();
+			case ModeCameras.Statiques:
+				break;
+
+			case ModeCameras.Balayage:
+				// Arrivée au bout du balayage : la caméra repart dans l'autre sens.
+				if (TournerVers(_directionBalayage * AngleBalayage, (float)delta))
+					_directionBalayage *= -1.0f;
+				break;
+
+			case ModeCameras.Aleatoires:
+				TournerVers(_angleAleatoireCible, (float)delta);
+				break;
 		}
 	}
 
-	// L'hôte valide les détections et les applique chez les deux joueurs.
+	/// <summary> L'hôte valide les détections et les applique chez les deux joueurs. </summary>
 	public override void _PhysicsProcess(double delta)
 	{
-		if (!_partieCommencee || !Multiplayer.IsServer())
+		if (Partie.Etat != EtatPartie.EnCours || !Multiplayer.IsServer())
 			return;
 
 		foreach (Node3D corps in ZoneDetection.GetOverlappingBodies())
 		{
-			if (corps is not Joueur { EstEnJeu: true } joueur || joueur.Immobilisation.EstActive)
+			if (corps is not Joueur joueur || !joueur.EstEnJeu || joueur.Immobilisation.EstActive)
 				continue;
 			if (_delaisGrace.EstProtege(joueur))
 				continue;
@@ -96,32 +85,32 @@ public partial class CameraSurveillance : Node3D
 		}
 	}
 
-	private void Balayer(float delta)
+	private void SurPartieDemarree(ParametresDifficulte parametres)
 	{
-		float limite = Mathf.DegToRad(AngleBalayage);
-		float angle = Mathf.MoveToward(
-			TeteMobile.Rotation.Y,
-			_directionBalayage * limite,
-			Mathf.DegToRad(VitesseBalayage) * delta);
-		TeteMobile.Rotation = new Vector3(0.0f, angle, 0.0f);
+		_mode = parametres.ModeCameras;
+		ZoneDetection.Monitoring = true;
+		RayonRouge.Show();
 
-		if (Mathf.IsEqualApprox(angle, _directionBalayage * limite))
-			_directionBalayage *= -1.0f;
+		if (_mode == ModeCameras.Aleatoires)
+		{
+			// Même graine chez les deux joueurs : les caméras visent les mêmes angles que chez l'hôte,
+			// qui valide les détections.
+			_generateurAleatoire.Seed = Partie.GraineAleatoire + (ulong)GetIndex();
+			ChoisirNouvelAngleAleatoire();
+		}
 	}
 
-	private void AllerVersAngleAleatoire(float delta)
+	/// <summary> Tourne la tête vers l'angle visé (en degrés) ; retourne vrai une fois l'angle atteint. </summary>
+	private bool TournerVers(float angleCible, float delta)
 	{
-		float angle = Mathf.MoveToward(
-			TeteMobile.Rotation.Y,
-			_angleAleatoireCible,
-			Mathf.DegToRad(VitesseBalayage) * delta);
-		TeteMobile.Rotation = new Vector3(0.0f, angle, 0.0f);
+		float angle = Mathf.MoveToward(TeteMobile.RotationDegrees.Y, angleCible, VitesseBalayage * delta);
+		TeteMobile.RotationDegrees = new Vector3(0.0f, angle, 0.0f);
+		return Mathf.IsEqualApprox(angle, angleCible);
 	}
 
 	private void ChoisirNouvelAngleAleatoire()
 	{
-		float limite = Mathf.DegToRad(AngleBalayage);
-		_angleAleatoireCible = _generateurAleatoire.RandfRange(-limite, limite);
+		_angleAleatoireCible = _generateurAleatoire.RandfRange(-AngleBalayage, AngleBalayage);
 		MinuterieAleatoire.Start();
 	}
 }

@@ -1,86 +1,74 @@
 using Godot;
 
 /// <summary>
-/// Capture le curseur pendant la partie pour piloter la caméra. L'action
+/// Capture le curseur pendant que le voleur local est dans le musée, pour piloter la caméra. L'action
 /// « liberer_souris » le rend ; un clic en jeu le capture de nouveau. Pendant que l'inventaire
 /// est ouvert, le curseur reste libre pour survoler les œuvres et les clics ne le recapturent pas.
 /// </summary>
 public partial class CaptureSouris : Node
 {
-	/// <summary> Nœud où apparaissent les voleurs : on s'y branche à l'inventaire de chacun. </summary>
-	[Export] public Node Joueurs { get; set; } = null!;
+	[ExportGroup("Composants")]
+	[Export] public Partie Partie { get; set; } = null!;
 
-	private Partie _partie = null!;
-	private bool _partieCommencee;
-	private bool _inventaireOuvert;
+	private Joueur? _voleurLocal;
 
 	public override void _Ready()
 	{
 		Input.MouseMode = Input.MouseModeEnum.Visible;
-		_partie = GetNode<Partie>("%Partie");
-		_partie.PartieDemarree += SurPartieDemarree;
-		_partie.JoueurLocalSorti += SurJeuQuitte;
-		_partie.PartieTerminee += SurPartieTerminee;
-		Joueurs.ChildEnteredTree += SurJoueurApparu;
+		Partie.VoleurMisEnJeu += SurVoleurMisEnJeu;
+		Partie.JoueurLocalSorti += SurJoueurLocalSorti;
+		Partie.PartieTerminee += SurPartieTerminee;
 	}
 
 	public override void _ExitTree()
 	{
-		_partie.PartieDemarree -= SurPartieDemarree;
-		_partie.JoueurLocalSorti -= SurJeuQuitte;
-		_partie.PartieTerminee -= SurPartieTerminee;
-		Joueurs.ChildEnteredTree -= SurJoueurApparu;
+		Partie.VoleurMisEnJeu -= SurVoleurMisEnJeu;
+		Partie.JoueurLocalSorti -= SurJoueurLocalSorti;
+		Partie.PartieTerminee -= SurPartieTerminee;
+		if (_voleurLocal != null && IsInstanceValid(_voleurLocal))
+			_voleurLocal.Inventaire.OuvertureChange -= SurOuvertureInventaireChange;
 		Input.MouseMode = Input.MouseModeEnum.Visible;
 	}
 
-	// _Input passe avant _UnhandledInput : le clic de recapture est consommé ici.
+	/// <summary> _Input passe avant _UnhandledInput : le clic de recapture est consommé ici. </summary>
 	public override void _Input(InputEvent evenement)
 	{
-		if (!_partieCommencee || _inventaireOuvert)
+		if (_voleurLocal == null || !_voleurLocal.EstEnJeu || _voleurLocal.Inventaire.EstOuvert)
 			return;
 
 		bool capturee = Input.MouseMode == Input.MouseModeEnum.Captured;
-
 		if (capturee && evenement.IsActionPressed(ActionsEntree.LibererSouris))
 		{
 			Input.MouseMode = Input.MouseModeEnum.Visible;
 			GetViewport().SetInputAsHandled();
 		}
-		else if (!capturee && evenement is InputEventMouseButton { Pressed: true })
+		else if (!capturee && evenement is InputEventMouseButton clic && clic.Pressed)
 		{
 			Input.MouseMode = Input.MouseModeEnum.Captured;
 			GetViewport().SetInputAsHandled();
 		}
 	}
 
-	private void SurPartieDemarree(ParametresDifficulte parametres)
+	private void SurVoleurMisEnJeu(Joueur voleur)
 	{
-		_partieCommencee = true;
-		_inventaireOuvert = false;
+		if (!voleur.IsMultiplayerAuthority())
+			return;
+
+		_voleurLocal = voleur;
+		voleur.Inventaire.OuvertureChange += SurOuvertureInventaireChange;
 		Input.MouseMode = Input.MouseModeEnum.Captured;
 	}
 
+	/// <summary> Le curseur est rendu pour l'écran de sortie. </summary>
+	private void SurJoueurLocalSorti(int valeurButin) => Input.MouseMode = Input.MouseModeEnum.Visible;
+
+	/// <summary> Le curseur est rendu pour l'écran de fin de partie. </summary>
 	private void SurPartieTerminee(ResultatPartie resultat, bool sorti, int valeurButin, string raison) =>
-		SurJeuQuitte(valeurButin);
-
-	/// <summary> Le curseur est rendu pour les écrans de sortie et de fin de partie. </summary>
-	private void SurJeuQuitte(int valeurButin)
-	{
-		_partieCommencee = false;
 		Input.MouseMode = Input.MouseModeEnum.Visible;
-	}
-
-	// Seul l'inventaire du joueur local peut s'ouvrir : celui d'un joueur distant n'émet jamais ce signal.
-	private void SurJoueurApparu(Node noeud)
-	{
-		if (noeud is Joueur { Inventaire: Inventaire inventaire })
-			inventaire.OuvertureChange += SurOuvertureInventaireChange;
-	}
 
 	private void SurOuvertureInventaireChange(bool ouvert)
 	{
-		_inventaireOuvert = ouvert;
-		if (_partieCommencee)
+		if (_voleurLocal != null && _voleurLocal.EstEnJeu)
 			Input.MouseMode = ouvert ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
 	}
 }

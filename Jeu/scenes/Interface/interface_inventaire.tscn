@@ -15,14 +15,13 @@ content_margin_top = 20.0
 content_margin_right = 24.0
 content_margin_bottom = 20.0
 
-[node name="InterfaceInventaire" type="CanvasLayer" node_paths=PackedStringArray("Panneau", "ListeOeuvres", "EtiquetteVide", "EtiquetteEspace", "EtiquetteValeur", "AvisVol")]
+[node name="InterfaceInventaire" type="CanvasLayer" node_paths=PackedStringArray("Panneau", "ListeOeuvres", "EtiquetteVide", "EtiquetteEspace", "EtiquetteValeur")]
 script = ExtResource("1_interface")
 Panneau = NodePath("Panneau")
 ListeOeuvres = NodePath("Panneau/Cadre/Contenu/Defilement/ListeOeuvres")
 EtiquetteVide = NodePath("Panneau/Cadre/Contenu/EtiquetteVide")
 EtiquetteEspace = NodePath("Panneau/Cadre/Contenu/EtiquetteEspace")
 EtiquetteValeur = NodePath("Panneau/Cadre/Contenu/EtiquetteValeur")
-AvisVol = NodePath("AvisVol")
 
 [node name="Panneau" type="Control" parent="."]
 visible = false
@@ -92,6 +91,7 @@ theme_override_colors/font_color = Color(0.94, 0.91, 0.81, 1)
 theme_override_font_sizes/font_size = 28
 
 [node name="Aide" type="Label" parent="Panneau/Cadre/Contenu"]
+custom_minimum_size = Vector2(800, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.75, 0.7, 1)
 theme_override_font_sizes/font_size = 20

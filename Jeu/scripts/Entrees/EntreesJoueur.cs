@@ -15,20 +15,23 @@ public partial class EntreesJoueur : Node
 	[Signal] public delegate void RetraitOeuvreDemandeEventHandler();
 	[Signal] public delegate void SortieDemandeeEventHandler();
 
-	/// <param name="deplacement"> Déplacement de la souris en pixels. </param>
+	/// <param name="deplacement"> Déplacement de la souris en pixels du viewport (cours 2, Relative). </param>
 	[Signal] public delegate void RotationCameraDemandeeEventHandler(Vector2 deplacement);
 	[Signal] public delegate void ControleLocalChangeEventHandler(bool controleLocal);
 
-	private bool _controleLocal = true;
-
-	/// <summary> Faux pour la copie d'un joueur distant : réservé à la couche réseau. </summary>
+	/// <summary>
+	/// Vrai seulement pour le voleur de cet écran, une fois la partie commencée (<see cref="Partie"/>) ; reste faux
+	/// pour la copie du voleur de l'adversaire.
+	/// </summary>
 	[Export]
 	public bool ControleLocal
 	{
 		get => _controleLocal;
 		set
 		{
-			if (_controleLocal == value) return;
+			if (_controleLocal == value)
+				return;
+
 			_controleLocal = value;
 			EmitSignal(SignalName.ControleLocalChange, value);
 		}
@@ -47,18 +50,22 @@ public partial class EntreesJoueur : Node
 
 	public bool CourseMaintenue => EstActif && Input.IsActionPressed(ActionsEntree.Courir);
 
+	private bool _controleLocal;
+
 	public override void _UnhandledInput(InputEvent evenement)
 	{
-		if (!ControleLocal || !GestionnaireJeu.Instance.PermetControle) return;
+		if (!ControleLocal || !GestionnaireJeu.Instance.PermetControle)
+			return;
 
 		if (evenement is InputEventMouseMotion mouvement)
 		{
 			if (Input.MouseMode == Input.MouseModeEnum.Captured)
-				EmitSignal(SignalName.RotationCameraDemandee, mouvement.ScreenRelative);
+				EmitSignal(SignalName.RotationCameraDemandee, mouvement.Relative);
 			return;
 		}
 
-		if (Suspendues) return;
+		if (Suspendues)
+			return;
 
 		if (evenement.IsActionPressed(ActionsEntree.Sauter))
 			EmitSignal(SignalName.SautDemande);

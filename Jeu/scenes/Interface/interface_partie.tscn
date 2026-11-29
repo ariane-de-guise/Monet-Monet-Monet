@@ -152,18 +152,6 @@ max_value = 50.0
 value = 50.0
 show_percentage = false
 
-[node name="EmplacementMiniCarte" type="Control" parent="Racine"]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -344.0
-offset_top = 24.0
-offset_right = -24.0
-offset_bottom = 344.0
-grow_horizontal = 0
-mouse_filter = 2
-
 [node name="IndicateurImmobilisation" type="PanelContainer" parent="Racine" node_paths=PackedStringArray("TempsRestant", "Barre")]
 visible = false
 layout_mode = 1

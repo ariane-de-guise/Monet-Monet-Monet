@@ -5,8 +5,9 @@
 [ext_resource type="PackedScene" path="res://assets/modeles/gardien.glb" id="3_modele"]
 [ext_resource type="Script" path="res://scripts/Gardes/AnimationsGarde.cs" id="4_animations"]
 [ext_resource type="AnimationNodeBlendTree" path="res://scenes/Gardes/arbre_animation_garde.tres" id="5_arbre"]
-[ext_resource type="Script" path="res://scripts/Gardes/DeplacementGarde.cs" id="6_deplacement"]
 [ext_resource type="Script" path="res://scripts/Gardes/CaptureGarde.cs" id="7_capture"]
+[ext_resource type="Resource" path="res://audio/signaux/alerte_garde.tres" id="8_alerte"]
+[ext_resource type="Script" path="res://scripts/Audio/SonsGarde.cs" id="9_sons"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corps"]
 radius = 0.35
@@ -26,12 +27,12 @@ properties/2/path = NodePath(".:Etat")
 properties/2/spawn = true
 properties/2/replication_mode = 2
 
-[node name="Garde" type="CharacterBody3D" node_paths=PackedStringArray("Modele", "Deplacement", "Vision", "ZoneCapture")]
+[node name="Garde" type="CharacterBody3D" node_paths=PackedStringArray("Modele", "Agent", "Vision", "ZoneCapture")]
 collision_layer = 4
 collision_mask = 1
 script = ExtResource("1_garde")
 Modele = NodePath("Modele")
-Deplacement = NodePath("Deplacement")
+Agent = NodePath("NavigationAgent3D")
 Vision = NodePath("Modele/Vision")
 ZoneCapture = NodePath("ZoneCapture")
 
@@ -55,17 +56,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 script = ExtResource("2_vision")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
-path_desired_distance = 0.5
+path_desired_distance = 0.3
 target_desired_distance = 0.6
 path_height_offset = 0.4
-radius = 0.4
-height = 1.6
-avoidance_enabled = true
-
-[node name="Deplacement" type="Node" parent="." node_paths=PackedStringArray("Agent", "Corps")]
-script = ExtResource("6_deplacement")
-Agent = NodePath("../NavigationAgent3D")
-Corps = NodePath("..")
 
 [node name="ZoneCapture" type="Area3D" parent="."]
 collision_layer = 0
@@ -80,4 +73,9 @@ shape = SubResource("SphereShape3D_capture")
 [node name="SynchroGarde" type="MultiplayerSynchronizer" parent="."]
 replication_config = SubResource("SceneReplicationConfig_garde")
 
+[node name="SonsGarde" type="Node" parent="." unique_id=1586204931]
+script = ExtResource("9_sons")
+Alerte = ExtResource("8_alerte")
+
 [connection signal="EtatChange" from="." to="Modele/ArbreAnimation" method="SurEtatChange"]
+[connection signal="EtatChange" from="." to="SonsGarde" method="SurEtatChange"]

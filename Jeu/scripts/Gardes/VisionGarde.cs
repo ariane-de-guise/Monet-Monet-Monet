@@ -7,16 +7,17 @@ using Godot;
 /// </summary>
 public partial class VisionGarde : Node3D
 {
-	[Export(PropertyHint.Range, "1,50,0.5,suffix:m")] public float Distance { get; set; } = 10.0f;
+	/// <summary> Portée de la vue (m). </summary>
+	[Export] public float Distance { get; set; } = 10.0f;
 
-	/// <summary> Angle total du cône, de gauche à droite. </summary>
-	[Export(PropertyHint.Range, "10,360,1,suffix:°")] public float AngleVision { get; set; } = 90.0f;
+	/// <summary> Angle total du cône, de gauche à droite (degrés). </summary>
+	[Export] public float AngleVision { get; set; } = 90.0f;
 
 	/// <summary> Couches qui bloquent la vue : le décor. </summary>
 	[Export(PropertyHint.Layers3DPhysics)] public uint MasqueObstacles { get; set; } = 1;
 
-	/// <summary> Hauteur, au-dessus des pieds, du point du voleur que le garde regarde. </summary>
-	[Export(PropertyHint.Range, "0,2,0.05,suffix:m")] public float HauteurCible { get; set; } = 0.9f;
+	/// <summary> Hauteur, au-dessus des pieds, du point du voleur que le garde regarde (m). </summary>
+	[Export] public float HauteurCible { get; set; } = 0.9f;
 
 	public bool Voit(Joueur voleur)
 	{
@@ -41,7 +42,7 @@ public partial class VisionGarde : Node3D
 
 	private bool ObstacleEntre(Vector3 cible)
 	{
-		var requete = PhysicsRayQueryParameters3D.Create(GlobalPosition, cible, MasqueObstacles);
+		PhysicsRayQueryParameters3D requete = PhysicsRayQueryParameters3D.Create(GlobalPosition, cible, MasqueObstacles);
 		return GetWorld3D().DirectSpaceState.IntersectRay(requete).Count > 0;
 	}
 }
