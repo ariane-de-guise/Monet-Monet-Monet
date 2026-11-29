@@ -1,8 +1,7 @@
 [gd_scene format=3 uid="uid://bxcjp0wwlijjt"]
 
-[ext_resource type="PackedScene" uid="uid://bbmixdl56ja7k" path="res://scenes/Joueur/joueur.tscn" id="1_joueur"]
 [ext_resource type="Script" uid="uid://cn4fwpwif3a4b" path="res://scripts/Entrees/CaptureSouris.cs" id="2_capture"]
-[ext_resource type="Script" uid="uid://bdeynx1rpv7ey" path="res://scripts/Menu/MenuPrincipal.cs" id="2_menu"]
+[ext_resource type="PackedScene" path="res://scenes/Menu/menu_principal.tscn" id="2_menu"]
 [ext_resource type="PackedScene" uid="uid://c8fqkrtigk1m5" path="res://assets/modeles/oeuvres/17_le_vase_du_dragon.glb" id="2_s2v6q"]
 [ext_resource type="PackedScene" uid="uid://choeqeaj21b6l" path="res://assets/modeles/oeuvres/10_danse_des_etoiles.glb" id="3_b4dhn"]
 [ext_resource type="PackedScene" uid="uid://bij7gp1ny3u5f" path="res://assets/modeles/musee/Musee.glb" id="3_musee"]
@@ -18,9 +17,9 @@
 [ext_resource type="Script" uid="uid://c3cquvx7cgk3u" path="res://scripts/Interface/EcranFin.cs" id="9_ecran_fin"]
 [ext_resource type="PackedScene" uid="uid://chlacmo82ys1h" path="res://assets/modeles/oeuvres/04_statue_de_vol_vent.glb" id="9_v2j4k"]
 [ext_resource type="PackedScene" uid="uid://c68lp25nii1nb" path="res://assets/modeles/oeuvres/05_le_petit_cheval_dor.glb" id="10_2oebd"]
-[ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/clovis.tscn" id="10_clovis"]
+[ext_resource type="PackedScene" path="res://scenes/Joueur/joueur_clovis.tscn" id="10_clovis"]
 [ext_resource type="PackedScene" uid="uid://tmcgb0yq7isn" path="res://assets/modeles/oeuvres/08_la_sourie_dor.glb" id="11_60f6v"]
-[ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/agnes.tscn" id="11_agnes"]
+[ext_resource type="PackedScene" path="res://scenes/Joueur/joueur_agnes.tscn" id="11_agnes"]
 [ext_resource type="Resource" path="res://ressources/difficultes/debutant.tres" id="12_debutant"]
 [ext_resource type="PackedScene" uid="uid://cpv4cdrgalve8" path="res://assets/modeles/oeuvres/09_le_serpent_dor.glb" id="12_woptd"]
 [ext_resource type="PackedScene" uid="uid://dcyrao5cambf3" path="res://assets/modeles/oeuvres/11_la_chambre_oubliee.glb" id="13_cn4ug"]
@@ -117,10 +116,7 @@ corner_radius_bottom_left = 8
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bouton"]
 bg_color = Color(0.42, 0.31, 0.13, 1)
 
-[node name="ScenePrincipale" type="Node3D" unique_id=722374164 node_paths=PackedStringArray("Partie", "Classement")]
-script = ExtResource("2_menu")
-Partie = NodePath("Partie")
-Classement = NodePath("Classement")
+[node name="ScenePrincipale" type="Node3D" unique_id=722374164]
 
 [node name="Oeuvres" type="Node3D" parent="." unique_id=1921528183]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
@@ -461,11 +457,11 @@ Partie = NodePath("../Partie")
 [node name="Joueurs" type="Node3D" parent="." unique_id=518418445]
 
 [node name="ApparitionJoueurs" type="MultiplayerSpawner" parent="." unique_id=313165344 node_paths=PackedStringArray("PointsApparition")]
+_spawnable_scenes = PackedStringArray("res://scenes/Joueur/joueur_clovis.tscn", "res://scenes/Joueur/joueur_agnes.tscn")
 spawn_path = NodePath("../Joueurs")
 spawn_limit = 2
 script = ExtResource("7_apparition")
-SceneJoueur = ExtResource("1_joueur")
-ModelesVoleurs = Array[PackedScene]([ExtResource("10_clovis"), ExtResource("11_agnes")])
+ScenesVoleurs = Array[PackedScene]([ExtResource("10_clovis"), ExtResource("11_agnes")])
 PointsApparition = NodePath("../PointsApparition")
 
 [node name="PointsApparition" type="Node3D" parent="." unique_id=1825515106]
@@ -630,5 +626,9 @@ text = "RETOUR AU MENU"
 Partie = NodePath("../Partie")
 Gardes = NodePath("../Gardes")
 Cinematiques = NodePath("../Cinematiques")
+
+[node name="MenuPrincipal" parent="." unique_id=1115349904 node_paths=PackedStringArray("Partie", "Classement") instance=ExtResource("2_menu")]
+Partie = NodePath("../Partie")
+Classement = NodePath("../Classement")
 
 [editable path="Musee"]

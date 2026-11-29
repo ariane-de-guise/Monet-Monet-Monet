@@ -4,55 +4,47 @@ using Godot;
 using Godot.Collections;
 
 /// <summary>
-/// Fait apparaître les voleurs chez tous les peers. Chaque voleur porte comme nom l'identifiant de
-/// son joueur, qui en a l'autorité. La fonction d'apparition choisit son modèle (Clovis ou Agnès)
-/// et son point d'apparition selon l'ordre d'arrivée.
+/// Fait apparaître les voleurs (cours 11, MultiplayerSpawner) : le serveur instancie la scène du voleur,
+/// la nomme d'après l'identifiant du peer et l'ajoute sous le chemin d'apparition ; le spawner la
+/// recrée chez l'autre peer. L'hôte joue Clovis, son adversaire Agnès.
 /// </summary>
 public partial class ApparitionJoueurs : MultiplayerSpawner
 {
-	[Export] public PackedScene SceneJoueur { get; set; } = null!;
-	[Export] public Array<PackedScene> ModelesVoleurs { get; set; } = new();
+	/// <summary> Une scène par voleur, dans l'ordre d'arrivée. Elles sont aussi listées dans les scènes instanciables. </summary>
+	[Export] public Array<PackedScene> ScenesVoleurs { get; set; } = new();
+
+	/// <summary> Un point d'apparition par voleur, dans l'ordre d'arrivée. </summary>
 	[Export] public Node3D PointsApparition { get; set; } = null!;
+
+	public override void _Ready() => Spawned += SurVoleurRecu;
 
 	public IEnumerable<Joueur> Joueurs =>
 		GetNode(SpawnPath).GetChildren().OfType<Joueur>().Where(joueur => !joueur.IsQueuedForDeletion());
 
-	public override void _Ready() => SpawnFunction = Callable.From<Variant, Node>(CreerJoueur);
-
 	public Joueur? TrouverJoueur(long identifiant) =>
 		GetNode(SpawnPath).GetNodeOrNull<Joueur>(identifiant.ToString());
 
+	/// <summary> Serveur seulement : crée le voleur du peer. </summary>
 	public void FaireApparaitre(long identifiant)
 	{
-		if (Multiplayer.IsServer() && TrouverJoueur(identifiant) == null)
-			Spawn(new Array { identifiant, Joueurs.Count() });
+		if (!Multiplayer.IsServer() || TrouverJoueur(identifiant) != null)
+			return;
+
+		int ordre = Joueurs.Count();
+		var joueur = ScenesVoleurs[ordre].Instantiate<Joueur>();
+		// Le nom donne l'autorité du voleur (Joueur._EnterTree) et doit être le même chez tous les peers.
+		joueur.Name = identifiant.ToString();
+		joueur.Position = PointApparition(ordre);
+		GetNode(SpawnPath).AddChild(joueur, true);
 	}
+
+	/// <summary>
+	/// Client : place le voleur que le spawner vient de recréer. Le synchroniseur n'envoie à l'apparition que
+	/// les propriétés dont le serveur a l'autorité ; la position du voleur du client ne lui arriverait donc pas.
+	/// </summary>
+	private void SurVoleurRecu(Node voleur) => ((Joueur)voleur).Position = PointApparition(voleur.GetIndex());
+
+	private Vector3 PointApparition(int ordre) => PointsApparition.GetChild<Node3D>(ordre).GlobalPosition;
 
 	public void Retirer(long identifiant) => TrouverJoueur(identifiant)?.QueueFree();
-
-	private Node CreerJoueur(Variant donnees)
-	{
-		long identifiant = donnees.AsGodotArray()[0].AsInt64();
-		int ordre = donnees.AsGodotArray()[1].AsInt32();
-
-		var joueur = SceneJoueur.Instantiate<Joueur>();
-		joueur.Name = identifiant.ToString();
-		joueur.Transform = PointsApparition.GetChild<Node3D>(ordre).GlobalTransform;
-		RemplacerModele(joueur, ModelesVoleurs[ordre]);
-		// Après le remplacement du modèle : l'autorité ne s'applique qu'aux enfants déjà présents.
-		joueur.SetMultiplayerAuthority((int)identifiant);
-		return joueur;
-	}
-
-	private static void RemplacerModele(Joueur joueur, PackedScene modele)
-	{
-		var conteneur = joueur.GetNode<Node3D>("Modele");
-		Node ancien = conteneur.GetNode("Voleur");
-		conteneur.RemoveChild(ancien);
-		ancien.Free();
-
-		Node voleur = modele.Instantiate();
-		voleur.Name = "Voleur";
-		conteneur.AddChild(voleur);
-	}
 }

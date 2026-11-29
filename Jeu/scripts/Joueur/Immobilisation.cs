@@ -15,6 +15,13 @@ public partial class Immobilisation : Node
 
 	public double TempsRestant => Minuterie.TimeLeft;
 
+	/// <summary>
+	/// Le serveur a l'autorité de ce nœud, même si le voleur appartient à son joueur : seul le serveur peut
+	/// diffuser ses décisions (RPC en mode Authority). Appelé après le _EnterTree du joueur, qui donne
+	/// l'autorité de tous ses enfants à son peer.
+	/// </summary>
+	public override void _EnterTree() => SetMultiplayerAuthority((int)GestionnaireReseau.IdentifiantHote);
+
 	public override void _Ready()
 	{
 		Minuterie.OneShot = true;
@@ -30,14 +37,8 @@ public partial class Immobilisation : Node
 		return true;
 	}
 
-	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-	private void RecevoirImmobilisation(double duree, int cause)
-	{
-		// Seul l'hôte peut immobiliser un joueur.
-		if (Multiplayer.GetRemoteSenderId() != GestionnaireReseau.IdentifiantHote) return;
-
-		Immobiliser(duree, (CauseImmobilisation)cause);
-	}
+	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	private void RecevoirImmobilisation(double duree, int cause) => Immobiliser(duree, (CauseImmobilisation)cause);
 
 	/// <returns> Faux si le joueur était déjà immobilisé ou si la durée n'est pas positive. </returns>
 	public bool Immobiliser(double duree, CauseImmobilisation cause)

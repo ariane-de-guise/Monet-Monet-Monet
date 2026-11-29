@@ -66,6 +66,13 @@ public partial class Inventaire : Node, IInventaire
 
 	public bool EstOuvert { get; private set; }
 
+	/// <summary>
+	/// Le serveur a l'autorité de ce nœud, même si le voleur appartient à son joueur : seul le serveur peut
+	/// diffuser ses décisions (RPC en mode Authority). Appelé après le _EnterTree du joueur, qui donne
+	/// l'autorité de tous ses enfants à son peer.
+	/// </summary>
+	public override void _EnterTree() => SetMultiplayerAuthority((int)GestionnaireReseau.IdentifiantHote);
+
 	public override void _Ready()
 	{
 		Entrees.InventaireBascule += Basculer;
@@ -146,18 +153,24 @@ public partial class Inventaire : Node, IInventaire
 	}
 
 	/// <summary> Seul l'hôte traite la demande, et seulement si elle vient du joueur qui contrôle ce voleur. </summary>
-	private bool DemandeValide() =>
-		Multiplayer.IsServer() && Multiplayer.GetRemoteSenderId() == Joueur.IdentifiantReseau
-		&& Joueur.EstEnJeu && !Joueur.Immobilisation.EstActive;
+	private bool DemandeValide()
+	{
+		if (!Multiplayer.IsServer())
+			return false;
+
+		long auteur = Multiplayer.GetRemoteSenderId();
+		if (auteur == 0)
+			auteur = Multiplayer.GetUniqueId();
+		return auteur == Joueur.IdentifiantReseau && Joueur.EstEnJeu && !Joueur.Immobilisation.EstActive;
+	}
 
 	// ----- Décision de l'hôte, appliquée chez tous les peers -----
-	// AnyPeer, car l'autorité de ce nœud est le joueur et non l'hôte : VientDeLHote() filtre l'appelant.
 
-	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
 	private void ConfirmerRetrait(NodePath cheminOeuvre)
 	{
 		int index = IndexOeuvre(cheminOeuvre);
-		if (!VientDeLHote() || index == -1) return;
+		if (index == -1) return;
 
 		IOeuvreVolable retiree = _oeuvres[index];
 		_oeuvres.RemoveAt(index);
@@ -167,8 +180,6 @@ public partial class Inventaire : Node, IInventaire
 		EmitSignal(SignalName.OeuvreRetiree, (Node)retiree);
 		EmitSignal(SignalName.ContenuChange);
 	}
-
-	private bool VientDeLHote() => Multiplayer.GetRemoteSenderId() == GestionnaireReseau.IdentifiantHote;
 
 	private int IndexOeuvre(NodePath cheminOeuvre) =>
 		_oeuvres.FindIndex(oeuvre => ((Node)oeuvre).GetPath() == cheminOeuvre);

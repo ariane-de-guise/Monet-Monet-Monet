@@ -23,6 +23,13 @@ public partial class Interaction : Node
 	/// <summary> Distance horizontale acceptée par l'hôte : la zone de portée, plus une marge pour le réseau. </summary>
 	[Export] public float PorteeValidation { get; set; } = 2.5f;
 
+	/// <summary>
+	/// Le serveur a l'autorité de ce nœud, même si le voleur appartient à son joueur : seul le serveur peut
+	/// diffuser ses décisions (RPC en mode Authority). Appelé après le _EnterTree du joueur, qui donne
+	/// l'autorité de tous ses enfants à son peer.
+	/// </summary>
+	public override void _EnterTree() => SetMultiplayerAuthority((int)GestionnaireReseau.IdentifiantHote);
+
 	public override void _Ready() => Entrees.InteractionDemandee += Interagir;
 
 	private void Interagir()
@@ -94,9 +101,16 @@ public partial class Interaction : Node
 	}
 
 	/// <summary> Seul l'hôte traite la demande, et seulement si elle vient du joueur qui contrôle ce voleur. </summary>
-	private bool DemandeValide() =>
-		Multiplayer.IsServer() && Multiplayer.GetRemoteSenderId() == Joueur.IdentifiantReseau
-		&& Joueur.EstEnJeu && !Joueur.Immobilisation.EstActive;
+	private bool DemandeValide()
+	{
+		if (!Multiplayer.IsServer())
+			return false;
+
+		long auteur = Multiplayer.GetRemoteSenderId();
+		if (auteur == 0)
+			auteur = Multiplayer.GetUniqueId();
+		return auteur == Joueur.IdentifiantReseau && Joueur.EstEnJeu && !Joueur.Immobilisation.EstActive;
+	}
 
 	private bool EstAPortee(Vector3 cible)
 	{
@@ -105,22 +119,18 @@ public partial class Interaction : Node
 	}
 
 	// ----- Décisions de l'hôte, appliquées chez tous les peers -----
-	// AnyPeer, car l'autorité de ce nœud est le joueur et non l'hôte : VientDeLHote() filtre l'appelant.
 
-	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
 	private void ConfirmerPoussee(long identifiantVictime)
 	{
-		if (!VientDeLHote())
-			return;
-
 		Joueur.Animations.DonnerCoupDePoing();
 		EmitSignal(SignalName.JoueurPousse, Joueur.GetParent().GetNode<Joueur>(identifiantVictime.ToString()));
 	}
 
-	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
 	private void ConfirmerVol(NodePath cheminOeuvre)
 	{
-		if (!VientDeLHote() || GetNodeOrNull(cheminOeuvre) is not IOeuvreVolable oeuvre)
+		if (GetNodeOrNull(cheminOeuvre) is not IOeuvreVolable oeuvre)
 			return;
 
 		oeuvre.Retirer();
@@ -128,12 +138,6 @@ public partial class Interaction : Node
 		EmitSignal(SignalName.OeuvreVolee, (Node)oeuvre);
 	}
 
-	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-	private void AnnoncerRefus(string message)
-	{
-		if (VientDeLHote())
-			EmitSignal(SignalName.VolRefuse, message);
-	}
-
-	private bool VientDeLHote() => Multiplayer.GetRemoteSenderId() == GestionnaireReseau.IdentifiantHote;
+	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	private void AnnoncerRefus(string message) => EmitSignal(SignalName.VolRefuse, message);
 }

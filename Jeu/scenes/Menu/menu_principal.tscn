@@ -1,0 +1,256 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bdeynx1rpv7ey" path="res://scripts/Menu/MenuPrincipal.cs" id="1_menu"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_principal"]
+bg_color = Color(0.42, 0.31, 0.13, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_principal_survol"]
+bg_color = Color(0.54, 0.4, 0.17, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_secondaire"]
+bg_color = Color(0.15, 0.17, 0.14, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_secondaire_survol"]
+bg_color = Color(0.21, 0.23, 0.18, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_enfonce"]
+bg_color = Color(0.32, 0.24, 0.12, 1)
+
+[sub_resource type="Theme" id="Theme_liste"]
+PopupMenu/font_sizes/font_size = 30
+
+[node name="MenuPrincipal" type="CanvasLayer" unique_id=1132340850 node_paths=PackedStringArray("_vueMenu", "_vueClassement", "_choixDifficulte", "_boutonHeberger", "_champAdresse", "_boutonRejoindre", "_boutonAnnuler", "_boutonClassement", "_message", "_scores", "_boutonRetour")]
+script = ExtResource("1_menu")
+_vueMenu = NodePath("VueMenu")
+_vueClassement = NodePath("VueClassement")
+_choixDifficulte = NodePath("VueMenu/Centre/Marges/Contenu/ChoixDifficulte")
+_boutonHeberger = NodePath("VueMenu/Centre/Marges/Contenu/BoutonHeberger")
+_champAdresse = NodePath("VueMenu/Centre/Marges/Contenu/ChampAdresse")
+_boutonRejoindre = NodePath("VueMenu/Centre/Marges/Contenu/BoutonRejoindre")
+_boutonAnnuler = NodePath("VueMenu/Centre/Marges/Contenu/BoutonAnnuler")
+_boutonClassement = NodePath("VueMenu/Centre/Marges/Contenu/BoutonClassement")
+_message = NodePath("VueMenu/Centre/Marges/Contenu/Message")
+_scores = NodePath("VueClassement/Centre/Marges/Contenu/Scores")
+_boutonRetour = NodePath("VueClassement/Centre/Marges/Contenu/BoutonRetour")
+
+[node name="Fond" type="ColorRect" parent="." unique_id=1829849810]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.035, 0.045, 0.04, 1)
+
+[node name="VueMenu" type="ScrollContainer" parent="." unique_id=728227587]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="Centre" type="CenterContainer" parent="VueMenu" unique_id=512100697]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Marges" type="MarginContainer" parent="VueMenu/Centre" unique_id=557799279]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Contenu" type="VBoxContainer" parent="VueMenu/Centre/Marges" unique_id=510953444]
+custom_minimum_size = Vector2(1200, 0)
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Dossier" type="Label" parent="VueMenu/Centre/Marges/Contenu" unique_id=2142102906]
+custom_minimum_size = Vector2(1200, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.63, 0.31, 1)
+theme_override_font_sizes/font_size = 24
+text = "DOSSIER 017  /  GALERIE D'ART"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Titre" type="Label" parent="VueMenu/Centre/Marges/Contenu" unique_id=1727142335]
+custom_minimum_size = Vector2(1200, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.91, 0.81, 1)
+theme_override_font_sizes/font_size = 80
+text = "MONET, MONET, MONET"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Separateur" type="HSeparator" parent="VueMenu/Centre/Marges/Contenu" unique_id=349626942]
+layout_mode = 2
+
+[node name="SousTitre" type="Label" parent="VueMenu/Centre/Marges/Contenu" unique_id=2055351395]
+custom_minimum_size = Vector2(1200, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.75, 0.39, 1)
+theme_override_font_sizes/font_size = 32
+text = "LE GRAND BRAQUAGE"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Accroche" type="Label" parent="VueMenu/Centre/Marges/Contenu" unique_id=954945872]
+custom_minimum_size = Vector2(1200, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.8, 0.75, 1)
+theme_override_font_sizes/font_size = 30
+text = "Une galerie. Une équipe. Des œuvres inestimables.
+Préparez votre coup et repartez avec le butin."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Espace" type="Control" parent="VueMenu/Centre/Marges/Contenu" unique_id=1159034452]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="NiveauRisque" type="Label" parent="VueMenu/Centre/Marges/Contenu" unique_id=220219963]
+custom_minimum_size = Vector2(1200, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.75, 0.7, 1)
+theme_override_font_sizes/font_size = 24
+text = "NIVEAU DE RISQUE"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ChoixDifficulte" type="OptionButton" parent="VueMenu/Centre/Marges/Contenu" unique_id=673003489]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme = SubResource("Theme_liste")
+theme_override_colors/font_color = Color(0.94, 0.91, 0.81, 1)
+theme_override_font_sizes/font_size = 30
+alignment = 1
+
+[node name="BoutonHeberger" type="Button" parent="VueMenu/Centre/Marges/Contenu" unique_id=1245720375]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.94, 0.84, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_principal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_principal_survol")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_enfonce")
+text = "LANCER EN HÔTE"
+
+[node name="ChampAdresse" type="LineEdit" parent="VueMenu/Centre/Marges/Contenu" unique_id=398748329]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "127.0.0.1"
+placeholder_text = "Adresse IP de l'hôte"
+alignment = 1
+clear_button_enabled = true
+
+[node name="BoutonRejoindre" type="Button" parent="VueMenu/Centre/Marges/Contenu" unique_id=1727675803]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.94, 0.84, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_principal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_principal_survol")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_enfonce")
+text = "REJOINDRE L'ÉQUIPE"
+
+[node name="BoutonAnnuler" type="Button" parent="VueMenu/Centre/Marges/Contenu" unique_id=1931594799]
+visible = false
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.94, 0.84, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_secondaire")
+theme_override_styles/hover = SubResource("StyleBoxFlat_secondaire_survol")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_enfonce")
+text = "ANNULER"
+
+[node name="Separateur2" type="HSeparator" parent="VueMenu/Centre/Marges/Contenu" unique_id=1878329337]
+layout_mode = 2
+
+[node name="BoutonClassement" type="Button" parent="VueMenu/Centre/Marges/Contenu" unique_id=1174165620]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.94, 0.84, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_secondaire")
+theme_override_styles/hover = SubResource("StyleBoxFlat_secondaire_survol")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_enfonce")
+text = "TABLEAU DES BUTINS"
+
+[node name="Message" type="Label" parent="VueMenu/Centre/Marges/Contenu" unique_id=1968675867]
+custom_minimum_size = Vector2(1200, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="VueClassement" type="ScrollContainer" parent="." unique_id=776417246]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="Centre" type="CenterContainer" parent="VueClassement" unique_id=1392317952]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Marges" type="MarginContainer" parent="VueClassement/Centre" unique_id=1424982288]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Contenu" type="VBoxContainer" parent="VueClassement/Centre/Marges" unique_id=1453286284]
+custom_minimum_size = Vector2(1200, 0)
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Dossier" type="Label" parent="VueClassement/Centre/Marges/Contenu" unique_id=571064782]
+custom_minimum_size = Vector2(1200, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.63, 0.31, 1)
+theme_override_font_sizes/font_size = 24
+text = "DOSSIER 017  /  RÉSULTATS"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Titre" type="Label" parent="VueClassement/Centre/Marges/Contenu" unique_id=773496023]
+custom_minimum_size = Vector2(1200, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.75, 0.39, 1)
+theme_override_font_sizes/font_size = 64
+text = "TABLEAU DES BUTINS"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Separateur" type="HSeparator" parent="VueClassement/Centre/Marges/Contenu" unique_id=2141087101]
+layout_mode = 2
+
+[node name="Scores" type="Label" parent="VueClassement/Centre/Marges/Contenu" unique_id=1537031501]
+custom_minimum_size = Vector2(1200, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.91, 0.81, 1)
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BoutonRetour" type="Button" parent="VueClassement/Centre/Marges/Contenu" unique_id=594436084]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.94, 0.84, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_secondaire")
+theme_override_styles/hover = SubResource("StyleBoxFlat_secondaire_survol")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_enfonce")
+text = "RETOURNER À L'OPÉRATION"

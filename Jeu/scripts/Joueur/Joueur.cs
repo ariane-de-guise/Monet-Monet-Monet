@@ -47,9 +47,12 @@ public partial class Joueur : CharacterBody3D
 
 	public IInventaire? InventaireJoueur => Inventaire as IInventaire;
 
+	/// <summary> Le voleur porte le nom de l'identifiant de son peer (<see cref="ApparitionJoueurs"/>), qui le contrôle. </summary>
+	public override void _EnterTree() => SetMultiplayerAuthority(int.Parse(Name));
+
 	public override void _Ready()
 	{
-		// Trouvé ici, car le modèle (Clovis ou Agnès) est remplacé à l'apparition.
+		// Le modèle (Clovis ou Agnès) vient de la scène héritée : joueur_clovis.tscn ou joueur_agnes.tscn.
 		Animations = Modele.GetNode<AnimationsVoleur>(CheminAnimations);
 		CouchesVisuelles.MasquerSurMiniCarte(Modele);
 		EtatChange += Animations.SurEtatChange;

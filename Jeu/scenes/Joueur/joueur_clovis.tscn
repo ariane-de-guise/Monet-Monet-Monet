@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bbmixdl56ja7k" path="res://scenes/Joueur/joueur.tscn" id="1_joueur"]
+[ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/clovis.tscn" id="2_voleur"]
+
+[node name="Joueur" instance=ExtResource("1_joueur")]
+
+[node name="Voleur" parent="Modele" index="0" unique_id=1229264519 instance=ExtResource("2_voleur")]

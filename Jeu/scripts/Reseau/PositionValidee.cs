@@ -1,8 +1,9 @@
 using Godot;
 
 /// <summary>
-/// Position du voleur qui ne peut pas avancer plus vite qu'à la course. Le client envoie lui-même sa
-/// position : l'hôte valide les actions avec celle-ci pour qu'une téléportation ne serve à rien.
+/// Cours 11, diapo 7 : le client calcule la position de son voleur, mais le serveur doit la valider.
+/// Cette position suit celle reçue sans jamais aller plus vite que la course ; l'hôte s'en sert pour
+/// vérifier la portée d'un vol, d'une poussée ou d'un dépôt, et une téléportation ne sert donc à rien.
 /// </summary>
 public partial class PositionValidee : Node
 {

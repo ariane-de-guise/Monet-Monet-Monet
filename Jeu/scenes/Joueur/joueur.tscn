@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://2rckdlluguyi" path="res://scripts/Joueur/Joueur.cs" id="1_joueur"]
 [ext_resource type="Script" uid="uid://d1ycfbth1kosp" path="res://scripts/Entrees/EntreesJoueur.cs" id="2_entrees"]
 [ext_resource type="Script" uid="uid://lkqf3opkaqxo" path="res://scripts/Joueur/Immobilisation.cs" id="3_immobilisation"]
-[ext_resource type="PackedScene" path="res://scenes/Joueur/Voleurs/clovis.tscn" id="4_voleur"]
 [ext_resource type="Script" uid="uid://cocquit3qi64b" path="res://scripts/Camera/CameraTroisiemePersonne.cs" id="5_camera"]
 [ext_resource type="Script" uid="uid://dfswef37wjmgb" path="res://scripts/Joueur/Interaction.cs" id="6_interaction"]
 [ext_resource type="Script" uid="uid://rqj0q48i35cj" path="res://scripts/Reseau/PositionValidee.cs" id="7_position_validee"]
@@ -57,8 +56,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 shape = SubResource("CapsuleShape3D_corps")
 
 [node name="Modele" type="Node3D" parent="." unique_id=1444429238]
-
-[node name="Voleur" parent="Modele" unique_id=160119559 instance=ExtResource("4_voleur")]
 
 [node name="ZonePortee" type="Area3D" parent="Modele" unique_id=2085372680]
 collision_layer = 0

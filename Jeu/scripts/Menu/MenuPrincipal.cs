@@ -1,44 +1,48 @@
-using System;
-using System.Linq;
 using System.Net;
 using Godot;
 
 /// <summary>
 /// Menu principal (GDD p. 10) : choix de la difficulté, héberger ou rejoindre une partie, classement.
-/// La connexion est confiée à <see cref="GestionnaireReseau"/> et le déroulement à <see cref="Partie"/> ;
-/// le menu se cache au départ de la partie.
+/// L'interface est faite dans la scène <c>menu_principal.tscn</c> ; ce script ne fait que réagir aux boutons
+/// et aux signaux. La connexion est confiée à <see cref="GestionnaireReseau"/> et le déroulement à
+/// <see cref="Partie"/> ; le menu se cache au départ de la partie.
 /// </summary>
-public partial class MenuPrincipal : Node3D
+public partial class MenuPrincipal : CanvasLayer
 {
-	private const float EspacementAvantOptions = 36.0f;
-	private const float HauteurCommande = 72.0f;
-	private const int TaillePoliceCommande = 30;
-
 	[Export] public Partie Partie { get; set; } = null!;
 	[Export] public Classement Classement { get; set; } = null!;
 
-	public NiveauDifficulte DifficulteChoisie { get; private set; } = NiveauDifficulte.Normal;
-
-	private Control _racineInterface = null!;
-	private ScrollContainer _vueMenu = null!;
-	private ScrollContainer _vueClassement = null!;
-	private LineEdit _champAdresse = null!;
-	private OptionButton _choixDifficulte = null!;
-	private Button _boutonHeberger = null!;
-	private Button _boutonRejoindre = null!;
-	private Button _boutonAnnuler = null!;
-	private Label _message = null!;
-	private Label _scores = null!;
+	[ExportGroup("Interface")]
+	[Export] private Control _vueMenu = null!;
+	[Export] private Control _vueClassement = null!;
+	[Export] private OptionButton _choixDifficulte = null!;
+	[Export] private Button _boutonHeberger = null!;
+	[Export] private LineEdit _champAdresse = null!;
+	[Export] private Button _boutonRejoindre = null!;
+	[Export] private Button _boutonAnnuler = null!;
+	[Export] private Button _boutonClassement = null!;
+	[Export] private Label _message = null!;
+	[Export] private Label _scores = null!;
+	[Export] private Button _boutonRetour = null!;
 
 	public override void _Ready()
 	{
-		CreerInterface();
+		foreach (ParametresDifficulte parametres in Partie.Difficultes)
+			_choixDifficulte.AddItem(parametres.Nom, (int)parametres.Niveau);
+		_choixDifficulte.Select(_choixDifficulte.GetItemIndex((int)NiveauDifficulte.Normal));
+
+		_boutonHeberger.Pressed += HebergerPartie;
+		_boutonRejoindre.Pressed += RejoindrePartie;
+		_boutonAnnuler.Pressed += Partie.RetournerAuMenu;
+		_boutonClassement.Pressed += AfficherClassement;
+		_boutonRetour.Pressed += RetourAuMenu;
 
 		GestionnaireReseau.Instance.ConnexionReussie += SurConnexionReussie;
 		GestionnaireReseau.Instance.ConnexionEchouee += SurConnexionEchouee;
 		GestionnaireReseau.Instance.HoteDeconnecte += SurHoteDeconnecte;
 		Partie.PartieDemarree += SurPartieDemarree;
 		Classement.MeilleurScoreChange += SurMeilleurScoreChange;
+		MettreAJourAffichageClassement();
 	}
 
 	public override void _ExitTree()
@@ -48,201 +52,6 @@ public partial class MenuPrincipal : Node3D
 		GestionnaireReseau.Instance.HoteDeconnecte -= SurHoteDeconnecte;
 		Partie.PartieDemarree -= SurPartieDemarree;
 		Classement.MeilleurScoreChange -= SurMeilleurScoreChange;
-	}
-
-	private void CreerInterface()
-	{
-		CanvasLayer calque = new();
-		AddChild(calque);
-
-		_racineInterface = new Control();
-		calque.AddChild(_racineInterface);
-		_racineInterface.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
-		ColorRect fond = new()
-		{
-			Color = new Color(0.035f, 0.045f, 0.04f),
-			MouseFilter = Control.MouseFilterEnum.Ignore,
-		};
-		_racineInterface.AddChild(fond);
-		fond.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-
-		_vueMenu = CreerPanneau(_racineInterface);
-		VBoxContainer contenu = CreerContenu(_vueMenu);
-		AjouterTexte(contenu, "DOSSIER 017  /  GALERIE D'ART", 24, new Color(0.78f, 0.63f, 0.31f));
-		AjouterTitre(contenu, "MONET, MONET, MONET", 80, new Color(0.94f, 0.91f, 0.81f));
-		contenu.AddChild(new HSeparator());
-
-		AjouterTitre(contenu, "LE GRAND BRAQUAGE", 32, new Color(0.91f, 0.75f, 0.39f));
-		AjouterTexte(contenu,
-			"Une galerie. Une équipe. Des œuvres inestimables.\nPréparez votre coup et repartez avec le butin.",
-			30, new Color(0.78f, 0.80f, 0.75f));
-		contenu.AddChild(new Control
-		{
-			CustomMinimumSize = new Vector2(0, EspacementAvantOptions),
-			MouseFilter = Control.MouseFilterEnum.Ignore,
-		});
-		AjouterTexte(contenu, "NIVEAU DE RISQUE", 24, new Color(0.72f, 0.75f, 0.70f));
-
-		_choixDifficulte = new OptionButton
-		{
-			CustomMinimumSize = new Vector2(0, HauteurCommande),
-			Alignment = HorizontalAlignment.Center,
-		};
-		foreach (ParametresDifficulte parametres in Partie.Difficultes)
-			_choixDifficulte.AddItem(parametres.Nom, (int)parametres.Niveau);
-		_choixDifficulte.Select(_choixDifficulte.GetItemIndex((int)DifficulteChoisie));
-		_choixDifficulte.ItemSelected += SurDifficulteSelectionnee;
-		_choixDifficulte.AddThemeColorOverride("font_color", new Color(0.94f, 0.91f, 0.81f));
-		_choixDifficulte.AddThemeFontSizeOverride("font_size", TaillePoliceCommande);
-		_choixDifficulte.GetPopup().AddThemeFontSizeOverride("font_size", TaillePoliceCommande);
-		contenu.AddChild(_choixDifficulte);
-
-		_boutonHeberger = AjouterBouton(contenu, "LANCER EN HÔTE", HebergerPartie);
-
-		_champAdresse = new LineEdit
-		{
-			PlaceholderText = "Adresse IP de l'hôte",
-			Text = "127.0.0.1",
-			ClearButtonEnabled = true,
-			CustomMinimumSize = new Vector2(0, HauteurCommande),
-			Alignment = HorizontalAlignment.Center,
-		};
-		_champAdresse.AddThemeFontSizeOverride("font_size", TaillePoliceCommande);
-		contenu.AddChild(_champAdresse);
-		_boutonRejoindre = AjouterBouton(contenu, "REJOINDRE L'ÉQUIPE", RejoindrePartie);
-		_boutonAnnuler = AjouterBouton(contenu, "ANNULER", Partie.RetournerAuMenu, secondaire: true);
-		_boutonAnnuler.Hide();
-		contenu.AddChild(new HSeparator());
-		AjouterBouton(contenu, "TABLEAU DES BUTINS", AfficherClassement, secondaire: true);
-
-		_message = new Label
-		{
-			AutowrapMode = TextServer.AutowrapMode.WordSmart,
-			HorizontalAlignment = HorizontalAlignment.Center,
-		};
-		_message.AddThemeFontSizeOverride("font_size", 26);
-		contenu.AddChild(_message);
-
-		_vueClassement = CreerPanneau(_racineInterface);
-		_vueClassement.Hide();
-		VBoxContainer contenuClassement = CreerContenu(_vueClassement);
-		AjouterTexte(contenuClassement, "DOSSIER 017  /  RÉSULTATS", 24, new Color(0.78f, 0.63f, 0.31f));
-		AjouterTitre(contenuClassement, "TABLEAU DES BUTINS", 64, new Color(0.91f, 0.75f, 0.39f));
-		contenuClassement.AddChild(new HSeparator());
-		_scores = new Label
-		{
-			HorizontalAlignment = HorizontalAlignment.Center,
-			AutowrapMode = TextServer.AutowrapMode.WordSmart,
-		};
-		_scores.AddThemeFontSizeOverride("font_size", 36);
-		_scores.AddThemeColorOverride("font_color", new Color(0.94f, 0.91f, 0.81f));
-		contenuClassement.AddChild(_scores);
-		AjouterBouton(contenuClassement, "RETOURNER À L'OPÉRATION", RetourAuMenu, secondaire: true);
-		MettreAJourAffichageClassement();
-	}
-
-	private static ScrollContainer CreerPanneau(Control parent)
-	{
-		ScrollContainer panneau = new()
-		{
-			HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-		};
-		parent.AddChild(panneau);
-		panneau.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-		return panneau;
-	}
-
-	private static VBoxContainer CreerContenu(ScrollContainer panneau)
-	{
-		const float LargeurContenu = 1200.0f;
-		const int MargeContenu = 24;
-
-		CenterContainer centre = new()
-		{
-			SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-			SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-		};
-		panneau.AddChild(centre);
-
-		MarginContainer marges = new();
-		marges.AddThemeConstantOverride("margin_left", MargeContenu);
-		marges.AddThemeConstantOverride("margin_top", MargeContenu);
-		marges.AddThemeConstantOverride("margin_right", MargeContenu);
-		marges.AddThemeConstantOverride("margin_bottom", MargeContenu);
-		centre.AddChild(marges);
-
-		VBoxContainer contenu = new();
-		contenu.AddThemeConstantOverride("separation", 24);
-		marges.AddChild(contenu);
-
-		void AjusterLargeur()
-		{
-			float largeurDisponible = panneau.Size.X - MargeContenu * 2
-				- panneau.GetVScrollBar().GetCombinedMinimumSize().X;
-			float largeur = Mathf.Min(LargeurContenu, Mathf.Max(0, largeurDisponible));
-			contenu.CustomMinimumSize = new Vector2(largeur, 0);
-		}
-
-		panneau.Resized += AjusterLargeur;
-		AjusterLargeur();
-		return contenu;
-	}
-
-	private static void AjouterTitre(VBoxContainer contenu, string texte, int taille, Color couleur)
-	{
-		Label titre = new()
-		{
-			Text = texte,
-			HorizontalAlignment = HorizontalAlignment.Center,
-			AutowrapMode = TextServer.AutowrapMode.WordSmart,
-		};
-		titre.AddThemeFontSizeOverride("font_size", taille);
-		titre.AddThemeColorOverride("font_color", couleur);
-		contenu.AddChild(titre);
-	}
-
-	private static Label AjouterTexte(VBoxContainer contenu, string texte, int taille, Color couleur)
-	{
-		Label etiquette = new()
-		{
-			Text = texte,
-			AutowrapMode = TextServer.AutowrapMode.WordSmart,
-			HorizontalAlignment = HorizontalAlignment.Center,
-		};
-		etiquette.AddThemeFontSizeOverride("font_size", taille);
-		etiquette.AddThemeColorOverride("font_color", couleur);
-		contenu.AddChild(etiquette);
-		return etiquette;
-	}
-
-	private static Button AjouterBouton(VBoxContainer contenu, string texte, Action action, bool secondaire = false)
-	{
-		Button bouton = new()
-		{
-			Text = texte,
-			CustomMinimumSize = new Vector2(0, HauteurCommande),
-			Alignment = HorizontalAlignment.Center,
-		};
-		bouton.AddThemeFontSizeOverride("font_size", TaillePoliceCommande);
-		Color couleurFond = secondaire
-			? new Color(0.15f, 0.17f, 0.14f)
-			: new Color(0.42f, 0.31f, 0.13f);
-		Color couleurSurvol = secondaire
-			? new Color(0.21f, 0.23f, 0.18f)
-			: new Color(0.54f, 0.40f, 0.17f);
-		bouton.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = couleurFond });
-		bouton.AddThemeStyleboxOverride("hover", new StyleBoxFlat { BgColor = couleurSurvol });
-		bouton.AddThemeStyleboxOverride("pressed", new StyleBoxFlat { BgColor = new Color(0.32f, 0.24f, 0.12f) });
-		bouton.AddThemeColorOverride("font_color", new Color(0.97f, 0.94f, 0.84f));
-		bouton.Pressed += action;
-		contenu.AddChild(bouton);
-		return bouton;
-	}
-
-	private void SurDifficulteSelectionnee(long index)
-	{
-		DifficulteChoisie = (NiveauDifficulte)_choixDifficulte.GetItemId((int)index);
 	}
 
 	private void HebergerPartie()
@@ -255,7 +64,7 @@ public partial class MenuPrincipal : Node3D
 			return;
 		}
 
-		Partie.OuvrirSalle(DifficulteChoisie);
+		Partie.OuvrirSalle((NiveauDifficulte)_choixDifficulte.GetSelectedId());
 		string adresses = string.Join(", ", GestionnaireReseau.AdressesLocales());
 		if (adresses.Length == 0)
 			adresses = "127.0.0.1";
@@ -295,9 +104,8 @@ public partial class MenuPrincipal : Node3D
 
 	private void AfficherMenuDisponible(string message)
 	{
-		_racineInterface.Show();
-		_vueClassement.Hide();
-		_vueMenu.Show();
+		Show();
+		RetourAuMenu();
 		_message.Text = message;
 		_choixDifficulte.Disabled = false;
 		_boutonHeberger.Disabled = false;
@@ -315,14 +123,17 @@ public partial class MenuPrincipal : Node3D
 	private void SurConnexionEchouee() =>
 		AfficherMenuDisponible("La connexion a échoué. Vérifie l'adresse IP et réessaie.");
 
-	/// <summary> Avant le départ seulement : pendant la partie, c'est l'écran de fin qui l'annonce. </summary>
+	/// <summary>
+	/// Avant le départ seulement (pendant la partie, c'est l'écran de fin qui l'annonce) : l'hôte a annulé,
+	/// ou il refuse ce joueur parce que la partie est complète.
+	/// </summary>
 	private void SurHoteDeconnecte()
 	{
-		if (Partie.Etat is EtatPartie.AuMenu or EtatPartie.EnAttente)
+		if (Partie.Etat == EtatPartie.AuMenu || Partie.Etat == EtatPartie.EnAttente)
 			AfficherMenuDisponible("L'hôte a fermé la connexion : la partie est peut-être déjà commencée.");
 	}
 
-	private void SurPartieDemarree(ParametresDifficulte parametres) => _racineInterface.Hide();
+	private void SurPartieDemarree(ParametresDifficulte parametres) => Hide();
 
 	private void SurMeilleurScoreChange(NiveauDifficulte niveau, int score) => MettreAJourAffichageClassement();
 
@@ -341,16 +152,15 @@ public partial class MenuPrincipal : Node3D
 
 	private void MettreAJourAffichageClassement()
 	{
-		if (_scores == null)
-			return;
-
 		if (Classement.ErreurChargement != null)
 		{
 			_scores.Text = $"Classement indisponible : {Classement.ErreurChargement}";
 			return;
 		}
 
-		_scores.Text = string.Join("\n", Partie.Difficultes.Select(parametres =>
-			$"{parametres.Nom} : {Classement.MeilleurScore(parametres.Niveau)} $"));
+		string texte = "";
+		foreach (ParametresDifficulte parametres in Partie.Difficultes)
+			texte += $"{parametres.Nom} : {Classement.MeilleurScore(parametres.Niveau)} $\n";
+		_scores.Text = texte.TrimEnd();
 	}
 }
