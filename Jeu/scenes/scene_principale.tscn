@@ -57,6 +57,10 @@
 [ext_resource type="PackedScene" path="res://scenes/Oeuvres/oeuvre.tscn" id="28_oeuvre"]
 [ext_resource type="Script" uid="uid://82den6lpcogu" path="res://scripts/Partie/ParametresDifficulte.cs" id="36_2oebd"]
 [ext_resource type="PackedScene" uid="uid://b0uyc7il8dm0s" path="res://scenes/Audio/GestionnaireAudio.tscn" id="57_60f6v"]
+[ext_resource type="PackedScene" uid="uid://ih80ltf7wvpq" path="res://assets/modeles/oeuvres/02_la_venus_de_milo.glb" id="58_venus"]
+[ext_resource type="PackedScene" uid="uid://cji4igg0j4eb5" path="res://assets/modeles/oeuvres/27_le_cri_des_ombres.glb" id="59_cri"]
+[ext_resource type="PackedScene" uid="uid://d38lxm4t5hk8b" path="res://assets/modeles/oeuvres/28_la_foret_silencieuse.glb" id="60_foret"]
+[ext_resource type="PackedScene" uid="uid://cu1abmj2rpdjl" path="res://assets/modeles/oeuvres/29_memoire_dun_ocean.glb" id="61_ocean"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ciel"]
 
@@ -369,6 +373,46 @@ ValeurMax = 165000
 Poids = 12
 
 [node name="Modele" parent="Oeuvres/26_noir_profond" unique_id=1706177467 instance=ExtResource("27_v3rja")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+
+[node name="02_la_venus_de_milo" parent="Oeuvres" unique_id=1203948571 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, -14.5)
+Nom = "La Vénus de Milo"
+ValeurMin = 400000
+ValeurMax = 1200000
+Poids = 38
+
+[node name="Modele" parent="Oeuvres/02_la_venus_de_milo" unique_id=1849302716 instance=ExtResource("58_venus")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
+
+[node name="27_le_cri_des_ombres" parent="Oeuvres" unique_id=1734820193 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.67, 1.9, -14.5)
+Nom = "Le Cri des Ombres"
+ValeurMin = 85000
+ValeurMax = 255000
+Poids = 12
+
+[node name="Modele" parent="Oeuvres/27_le_cri_des_ombres" unique_id=402918377 instance=ExtResource("59_cri")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
+
+[node name="28_la_foret_silencieuse" parent="Oeuvres" unique_id=918273645 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.58, 1.9, -15.5)
+Nom = "La Forêt silencieuse"
+ValeurMin = 65000
+ValeurMax = 195000
+Poids = 12
+
+[node name="Modele" parent="Oeuvres/28_la_foret_silencieuse" unique_id=1564738291 instance=ExtResource("60_foret")]
+transform = Transform3D(-3.7154682e-08, 0, -0.85, 0, 0.85, 0, 0.85, 0, -3.7154682e-08, 0, 0, 0)
+
+[node name="29_memoire_dun_ocean" parent="Oeuvres" unique_id=1293847561 instance=ExtResource("28_oeuvre")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.46, 1.9, -11.35)
+Nom = "Mémoire d'un océan"
+ValeurMin = 75000
+ValeurMax = 225000
+Poids = 12
+
+[node name="Modele" parent="Oeuvres/29_memoire_dun_ocean" unique_id=687123459 instance=ExtResource("61_ocean")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
 
 [node name="Environnement" type="WorldEnvironment" parent="." unique_id=546106781]
