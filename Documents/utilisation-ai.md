@@ -1577,3 +1577,15 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
   - `GestionnaireAudio.cs`, `scene_principale.tscn` : la musique de fin démarre sur `SonFinTermine` (et attend toujours la fin du son de sortie).
 - **Vérification :** `dotnet build` : 0 erreur ; test temporaire sans interface (supprimé) : signaux `SonTermine` des deux cinématiques, flux et volumes des lecteurs du voleur, musique de fin lancée tout de suite quand aucune cinématique de fin ne joue.
 - **À valider par l'équipe :** l'écoute en partie ; `punch.wav`, `take_object.wav` et `place_object.wav` ne sont plus utilisés et peuvent être supprimés.
+
+---
+
+## 2026-11-28 — Deuxième partie du son de frappe en chuchotement (#40)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; FFmpeg 9.0.2.
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** rendre la deuxième partie de `frappe.ogg` moins forte, comme un chuchotement ; `feature/implementation-audio`.
+- **Nature de l'aide :** traitement audio : deuxième partie baissée de 10 dB et allégée de ses graves (passe-haut à 350 Hz), soit environ 14 dB sous la première ; la première partie ne change pas.
+- **Fichiers modifiés :** `Jeu/audio/sfx/frappe.ogg` ; cette entrée du journal.
+- **Vérification :** enveloppe de volume mesurée ; importation sans interface sans erreur.
+- **À valider par l'équipe :** l'écoute en partie.
