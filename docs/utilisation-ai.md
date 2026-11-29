@@ -1625,3 +1625,24 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
 - **Fichiers modifiés :** `Jeu/audio/sfx/frappe.ogg` ; cette entrée du journal.
 - **Vérification :** enveloppe de volume mesurée ; importation sans interface sans erreur.
 - **À valider par l'équipe :** l'écoute en partie.
+
+---
+
+## 2026-11-28 — README final et vérification de la remise (#41)
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Blender 5.2 ; Godot 4.7.2 .NET.
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** rédiger le README final et vérifier que le projet respecte l'énoncé du TP 2, le GDD et les notes de cours ; `feature/readme-final`.
+- **Nature de l'aide :** audit du projet (composantes obligatoires, GDD, contraintes, ressources), modélisation par scripts Python Blender, placement des œuvres dans la scène, ménage du dépôt, rédaction.
+- **Fichiers créés ou modifiés :**
+  - `README.md` : équipe et répartition des tâches (d'après les demandes de fusion), emplacement des composantes (ajout du menu, de l'audio, de la sauvegarde, des caméras de surveillance, des animations des voleurs), niveaux de difficulté, écarts par rapport au GDD (œuvres ajoutées, Vénus, délai de grâce des caméras, musique d'introduction, alarme), section sur l'IA complétée et tableau des ressources avec leur source et leur licence.
+  - `Blender/oeuvres/scripts/creer_tableaux_manquants.py` (nouveau) : crée Le Cri des Ombres, La Forêt silencieuse et Mémoire d'un océan (GDD, liste des œuvres 3.a, b, d) à partir du cadre et du fond d'« Un hiver sans fin ».
+  - `Blender/oeuvres/scripts/creer_venus_de_milo.py` (nouveau) : Vénus de Milo stylisée sur le socle de « Statue de Vol-au-Vent ». Le modèle Sketchfab prévu n'était pas utilisable : seul son `.gltf` avait été versé, sans `scene.bin`.
+  - `Blender/oeuvres/02_la_venus_de_milo.blend`, `27_le_cri_des_ombres.blend`, `28_la_foret_silencieuse.blend`, `29_memoire_dun_ocean.blend` et leurs `.glb` dans `Jeu/assets/modeles/oeuvres/` (nouveaux).
+  - `Jeu/scenes/scene_principale.tscn` : les quatre œuvres, placées contre des murs pleins (lancers de rayons sur le modèle du musée pour éviter les portes) ; Vénus dans la salle des sculptures, Le Cri des Ombres et Mémoire d'un océan dans la salle des peintures, La Forêt silencieuse (échelle 0,85) dans la salle voisine.
+  - `Documents/` renommé `docs/`, comme le demande l'énoncé ; chemins mis à jour dans `Jeu/AGENTS.md`.
+  - Supprimés, car inutilisés : `Jeu/audio/sfx/punch.wav`, `take_object.wav`, `place_object.wav` (et leurs `.import`) ; `punch.wav` est déjà inclus dans `frappe.ogg`, et l'historique Git le conserve. Aussi : les copies `.blend1`, `Blender/musee/Musee.glb` (doublon de celui du jeu), `Blender/musee/rapport_textures.txt` et `Blender/oeuvres/venus/` (modèle incomplet).
+  - `Blender/oeuvres/utilisation-ia-poisson-volant.md` et `utilisation-ia-noir-profond.md` : renommés (noms tronqués qui commençaient par « # ») ; « [Ton nom] » remplacé par l'autrice, comme dans `Blender/gardien/utilisation-ia-garde.md`.
+  - `Blender/oeuvres/Utilisation IA.md` : la phrase sur la Vénus téléchargée est remplacée par une explication du remplacement.
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur ; ouverture de l'éditeur et lancement sans interface sans erreur ni avertissement ; captures dans le jeu (scène temporaire, supprimée ensuite) : les quatre œuvres sont visibles, face à la salle, collées au mur et à l'écart des portes.
+- **À valider par l'équipe :** l'apparence des quatre nouvelles œuvres, leurs valeurs et leurs poids ; la répartition des tâches du README ; la source des musiques et des sons `.wav`, déclarés comme faits par l'équipe.
