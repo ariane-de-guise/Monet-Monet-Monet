@@ -1530,3 +1530,15 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
   - `Jeu/scenes/Audio/GestionnaireAudio.tscn` : lecteur `AlarmeMinuterie` (bus `Effets`). La boucle de `timer_alarm.wav` était déjà réglée à l'importation.
 - **Vérification :** `dotnet build` : 0 avertissement, 0 erreur. Test temporaire sans interface sur la vraie scène (supprimé ensuite) : musique du menu au chargement ; musique de partie au départ ; pas d'alarme à 12 s, alarme à 10 s ; à la sortie, `success` joue et l'alarme s'arrête ; à la fin, la musique de fin attend la fin de `success` puis démarre.
 - **À valider par l'équipe :** une partie à deux fenêtres ; le volume de l'alarme par rapport à la musique.
+
+---
+
+## 2026-11-28 — Volume des bus, poussée et mise à jour de la demande de fusion #62
+
+- **Outil et modèle :** Claude Code (extension VS Code), modèle Claude Opus 5.5 ; Git, GitHub CLI.
+- **Demandé par :** A. Bondar.
+- **Tâche et branche :** expliquer comment baisser le volume de la musique par son bus ; valider le réglage, pousser `feature/implementation-audio` et mettre à jour la demande de fusion #62 (elle ferme maintenant #40).
+- **Nature de l'aide :** explications, gestion de version, description de la demande de fusion.
+- **Fichiers modifiés :** `Jeu/default_bus_layout.tres` (volumes réglés par A. Bondar dans l'éditeur : `Musique` à environ −14 dB, `Effets` à environ −3 dB) ; `Jeu/scenes/Audio/GestionnaireAudio.tscn` (`unique_id` ajouté par Godot) ; cette entrée du journal. Le reformatage de `arbre_animation_garde.tres` par Godot a été annulé.
+- **Vérification :** relecture du `git diff`.
+- **À valider par l'équipe :** l'équilibre des volumes pendant une partie à deux fenêtres.

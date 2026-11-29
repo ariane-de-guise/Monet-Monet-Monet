@@ -49,6 +49,6 @@ bus = &"Musique"
 stream = ExtResource("8_vtlir")
 bus = &"Musique"
 
-[node name="AlarmeMinuterie" type="AudioStreamPlayer" parent="."]
+[node name="AlarmeMinuterie" type="AudioStreamPlayer" parent="." unique_id=1084255499]
 stream = ExtResource("9_alarme")
 bus = &"Effets"
