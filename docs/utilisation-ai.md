@@ -1665,3 +1665,18 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
   - `Jeu/AGENTS.md` déplacé à la racine du dépôt (ce n'est pas un fichier du jeu) ; README mis à jour (répartition des tâches d'après les tableaux de projet GitHub, emplacements, multijoueur, audio, écarts) ; cette entrée.
 - **Vérification :** `dotnet build` : 0 avertissement, 0 erreur ; import, éditeur sans interface et lancement fenêtré sans erreur ni avertissement ; les 21 scènes ouvertes dans l'éditeur sans avertissement de configuration ; parties réseau à deux instances : vol, poussée, garde, caméra, dépôt, inventaire plein, sortie, les trois issues de fin, déconnexion de l'hôte et du client, retour au menu.
 - **À valider par l'équipe :** l'écoute des sons en vraie partie, sur deux ordinateurs ; la sensation de la caméra, qui n'est plus lissée ; les modes de caméra balayage et aléatoire ; les anciens records (`classement.cfg`) ne sont plus lus ; une nouvelle cuisson du maillage de navigation dans l'éditeur ne verrait pas les boîtes de collision des œuvres (calculées au lancement) : vérifier les parcours des gardes après une recuisson.
+
+---
+
+## 2026-11-29 — Version 1.0.0 : fusion de develop dans main et builds du jeu
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Godot 4.7.2 .NET.
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** faire la release de `develop` vers `main` (étiquette `1.0.0`) et joindre des builds du jeu ; branche `release/1.0.0`, tirée de `develop`.
+- **Nature de l'aide :** préparation de la demande de fusion et de la release GitHub, export des builds.
+- **Fichiers créés ou modifiés :**
+  - `docs/utilisation-ai.md` : cette entrée.
+  - Hors dépôt (ignorés ou non versionnés) : `Jeu/export_presets.cfg` (préréglages Windows et Linux x86_64, pck intégré) et `Jeu/MonetMonetMonet.sln` (exigé par l'export C# de Godot, absent du dépôt).
+  - Artefacts joints à la release : `MonetMonetMonet-1.0.0-windows-x86_64.zip` et `MonetMonetMonet-1.0.0-linux-x86_64.zip`.
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur ; import sans interface sans erreur ni avertissement ; exports Windows et Linux sans erreur ; l'exécutable Windows exporté démarre et charge les scripts C# (lancement sans interface de quelques secondes).
+- **À valider par l'équipe :** jouer une partie avec les builds (surtout Linux, non testé ; après décompression, rendre le fichier exécutable avec `chmod +x`). Pas de build macOS : le modèle d'export de Godot n'existe qu'en universel, ce qui exige d'activer « Import ETC2 ASTC » dans les paramètres du projet ; à décider par l'équipe. Après la fusion, ramener `main` dans `develop` pour y reporter cette entrée.
