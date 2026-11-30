@@ -112,3 +112,7 @@ confirmer_sortie={
 [physics]
 
 jolt_physics_3d/simulation/areas_detect_static_bodies=true
+
+[rendering]
+
+textures/vram_compression/import_etc2_astc=true
