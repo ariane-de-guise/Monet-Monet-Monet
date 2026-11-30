@@ -1,0 +1,4 @@
+Utilisation de l’IA
+
+Les modèles d’œuvres ont été générés par l’utilisation de scripts Python fournis par Claude Code. Les pièces des modèles n’étaient pas en place ce qui a nécessité le travail manuel de la responsable pour réajuster les modèles de façon à avoir des modèles utilisables pour le projet.
+La Vénus de Milo devait d’abord venir d’un modèle libre de droits (Sketchfab, SMK – National Gallery of Denmark, CC0), mais seul son fichier .gltf avait été versé dans le dépôt, sans sa géométrie (scene.bin). Elle a donc été remplacée, comme les trois tableaux qui manquaient (Le Cri des Ombres, La Forêt silencieuse, Mémoire d’un océan), par un modèle créé par un script Python généré par Claude Code (voir scripts/ et docs/utilisation-ai.md).

@@ -1,0 +1,115 @@
+[gd_scene format=3 uid="uid://bmktvisddwvoj"]
+
+[ext_resource type="Script" uid="uid://cx0vwmjcogtfm" path="res://scripts/Camera/CameraSurveillance.cs" id="1_camera"]
+[ext_resource type="PackedScene" uid="uid://dousxcpykgl56" path="res://assets/modeles/camera_surveillance.glb" id="2_modele"]
+[ext_resource type="Material" path="res://ressources/mini_carte/marqueur_camera.tres" id="3_marqueur"]
+[ext_resource type="Material" path="res://ressources/mini_carte/zone_camera.tres" id="4_zone"]
+[ext_resource type="Material" path="res://ressources/mini_carte/contour_blanc.tres" id="5_contour"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_support"]
+albedo_color = Color(0.08, 0.08, 0.08, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fixation"]
+material = SubResource("StandardMaterial3D_support")
+size = Vector3(0.24, 0.3, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bras"]
+material = SubResource("StandardMaterial3D_support")
+size = Vector3(0.08, 0.08, 0.33322266)
+
+[sub_resource type="CylinderMesh" id="ConeMesh_rayon"]
+top_radius = 0.0
+bottom_radius = 1.5
+height = 5.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rayon"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.03, 0.02, 0.22)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_detection"]
+points = PackedVector3Array(0, 2.7, 0, 1.5, -2.7, 0, 1.06066, -2.7, 1.06066, 0, -2.7, 1.5, -1.06066, -2.7, 1.06066, -1.5, -2.7, 0, -1.06066, -2.7, -1.06066, 0, -2.7, -1.5, 1.06066, -2.7, -1.06066, 1.5, -2.7, 0)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_marqueur"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.05
+radial_segments = 24
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_contour"]
+top_radius = 0.4
+bottom_radius = 0.4
+height = 0.05
+radial_segments = 24
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_zone"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.02
+radial_segments = 32
+rings = 0
+
+[node name="CameraSurveillance" type="Node3D" unique_id=2053693618 node_paths=PackedStringArray("ZoneDetection", "TeteMobile", "RayonRouge", "MinuterieAleatoire")]
+script = ExtResource("1_camera")
+ZoneDetection = NodePath("TeteMobile/Visee/ZoneDetection")
+TeteMobile = NodePath("TeteMobile")
+RayonRouge = NodePath("TeteMobile/Visee/RayonRouge")
+MinuterieAleatoire = NodePath("MinuterieAleatoire")
+
+[node name="FixationMurale" type="MeshInstance3D" parent="." unique_id=1388473129]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.02)
+mesh = SubResource("BoxMesh_fixation")
+
+[node name="BrasFixe" type="MeshInstance3D" parent="." unique_id=1061341150]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.20661132)
+mesh = SubResource("BoxMesh_bras")
+
+[node name="MarqueurCarte" type="MeshInstance3D" parent="." unique_id=1386896102]
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_marqueur")
+surface_material_override/0 = ExtResource("3_marqueur")
+
+[node name="Contour" type="MeshInstance3D" parent="MarqueurCarte" unique_id=553762561]
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_contour")
+surface_material_override/0 = ExtResource("5_contour")
+
+[node name="TeteMobile" type="Node3D" parent="." unique_id=1608034351]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
+
+[node name="ZoneCarte" type="MeshInstance3D" parent="TeteMobile" unique_id=1585411509]
+transform = Transform3D(1.02, 0, 0, 0, 1, 0, 0, 0, 1.2, 0, -3.75, -2.01)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_zone")
+surface_material_override/0 = ExtResource("4_zone")
+
+[node name="Visee" type="Node3D" parent="TeteMobile" unique_id=1180857066]
+transform = Transform3D(1, 0, 0, 0, 0.49999997, 0.86602545, 0, -0.86602545, 0.49999997, 0, 0, 0)
+
+[node name="Modele" parent="TeteMobile/Visee" unique_id=1625389145 instance=ExtResource("2_modele")]
+transform = Transform3D(-1.3113417e-08, 0, 0.3, 0, 0.3, 0, -0.3, 0, -1.3113417e-08, 0, -0.4761, 0.1242)
+
+[node name="RayonRouge" type="MeshInstance3D" parent="TeteMobile/Visee" unique_id=1412808346]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, -2.7)
+layers = 524288
+visible = false
+mesh = SubResource("ConeMesh_rayon")
+surface_material_override/0 = SubResource("StandardMaterial3D_rayon")
+
+[node name="ZoneDetection" type="Area3D" parent="TeteMobile/Visee" unique_id=751372440]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, -2.7)
+collision_layer = 0
+collision_mask = 2
+monitoring = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TeteMobile/Visee/ZoneDetection" unique_id=111115299]
+shape = SubResource("ConvexPolygonShape3D_detection")
+
+[node name="MinuterieAleatoire" type="Timer" parent="." unique_id=97986739]
+wait_time = 1.5
+one_shot = true

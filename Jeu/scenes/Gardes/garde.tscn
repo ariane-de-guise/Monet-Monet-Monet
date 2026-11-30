@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Gardes/Garde.cs" id="1_garde"]
+[ext_resource type="Script" path="res://scripts/Gardes/VisionGarde.cs" id="2_vision"]
+[ext_resource type="PackedScene" path="res://assets/modeles/gardien.glb" id="3_modele"]
+[ext_resource type="Script" path="res://scripts/Gardes/AnimationsGarde.cs" id="4_animations"]
+[ext_resource type="AnimationNodeBlendTree" path="res://scenes/Gardes/arbre_animation_garde.tres" id="5_arbre"]
+[ext_resource type="Script" path="res://scripts/Gardes/CaptureGarde.cs" id="7_capture"]
+[ext_resource type="Resource" path="res://audio/signaux/alerte_garde.tres" id="8_alerte"]
+[ext_resource type="Script" path="res://scripts/Audio/SonsGarde.cs" id="9_sons"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corps"]
+radius = 0.35
+height = 1.1
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_capture"]
+radius = 0.8
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_garde"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath("Modele:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath(".:Etat")
+properties/2/spawn = true
+properties/2/replication_mode = 2
+
+[node name="Garde" type="CharacterBody3D" node_paths=PackedStringArray("Modele", "Agent", "Vision", "ZoneCapture")]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_garde")
+Modele = NodePath("Modele")
+Agent = NodePath("NavigationAgent3D")
+Vision = NodePath("Modele/Vision")
+ZoneCapture = NodePath("ZoneCapture")
+
+[node name="CollisionCorps" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("CapsuleShape3D_corps")
+
+[node name="Modele" type="Node3D" parent="."]
+
+[node name="Gardien" parent="Modele" instance=ExtResource("3_modele")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0.065)
+
+[node name="ArbreAnimation" type="AnimationTree" parent="Modele"]
+root_node = NodePath("../Gardien")
+tree_root = ExtResource("5_arbre")
+anim_player = NodePath("../Gardien/AnimationPlayer")
+script = ExtResource("4_animations")
+
+[node name="Vision" type="Node3D" parent="Modele"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("2_vision")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.3
+target_desired_distance = 0.6
+path_height_offset = 0.4
+
+[node name="ZoneCapture" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("7_capture")
+
+[node name="FormeCapture" type="CollisionShape3D" parent="ZoneCapture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("SphereShape3D_capture")
+
+[node name="SynchroGarde" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_garde")
+
+[node name="SonsGarde" type="Node" parent="." unique_id=1586204931]
+script = ExtResource("9_sons")
+Alerte = ExtResource("8_alerte")
+
+[connection signal="EtatChange" from="." to="Modele/ArbreAnimation" method="SurEtatChange"]
+[connection signal="EtatChange" from="." to="SonsGarde" method="SurEtatChange"]

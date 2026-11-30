@@ -1,0 +1,173 @@
+[gd_scene format=3 uid="uid://bbmixdl56ja7k"]
+
+[ext_resource type="Script" uid="uid://2rckdlluguyi" path="res://scripts/Joueur/Joueur.cs" id="1_joueur"]
+[ext_resource type="Script" uid="uid://d1ycfbth1kosp" path="res://scripts/Entrees/EntreesJoueur.cs" id="2_entrees"]
+[ext_resource type="Script" uid="uid://lkqf3opkaqxo" path="res://scripts/Joueur/Immobilisation.cs" id="3_immobilisation"]
+[ext_resource type="Script" uid="uid://cocquit3qi64b" path="res://scripts/Camera/CameraTroisiemePersonne.cs" id="5_camera"]
+[ext_resource type="Script" uid="uid://dfswef37wjmgb" path="res://scripts/Joueur/Interaction.cs" id="6_interaction"]
+[ext_resource type="Script" uid="uid://rqj0q48i35cj" path="res://scripts/Reseau/PositionValidee.cs" id="7_position_validee"]
+[ext_resource type="Script" uid="uid://ccgcci56nyj2q" path="res://scripts/Inventaire/Inventaire.cs" id="8_inventaire"]
+[ext_resource type="PackedScene" path="res://scenes/Interface/interface_inventaire.tscn" id="9_interface_inventaire"]
+[ext_resource type="Script" uid="uid://cuxpgmpxj2fi3" path="res://scripts/Audio/SonsVoleur.cs" id="10_rf2s0"]
+[ext_resource type="AudioStream" uid="uid://conyw4i7cu5e1" path="res://audio/sfx/steps.wav" id="11_4jerr"]
+[ext_resource type="Resource" path="res://audio/signaux/coup_de_poing.tres" id="12_6u4if"]
+[ext_resource type="Resource" path="res://audio/signaux/prise_oeuvre.tres" id="13_lrpr2"]
+[ext_resource type="Resource" path="res://audio/signaux/depot_oeuvre.tres" id="14_fqsnu"]
+[ext_resource type="Resource" path="res://audio/signaux/vente_oeuvres.tres" id="15_vente"]
+[ext_resource type="Resource" path="res://audio/signaux/detection_camera.tres" id="16_detection"]
+[ext_resource type="Resource" path="res://audio/signaux/coup_recu.tres" id="17_coup_recu"]
+[ext_resource type="Material" path="res://ressources/mini_carte/marqueur_joueur.tres" id="18_marqueur"]
+[ext_resource type="Material" path="res://ressources/mini_carte/contour_noir.tres" id="19_contour"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corps"]
+radius = 0.35
+height = 1.3
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_portee"]
+radius = 0.8
+height = 3.0
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_bras"]
+radius = 0.2
+
+[sub_resource type="PrismMesh" id="PrismMesh_fleche"]
+size = Vector3(1.2, 1.6, 0.05)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_joueur"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath("Modele:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("Modele/Voleur/ArbreAnimation:EtatAffiche")
+properties/2/spawn = true
+properties/2/replication_mode = 2
+
+[node name="Joueur" type="CharacterBody3D" unique_id=1327813026 node_paths=PackedStringArray("Entrees", "Immobilisation", "Interaction", "Inventaire", "PositionValidee", "Modele", "ReferenceOrientation")]
+collision_layer = 2
+collision_mask = 7
+script = ExtResource("1_joueur")
+Entrees = NodePath("EntreesJoueur")
+Immobilisation = NodePath("Immobilisation")
+Interaction = NodePath("Interaction")
+Modele = NodePath("Modele")
+PositionValidee = NodePath("PositionValidee")
+Inventaire = NodePath("Inventaire")
+ReferenceOrientation = NodePath("CameraJoueur")
+
+[node name="CollisionCorps" type="CollisionShape3D" parent="." unique_id=1739557126]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("CapsuleShape3D_corps")
+
+[node name="Modele" type="Node3D" parent="." unique_id=1444429238]
+
+[node name="MarqueurCarte" type="MeshInstance3D" parent="Modele" unique_id=747748181]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 2.2, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("PrismMesh_fleche")
+surface_material_override/0 = ExtResource("18_marqueur")
+
+[node name="Contour" type="MeshInstance3D" parent="Modele/MarqueurCarte" unique_id=394483187]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1, 0, 0.093, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("PrismMesh_fleche")
+surface_material_override/0 = ExtResource("19_contour")
+
+[node name="EtiquetteCarte" type="Label3D" parent="Modele" unique_id=271957149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+layers = 4
+cast_shadow = 0
+offset = Vector2(0, 70)
+pixel_size = 0.02
+billboard = 1
+no_depth_test = true
+render_priority = 9
+outline_render_priority = 8
+modulate = Color(1, 0.55, 0.1, 1)
+text = "ADVERSAIRE"
+font_size = 40
+outline_size = 12
+
+[node name="ZonePortee" type="Area3D" parent="Modele" unique_id=2085372680]
+collision_layer = 0
+collision_mask = 10
+
+[node name="FormePortee" type="CollisionShape3D" parent="Modele/ZonePortee" unique_id=734229668]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.7)
+shape = SubResource("CapsuleShape3D_portee")
+
+[node name="EntreesJoueur" type="Node" parent="." unique_id=1619944211]
+script = ExtResource("2_entrees")
+
+[node name="Immobilisation" type="Node" parent="." unique_id=1324159718 node_paths=PackedStringArray("Minuterie")]
+script = ExtResource("3_immobilisation")
+Minuterie = NodePath("MinuterieImmobilisation")
+
+[node name="MinuterieImmobilisation" type="Timer" parent="Immobilisation" unique_id=333198494]
+one_shot = true
+
+[node name="Inventaire" type="Node" parent="." unique_id=976486352 node_paths=PackedStringArray("Joueur", "Entrees")]
+script = ExtResource("8_inventaire")
+Joueur = NodePath("..")
+Entrees = NodePath("../EntreesJoueur")
+
+[node name="InterfaceInventaire" parent="." unique_id=37543417 node_paths=PackedStringArray("Inventaire", "Entrees") instance=ExtResource("9_interface_inventaire")]
+Inventaire = NodePath("../Inventaire")
+Entrees = NodePath("../EntreesJoueur")
+
+[node name="AvisVol" parent="InterfaceInventaire" node_paths=PackedStringArray("Interaction")]
+Interaction = NodePath("../../Interaction")
+
+[node name="CameraJoueur" type="Node3D" parent="." unique_id=208440745 node_paths=PackedStringArray("Entrees", "PivotVertical", "Camera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+script = ExtResource("5_camera")
+Entrees = NodePath("../EntreesJoueur")
+PivotVertical = NodePath("PivotVertical")
+Camera = NodePath("PivotVertical/BrasCamera/Camera")
+
+[node name="PivotVertical" type="Node3D" parent="CameraJoueur" unique_id=196068239]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, 0, 0)
+
+[node name="BrasCamera" type="SpringArm3D" parent="CameraJoueur/PivotVertical" unique_id=1480923001]
+shape = SubResource("SphereShape3D_bras")
+spring_length = 2.8
+margin = 0.05
+
+[node name="Camera" type="Camera3D" parent="CameraJoueur/PivotVertical/BrasCamera" unique_id=777866698]
+cull_mask = 1048569
+
+[node name="Interaction" type="Node" parent="." unique_id=692075808 node_paths=PackedStringArray("Joueur", "Entrees", "ZonePortee")]
+script = ExtResource("6_interaction")
+Joueur = NodePath("..")
+Entrees = NodePath("../EntreesJoueur")
+ZonePortee = NodePath("../Modele/ZonePortee")
+
+[node name="PositionValidee" type="Node" parent="." unique_id=670007926 node_paths=PackedStringArray("Joueur")]
+script = ExtResource("7_position_validee")
+Joueur = NodePath("..")
+
+[node name="SynchroJoueur" type="MultiplayerSynchronizer" parent="." unique_id=1775950073]
+replication_config = SubResource("SceneReplicationConfig_joueur")
+
+[node name="SonsVoleur" type="Node3D" parent="." unique_id=1085975052 node_paths=PackedStringArray("Joueur", "Interaction", "Inventaire", "Immobilisation", "Pas")]
+script = ExtResource("10_rf2s0")
+Joueur = NodePath("..")
+Interaction = NodePath("../Interaction")
+Inventaire = NodePath("../Inventaire")
+Immobilisation = NodePath("../Immobilisation")
+Pas = NodePath("Pas")
+CoupDePoing = ExtResource("12_6u4if")
+PriseOeuvre = ExtResource("13_lrpr2")
+DepotOeuvre = ExtResource("14_fqsnu")
+VenteOeuvres = ExtResource("15_vente")
+DetectionCamera = ExtResource("16_detection")
+CoupRecu = ExtResource("17_coup_recu")
+
+[node name="Pas" type="AudioStreamPlayer3D" parent="SonsVoleur" unique_id=874436815]
+stream = ExtResource("11_4jerr")
+volume_db = 20.5
+max_distance = 20.0
+bus = &"Effets"

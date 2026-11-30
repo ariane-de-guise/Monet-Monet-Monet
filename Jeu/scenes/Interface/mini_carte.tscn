@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/MiniCarte/MiniCarte.cs" id="1_mini_carte"]
+[ext_resource type="Material" path="res://ressources/mini_carte/marqueur_adversaire.tres" id="2_adversaire"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cadre"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.05, 0.055, 0.06, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.78, 0.63, 0.31, 1)
+
+[sub_resource type="Environment" id="Environment_carte"]
+background_mode = 1
+background_color = Color(0.05, 0.055, 0.06, 1)
+
+[node name="MiniCarte" type="CanvasLayer" node_paths=PackedStringArray("Cadre", "CameraCarte")]
+layer = 2
+visible = false
+script = ExtResource("1_mini_carte")
+Cadre = NodePath("Cadre")
+CameraCarte = NodePath("Cadre/Conteneur/VueRendu/CameraCarte")
+MateriauAdversaire = ExtResource("2_adversaire")
+
+[node name="Cadre" type="PanelContainer" parent="."]
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -344.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 344.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cadre")
+
+[node name="Conteneur" type="SubViewportContainer" parent="Cadre"]
+layout_mode = 2
+mouse_filter = 2
+stretch = true
+
+[node name="VueRendu" type="SubViewport" parent="Cadre/Conteneur"]
+handle_input_locally = false
+debug_draw = 1
+size = Vector2i(312, 312)
+
+[node name="CameraCarte" type="Camera3D" parent="Cadre/Conteneur/VueRendu"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 100, 0)
+cull_mask = 524283
+environment = SubResource("Environment_carte")
+projection = 1
+current = true
+size = 20.0
+far = 101.0

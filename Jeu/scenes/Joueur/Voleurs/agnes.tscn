@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/modeles/agnes.glb" id="1_modele"]
+[ext_resource type="AnimationNodeBlendTree" path="res://scenes/Joueur/Voleurs/arbre_animation_voleur.tres" id="2_arbre"]
+[ext_resource type="Script" path="res://scripts/Joueur/AnimationsVoleur.cs" id="3_animations"]
+
+[node name="Voleur" type="Node3D"]
+
+[node name="Agnes" parent="." instance=ExtResource("1_modele")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.49, 0, 0.033)
+
+[node name="ArbreAnimation" type="AnimationTree" parent="."]
+callback_mode_process = 0
+root_node = NodePath("../Agnes")
+tree_root = ExtResource("2_arbre")
+anim_player = NodePath("../Agnes/AnimationPlayer")
+script = ExtResource("3_animations")
