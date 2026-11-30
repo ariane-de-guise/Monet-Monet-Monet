@@ -1665,3 +1665,32 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
   - `Jeu/AGENTS.md` déplacé à la racine du dépôt (ce n'est pas un fichier du jeu) ; README mis à jour (répartition des tâches d'après les tableaux de projet GitHub, emplacements, multijoueur, audio, écarts) ; cette entrée.
 - **Vérification :** `dotnet build` : 0 avertissement, 0 erreur ; import, éditeur sans interface et lancement fenêtré sans erreur ni avertissement ; les 21 scènes ouvertes dans l'éditeur sans avertissement de configuration ; parties réseau à deux instances : vol, poussée, garde, caméra, dépôt, inventaire plein, sortie, les trois issues de fin, déconnexion de l'hôte et du client, retour au menu.
 - **À valider par l'équipe :** l'écoute des sons en vraie partie, sur deux ordinateurs ; la sensation de la caméra, qui n'est plus lissée ; les modes de caméra balayage et aléatoire ; les anciens records (`classement.cfg`) ne sont plus lus ; une nouvelle cuisson du maillage de navigation dans l'éditeur ne verrait pas les boîtes de collision des œuvres (calculées au lancement) : vérifier les parcours des gardes après une recuisson.
+
+---
+
+## 2026-11-29 — Version 1.0.0 : fusion de develop dans main et builds du jeu
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5 ; Godot 4.7.2 .NET.
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** faire la release de `develop` vers `main` (étiquette `1.0.0`) et joindre des builds du jeu ; branche `release/1.0.0`, tirée de `develop`.
+- **Nature de l'aide :** préparation de la demande de fusion et de la release GitHub, export des builds.
+- **Fichiers créés ou modifiés :**
+  - `docs/utilisation-ai.md` : cette entrée.
+  - `Jeu/project.godot` : « Import ETC2 ASTC » activé (section `[rendering]`), exigé par Godot pour exporter vers macOS, dont le modèle d'export n'existe qu'en universel (x86_64 et arm64).
+  - Hors dépôt (ignorés ou non versionnés) : `Jeu/export_presets.cfg` (préréglages Windows et Linux x86_64 avec pck intégré, macOS universel non signé) et `Jeu/MonetMonetMonet.sln` (exigé par l'export C# de Godot, absent du dépôt).
+  - Artefacts joints à la release : `MonetMonetMonet-1.0.0-windows-x86_64.zip`, `MonetMonetMonet-1.0.0-linux-x86_64.zip` et `MonetMonetMonet-1.0.0-macos-universal.zip`.
+- **Vérification :** `dotnet build` : 0 avertissement, 0 erreur ; import sans interface sans erreur ni avertissement ; exports Windows, Linux et macOS sans erreur (l'application macOS contient les assemblies .NET pour arm64 et x86_64) ; l'exécutable Windows exporté démarre et charge les scripts C# (lancement sans interface de quelques secondes).
+- **À valider par l'équipe :** jouer une partie avec les builds (surtout Linux, non testé ; après décompression, rendre le fichier exécutable avec `chmod +x`). Le build macOS n'est ni signé ni notarié, et n'a pas été testé sur un Mac : au premier lancement, clic droit sur l'application puis « Ouvrir » (ou `xattr -cr "Monet, Monet, Monet.app"`). Après la fusion, ramener `main` dans `develop` pour y reporter cette entrée.
+
+---
+
+## 2026-11-29 — Publication de la version 1.0.0
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** fusionner la demande de fusion #65 (`release/1.0.0` vers `main`) et publier la release `1.0.0` ; entrée ajoutée sur `retour/main-vers-develop`, tirée de `main`, pour ramener `main` dans `develop`.
+- **Nature de l'aide :** fusion de la PR #65 (commit de fusion `bf64fd2`) et publication de la release GitHub `1.0.0`, étiquetée sur ce commit, avec les builds Windows, Linux et macOS.
+- **Fichiers créés ou modifiés :**
+  - `docs/utilisation-ai.md` : cette entrée.
+- **Vérification :** l'étiquette `1.0.0` pointe sur le commit de fusion de `main` ; la release est publiée (plus en brouillon) et marquée comme la plus récente, avec ses trois archives.
+- **À valider par l'équipe :** fusionner cette branche dans `develop` (elle y ramène l'entrée du journal de la release et le réglage « Import ETC2 ASTC ») ; jouer une partie avec les builds, surtout macOS et Linux, non testés.
