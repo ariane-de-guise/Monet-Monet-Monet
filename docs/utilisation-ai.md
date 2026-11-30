@@ -1681,3 +1681,16 @@ Relecture du README et des commentaires des scripts touchés par les œuvres ; `
   - Artefacts joints à la release : `MonetMonetMonet-1.0.0-windows-x86_64.zip`, `MonetMonetMonet-1.0.0-linux-x86_64.zip` et `MonetMonetMonet-1.0.0-macos-universal.zip`.
 - **Vérification :** `dotnet build` : 0 avertissement, 0 erreur ; import sans interface sans erreur ni avertissement ; exports Windows, Linux et macOS sans erreur (l'application macOS contient les assemblies .NET pour arm64 et x86_64) ; l'exécutable Windows exporté démarre et charge les scripts C# (lancement sans interface de quelques secondes).
 - **À valider par l'équipe :** jouer une partie avec les builds (surtout Linux, non testé ; après décompression, rendre le fichier exécutable avec `chmod +x`). Le build macOS n'est ni signé ni notarié, et n'a pas été testé sur un Mac : au premier lancement, clic droit sur l'application puis « Ouvrir » (ou `xattr -cr "Monet, Monet, Monet.app"`). Après la fusion, ramener `main` dans `develop` pour y reporter cette entrée.
+
+---
+
+## 2026-11-29 — Publication de la version 1.0.0
+
+- **Outil et modèle :** Claude Code (application de bureau), modèle Claude Opus 5.5.
+- **Demandé par :** A. De Guise.
+- **Tâche et branche :** fusionner la demande de fusion #65 (`release/1.0.0` vers `main`) et publier la release `1.0.0` ; entrée ajoutée sur `retour/main-vers-develop`, tirée de `main`, pour ramener `main` dans `develop`.
+- **Nature de l'aide :** fusion de la PR #65 (commit de fusion `bf64fd2`) et publication de la release GitHub `1.0.0`, étiquetée sur ce commit, avec les builds Windows, Linux et macOS.
+- **Fichiers créés ou modifiés :**
+  - `docs/utilisation-ai.md` : cette entrée.
+- **Vérification :** l'étiquette `1.0.0` pointe sur le commit de fusion de `main` ; la release est publiée (plus en brouillon) et marquée comme la plus récente, avec ses trois archives.
+- **À valider par l'équipe :** fusionner cette branche dans `develop` (elle y ramène l'entrée du journal de la release et le réglage « Import ETC2 ASTC ») ; jouer une partie avec les builds, surtout macOS et Linux, non testés.
